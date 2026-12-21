@@ -37,6 +37,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,9 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
-import app.senda.launcher.data.AccentChoice
-import app.senda.launcher.data.ClockStyle
-import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.HapticLevel
 import app.senda.launcher.data.Settings
 
@@ -72,6 +71,7 @@ fun SettingsScreen(
     }
     fun update(transform: (Settings) -> Settings) = viewModel.updateSettings(transform)
 
+    CompositionLocalProvider(LocalContentColor provides Color.White) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 40.dp),
@@ -83,42 +83,7 @@ fun SettingsScreen(
             ClickRow(stringResource(R.string.edit_favorites), stringResource(R.string.edit_favorites_hint), onEditFavorites)
         }
 
-        item { SectionTitle(stringResource(R.string.section_style)) }
-        item { Label(stringResource(R.string.font)) }
-        item {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-            ) {
-                items(FontChoice.entries) { font ->
-                    FontCard(font, selected = font == settings.font) { update { it.copy(font = font) } }
-                }
-            }
-        }
-        item { Label(stringResource(R.string.text_size)) }
-        item {
-            Column(Modifier.padding(horizontal = 12.dp)) {
-                Text(stringResource(R.string.text_preview), fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                Slider(
-                    value = settings.textScale,
-                    onValueChange = { v -> update { it.copy(textScale = (v * 20).toInt() / 20f) } },
-                    valueRange = 0.8f..1.4f,
-                    steps = 11,
-                    colors = SliderDefaults.colors(),
-                )
-            }
-        }
-        item { Label(stringResource(R.string.accent)) }
-        item {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-            ) {
-                items(AccentChoice.entries) { accent ->
-                    AccentDot(accent, selected = accent == settings.accent) { update { it.copy(accent = accent) } }
-                }
-            }
-        }
+        item { SectionTitle(stringResource(R.string.section_behaviour)) }
         item { Label(stringResource(R.string.dimming)) }
         item {
             Slider(
@@ -128,19 +93,6 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
         }
-        item { Label(stringResource(R.string.clock)) }
-        item {
-            ChipRow(
-                options = listOf(
-                    ClockStyle.Large to R.string.clock_large,
-                    ClockStyle.Compact to R.string.clock_compact,
-                    ClockStyle.Hidden to R.string.clock_hidden,
-                ),
-                selected = settings.clockStyle,
-            ) { style -> update { it.copy(clockStyle = style) } }
-        }
-
-        item { SectionTitle(stringResource(R.string.section_behaviour)) }
         item { Label(stringResource(R.string.haptics)) }
         item {
             ChipRow(
@@ -155,11 +107,6 @@ fun SettingsScreen(
                 update { it.copy(haptics = level) }
                 // Let the user feel the new level right away.
                 Haptics(context, level).click()
-            }
-        }
-        item {
-            SwitchRow(stringResource(R.string.show_icons), stringResource(R.string.show_icons_hint), settings.showIcons) { v ->
-                update { it.copy(showIcons = v) }
             }
         }
         item {
@@ -190,6 +137,7 @@ fun SettingsScreen(
                 }
             }
         }
+    }
     }
 }
 
@@ -279,44 +227,3 @@ private fun <T> ChipRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T) 
     }
 }
 
-@Composable
-private fun FontCard(font: FontChoice, selected: Boolean, onClick: () -> Unit) {
-    val family = remember(font) { font.toFontFamily() }
-    val accent = MaterialTheme.colorScheme.primary
-    Column(
-        Modifier
-            .width(104.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = if (selected) 0.16f else 0.07f))
-            .border(BorderStroke(2.dp, if (selected) accent else Color.Transparent), RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp, horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Aa", fontFamily = family, fontSize = 30.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(4.dp))
-        Text(font.title, fontFamily = family, fontSize = 12.sp, maxLines = 1, color = Color.White.copy(alpha = 0.8f))
-    }
-}
-
-@Composable
-private fun AccentDot(accent: AccentChoice, selected: Boolean, onClick: () -> Unit) {
-    val fill = accent.argb?.let { Brush.linearGradient(listOf(Color(it), Color(it))) }
-        ?: Brush.sweepGradient(listOf(Color(0xFFFF8A7A), Color(0xFFF5E07A), Color(0xFF7FE0B5), Color(0xFF8EC9FF), Color(0xFFC5A3FF), Color(0xFFFF8A7A)))
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(fill)
-                .border(BorderStroke(if (selected) 3.dp else 0.dp, Color.White), CircleShape)
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color(0xFF161616))
-        }
-        if (accent == AccentChoice.Wallpaper) {
-            Text(stringResource(R.string.accent_wallpaper), fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f))
-        }
-    }
-}

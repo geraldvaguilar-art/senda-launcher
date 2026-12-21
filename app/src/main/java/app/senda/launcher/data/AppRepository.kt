@@ -83,13 +83,41 @@ class AppRepository(private val context: Context) {
         }
     }
 
-    fun cachedIcon(app: AppInfo): ImageBitmap? = iconCache.get(app.key)
+    /** How icons are drawn; part of the cache key so a change reloads every icon. */
+    data class IconConfig(val style: IconStyle, val pack: String?, val themedColor: Int, val themedBackground: Int) {
+        val id: String = "$style|$pack|$themedColor|$themedBackground"
+    }
 
-    suspend fun loadIcon(app: AppInfo, sizePx: Int): ImageBitmap? = iconCache.get(app.key) ?: withContext(Dispatchers.IO) {
-        runCatching {
-            val drawable = app.activityInfo.getBadgedIcon(context.resources.displayMetrics.densityDpi)
-            drawable.toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888).asImageBitmap()
-        }.getOrNull()?.also { iconCache.put(app.key, it) }
+    @Volatile
+    private var iconPack: IconPack? = null
+
+    private fun cacheKey(app: AppInfo, config: IconConfig) = app.key + "@" + config.id
+
+    fun cachedIcon(app: AppInfo, config: IconConfig): ImageBitmap? = iconCache.get(cacheKey(app, config))
+
+    suspend fun loadIcon(app: AppInfo, sizePx: Int, config: IconConfig): ImageBitmap? {
+        val key = cacheKey(app, config)
+        iconCache.get(key)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val density = context.resources.displayMetrics.densityDpi
+                when (config.style) {
+                    IconStyle.Themed -> IconRenderer.themed(
+                        app.activityInfo.getIcon(density), sizePx, config.themedColor, config.themedBackground,
+                    ) ?: app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+
+                    IconStyle.Pack -> {
+                        val pack = config.pack?.let { pkg ->
+                            iconPack?.takeIf { it.packageName == pkg } ?: IconPack(context, pkg).also { iconPack = it }
+                        }
+                        (pack?.iconFor(app.component, density) ?: app.activityInfo.getBadgedIcon(density))
+                            .toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                    }
+
+                    else -> app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                }.asImageBitmap()
+            }.getOrNull()?.also { iconCache.put(key, it) }
+        }
     }
 
     fun launch(app: AppInfo) {

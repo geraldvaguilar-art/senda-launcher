@@ -1,5 +1,6 @@
 package app.senda.launcher.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -149,7 +150,7 @@ private fun NotificationLine(notification: AppNotification, large: Boolean, onCl
             text,
             modifier = Modifier.weight(1f, fill = false),
             fontSize = if (large) 14.sp else 13.sp,
-            color = Color.White.copy(alpha = 0.78f),
+            color = LocalContentColor.current.copy(alpha = 0.78f),
             maxLines = if (large) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -18,7 +18,12 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -76,6 +81,10 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val hideNotificationBanner by viewModel.hideNotificationBanner.collectAsStateWithLifecycle()
     val hideDefaultBanner by viewModel.hideDefaultBanner.collectAsStateWithLifecycle()
     val homePresses by viewModel.homePresses.collectAsStateWithLifecycle()
+    val media by viewModel.media.collectAsStateWithLifecycle()
+    val nextEvent by viewModel.nextEvent.collectAsStateWithLifecycle()
+    var customizing by remember { mutableStateOf(false) }
+    var openSheet by remember { mutableStateOf<CustomizeSheet?>(null) }
 
     var page by remember { mutableStateOf(Page.Home) }
     var scrubLetter by remember { mutableStateOf<Char?>(null) }
@@ -85,9 +94,17 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val sections = remember(apps) { Sections(apps) }
     val favoriteKeySet = remember(favoriteKeys) { favoriteKeys.toSet() }
 
-    LaunchedEffect(homePresses) { page = Page.Home }
+    LaunchedEffect(homePresses) {
+        page = Page.Home
+        customizing = false
+        openSheet = null
+    }
     LaunchedEffect(page) { if (page != Page.AllApps) listState.requestScrollToItem(0) }
     BackHandler(enabled = true) {
+        if (customizing && page == Page.Home) {
+            customizing = false
+            return@BackHandler
+        }
         page = if (page == Page.EditFavorites && previousPageWasSettings) Page.Settings else Page.Home
     }
 
@@ -134,7 +151,8 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         },
         label = "scrim",
     )
-    val showRail = page == Page.Home || page == Page.AllApps
+    val showRail = (page == Page.Home || page == Page.AllApps) && !customizing
+    val homeScale by animateFloatAsState(if (customizing && page == Page.Home) 0.84f else 1f, label = "homeScale")
     val rail: @Composable () -> Unit = {
         if (showRail) {
             AlphabetRail(
@@ -166,6 +184,18 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .graphicsLayer {
+                        scaleX = homeScale
+                        scaleY = homeScale
+                    }
+                    .then(
+                        if (homeScale < 0.99f) {
+                            Modifier.border(
+                                BorderStroke(3.dp, MaterialTheme.colorScheme.primaryContainer),
+                                RoundedCornerShape(36.dp),
+                            )
+                        } else Modifier
+                    )
             ) {
                 AnimatedContent(
                     targetState = page,
@@ -191,12 +221,15 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                         HomeContent(
                             favorites = favorites,
                             notifications = notifications,
+                            event = nextEvent,
+                            media = media,
                             viewModel = viewModel,
                             showDefaultBanner = !isDefaultLauncher && !hideDefaultBanner,
                             showNotificationBanner = !hasNotificationAccess && !hideNotificationBanner,
+                            customizing = customizing,
                             actions = actions,
-                            onOpenAllApps = { page = Page.AllApps },
-                            onOpenSettings = { page = Page.Settings },
+                            onOpenAllApps = { if (!customizing) page = Page.AllApps },
+                            onCustomize = { customizing = true },
                             onEditFavorites = {
                                 previousPageWasSettings = false
                                 page = Page.EditFavorites
@@ -248,6 +281,39 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
             }
 
             if (!settings.leftHanded) rail()
+        }
+
+        if (customizing && page == Page.Home) {
+            CustomizeDoneButton(
+                onDone = { customizing = false },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .systemBarsPadding()
+                    .padding(start = 16.dp, top = 8.dp),
+            )
+            CustomizeBar(
+                onOpen = { openSheet = it },
+                onMore = {
+                    customizing = false
+                    page = Page.Settings
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        openSheet?.let { sheet ->
+            CustomizeSheetHost(
+                sheet = sheet,
+                settings = settings,
+                viewModel = viewModel,
+                hasNotificationAccess = hasNotificationAccess,
+                actions = actions,
+                onEditFavorites = {
+                    customizing = false
+                    previousPageWasSettings = false
+                    page = Page.EditFavorites
+                },
+                onDismiss = { openSheet = null },
+            )
         }
     }
 }

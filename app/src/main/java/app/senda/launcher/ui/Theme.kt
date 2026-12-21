@@ -21,7 +21,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.ExperimentalTextApi
 import app.senda.launcher.data.FontChoice
+import app.senda.launcher.data.TextColorChoice
+import java.io.File
 import app.senda.launcher.data.Settings
 
 val Sand = Color(0xFFF3EBDD)
@@ -29,6 +32,15 @@ val Ember = Color(0xFFF2B880)
 val Pine = Color(0xFF123C3A)
 
 val LocalSettings = staticCompositionLocalOf { Settings() }
+
+@OptIn(ExperimentalTextApi::class)
+fun fontFamilyFor(font: FontChoice, customPath: String?): FontFamily {
+    if (font == FontChoice.Custom) {
+        val file = customPath?.let { File(it) }?.takeIf { it.exists() } ?: return FontFamily.Default
+        return runCatching { FontFamily(Font(file)) }.getOrDefault(FontFamily.Default)
+    }
+    return font.toFontFamily()
+}
 
 fun FontChoice.toFontFamily(): FontFamily {
     if (regular == null) return FontFamily.Default
@@ -74,7 +86,7 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
     } else {
         darkColorScheme(primary = Ember, onPrimary = Pine, surface = Pine, onSurface = Sand)
     }
-    val colors = settings.accent.argb?.let { argb ->
+    val colors = settings.accentArgb?.let { argb ->
         val accent = Color(argb)
         base.copy(
             primary = accent,
@@ -83,7 +95,20 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
             onPrimaryContainer = Color(0xFF161616),
         )
     } ?: base
-    val family = remember(settings.font) { settings.font.toFontFamily() }
+    val family = remember(settings.font, settings.customFontPath) {
+        fontFamilyFor(settings.font, settings.customFontPath)
+    }
+    val textColor = when (settings.textColor) {
+        TextColorChoice.White -> Color.White
+        TextColorChoice.Cream -> Sand
+        TextColorChoice.Accent -> colors.primary
+        TextColorChoice.Dark -> Color(0xFF151515)
+    }
+    val shadowColor = if (settings.textColor == TextColorChoice.Dark) {
+        Color.White.copy(alpha = 0.35f)
+    } else {
+        Color.Black.copy(alpha = 0.45f)
+    }
     val typography = remember(family) { typographyFor(family) }
     val density = LocalDensity.current
 
@@ -92,9 +117,9 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
         CompositionLocalProvider(
             LocalSettings provides settings,
             LocalDensity provides Density(density.density, density.fontScale * settings.textScale),
-            LocalContentColor provides Color.White,
+            LocalContentColor provides textColor,
             LocalTextStyle provides typography.bodyLarge.copy(
-                shadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 2f), 6f)
+                shadow = Shadow(shadowColor, Offset(0f, 2f), 6f)
             ),
             LocalHaptics provides rememberHaptics(settings.haptics),
         ) {

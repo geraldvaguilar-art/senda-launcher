@@ -1,5 +1,6 @@
 package app.senda.launcher.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -107,7 +108,7 @@ fun AlphabetRail(
                     text = letter.toString(),
                     fontSize = 11.sp,
                     fontWeight = if (index == active) FontWeight.Bold else FontWeight.Medium,
-                    color = if (index == active) accent else Color.White.copy(alpha = 0.72f),
+                    color = if (index == active) accent else LocalContentColor.current.copy(alpha = 0.72f),
                 )
             }
         }

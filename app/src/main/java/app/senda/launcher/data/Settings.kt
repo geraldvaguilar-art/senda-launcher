@@ -15,6 +15,7 @@ enum class FontChoice(
     @param:FontRes val bold: Int?,
 ) {
     System("Sistema", null, null, null, null),
+    Custom("Tu fuente", null, null, null, null),
     Manrope("Manrope", R.font.manrope_300, R.font.manrope_400, R.font.manrope_500, R.font.manrope_700),
     Inter("Inter", R.font.inter_300, R.font.inter_400, R.font.inter_500, R.font.inter_700),
     DmSans("DM Sans", R.font.dm_sans_300, R.font.dm_sans_400, R.font.dm_sans_500, R.font.dm_sans_700),
@@ -31,34 +32,42 @@ enum class FontChoice(
     ),
 }
 
-/** Accent colour of the launcher. [Wallpaper] follows the wallpaper on Android 12+. */
-enum class AccentChoice(val argb: Long?) {
-    Wallpaper(null),
-    Ember(0xFFF2B880),
-    Coral(0xFFFF8A7A),
-    Rose(0xFFF48FB1),
-    Lilac(0xFFC5A3FF),
-    Sky(0xFF8EC9FF),
-    Mint(0xFF7FE0B5),
-    Lemon(0xFFF5E07A),
-    Snow(0xFFF5F5F5),
-}
+/** Standard accent palette. The wallpaper colours are offered separately. */
+val StandardAccents: List<Long> = listOf(
+    0xFFF5F5F5, 0xFFFF8A7A, 0xFFF2B880, 0xFFF5E07A, 0xFFB5E86B,
+    0xFF7FE0C9, 0xFF8EC9FF, 0xFF7C8CFF, 0xFFC5A3FF, 0xFFF48FB1,
+)
 
 enum class HapticLevel { Off, Soft, Medium, Strong }
 
-enum class ClockStyle { Large, Compact, Hidden }
+/** Clock designs of the home screen. */
+enum class ClockStyle { Classic, Bold, Stacked, Outline, Duo, Airy, Compact, Hidden }
+
+enum class TextColorChoice { White, Cream, Accent, Dark }
+
+enum class IconStyle { Default, Themed, Pack, None }
 
 data class Settings(
     val font: FontChoice = FontChoice.Manrope,
-    val accent: AccentChoice = AccentChoice.Wallpaper,
+    val customFontPath: String? = null,
+    /** null: follow the wallpaper (Android 12+) or the default accent. */
+    val accentArgb: Long? = null,
+    val textColor: TextColorChoice = TextColorChoice.White,
     val textScale: Float = 1f,
     val dimming: Float = 0.28f,
-    val showIcons: Boolean = true,
+    val iconStyle: IconStyle = IconStyle.Default,
+    val iconPack: String? = null,
     val showNotifications: Boolean = true,
     val haptics: HapticLevel = HapticLevel.Medium,
-    val clockStyle: ClockStyle = ClockStyle.Large,
+    val clockStyle: ClockStyle = ClockStyle.Classic,
+    val showDate: Boolean = true,
+    val showBattery: Boolean = true,
+    val showNextEvent: Boolean = false,
+    val showMusic: Boolean = true,
     val leftHanded: Boolean = false,
-)
+) {
+    val showIcons: Boolean get() = iconStyle != IconStyle.None
+}
 
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("senda_settings", Context.MODE_PRIVATE)
@@ -70,15 +79,23 @@ class SettingsStore(context: Context) {
 
     private fun read(): Settings {
         val d = Settings()
+        val legacyIcons = if (prefs.getBoolean("show_icons", true)) d.iconStyle else IconStyle.None
         return Settings(
             font = enumPref("font", d.font),
-            accent = enumPref("accent", d.accent),
+            customFontPath = prefs.getString("custom_font", null),
+            accentArgb = prefs.getLong("accent_argb", 0L).takeIf { it != 0L },
+            textColor = enumPref("text_color", d.textColor),
             textScale = prefs.getFloat("text_scale", d.textScale),
             dimming = prefs.getFloat("dimming", d.dimming),
-            showIcons = prefs.getBoolean("show_icons", d.showIcons),
+            iconStyle = enumPref("icon_style", legacyIcons),
+            iconPack = prefs.getString("icon_pack", null),
             showNotifications = prefs.getBoolean("show_notifications", d.showNotifications),
             haptics = enumPref("haptics", d.haptics),
             clockStyle = enumPref("clock_style", d.clockStyle),
+            showDate = prefs.getBoolean("show_date", d.showDate),
+            showBattery = prefs.getBoolean("show_battery", d.showBattery),
+            showNextEvent = prefs.getBoolean("show_next_event", d.showNextEvent),
+            showMusic = prefs.getBoolean("show_music", d.showMusic),
             leftHanded = prefs.getBoolean("left_handed", d.leftHanded),
         )
     }
@@ -88,13 +105,20 @@ class SettingsStore(context: Context) {
         _settings.value = s
         prefs.edit()
             .putString("font", s.font.name)
-            .putString("accent", s.accent.name)
+            .putString("custom_font", s.customFontPath)
+            .putLong("accent_argb", s.accentArgb ?: 0L)
+            .putString("text_color", s.textColor.name)
             .putFloat("text_scale", s.textScale)
             .putFloat("dimming", s.dimming)
-            .putBoolean("show_icons", s.showIcons)
+            .putString("icon_style", s.iconStyle.name)
+            .putString("icon_pack", s.iconPack)
             .putBoolean("show_notifications", s.showNotifications)
             .putString("haptics", s.haptics.name)
             .putString("clock_style", s.clockStyle.name)
+            .putBoolean("show_date", s.showDate)
+            .putBoolean("show_battery", s.showBattery)
+            .putBoolean("show_next_event", s.showNextEvent)
+            .putBoolean("show_music", s.showMusic)
             .putBoolean("left_handed", s.leftHanded)
             .apply()
     }

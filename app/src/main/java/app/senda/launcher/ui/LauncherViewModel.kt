@@ -1,6 +1,9 @@
 package app.senda.launcher.ui
 
 import android.app.Application
+import android.app.WallpaperManager
+import android.graphics.Typeface
+import android.os.Build
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,7 +15,17 @@ import androidx.lifecycle.viewModelScope
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
+import app.senda.launcher.data.CalendarEvent
+import app.senda.launcher.data.CalendarReader
 import app.senda.launcher.data.FavoritesStore
+import app.senda.launcher.data.FontChoice
+import app.senda.launcher.data.IconPack
+import app.senda.launcher.data.IconPackInfo
+import app.senda.launcher.notifications.MediaInfo
+import app.senda.launcher.notifications.MediaWatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SettingsStore
 import app.senda.launcher.notifications.AppNotification
@@ -30,6 +43,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val repository = AppRepository(application)
     private val favoritesStore = FavoritesStore(application)
     private val settingsStore = SettingsStore(application)
+    private val mediaWatcher = MediaWatcher(application)
+    private val _nextEvent = MutableStateFlow<CalendarEvent?>(null)
 
     val settings: StateFlow<Settings> = settingsStore.settings
     fun updateSettings(transform: (Settings) -> Settings) = settingsStore.update(transform)
@@ -62,9 +77,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         refreshSystemState()
     }
 
+    override fun onCleared() {
+        mediaWatcher.stop()
+    }
+
     fun refreshSystemState() {
         _hasNotificationAccess.value =
             NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
+        if (_hasNotificationAccess.value) mediaWatcher.start() else mediaWatcher.stop()
+        refreshCalendar()
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         _isDefaultLauncher.value = context.packageManager
             .resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName
@@ -74,8 +95,67 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         _homePresses.value++
     }
 
-    fun cachedIcon(app: AppInfo): ImageBitmap? = repository.cachedIcon(app)
-    suspend fun loadIcon(app: AppInfo, sizePx: Int): ImageBitmap? = repository.loadIcon(app, sizePx)
+    fun cachedIcon(app: AppInfo, config: AppRepository.IconConfig): ImageBitmap? = repository.cachedIcon(app, config)
+    suspend fun loadIcon(app: AppInfo, sizePx: Int, config: AppRepository.IconConfig): ImageBitmap? =
+        repository.loadIcon(app, sizePx, config)
+
+    // --- Home widgets -------------------------------------------------------------------------
+
+    val media: StateFlow<MediaInfo?> = mediaWatcher.media
+    fun mediaPlayPause() = mediaWatcher.playPause()
+    fun mediaNext() = mediaWatcher.next()
+    fun mediaPrevious() = mediaWatcher.previous()
+    fun mediaOpen() = mediaWatcher.open()
+
+    val nextEvent: StateFlow<CalendarEvent?> = _nextEvent
+
+    fun refreshCalendar() {
+        if (!settings.value.showNextEvent) {
+            _nextEvent.value = null
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) { _nextEvent.value = CalendarReader.nextEvent(context) }
+    }
+
+    fun openCalendar() {
+        runCatching {
+            context.startActivity(
+                Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    // --- Customisation ------------------------------------------------------------------------
+
+    fun iconPacks(): List<IconPackInfo> = IconPack.installed(context)
+
+    /** Colours taken from the current wallpaper (Android 8.1+). */
+    fun wallpaperColors(): List<Long> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return emptyList()
+        return runCatching {
+            val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
+                .map { it.toArgb().toLong() and 0xFFFFFFFFL }
+        }.getOrDefault(emptyList())
+    }
+
+    /** Copies a font picked by the user into the app and selects it. Returns false if it is not a font. */
+    suspend fun importFont(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        val dir = File(context.filesDir, "fonts").apply { mkdirs() }
+        val file = File(dir, "custom_${System.currentTimeMillis()}.ttf")
+        val copied = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
+        }.getOrNull() != null
+        val valid = copied && runCatching { Typeface.Builder(file).build() != null }.getOrDefault(false)
+        if (!valid) {
+            file.delete()
+            return@withContext false
+        }
+        dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+        updateSettings { it.copy(font = FontChoice.Custom, customFontPath = file.absolutePath) }
+        true
+    }
 
     fun launch(app: AppInfo) {
         runCatching { repository.launch(app) }.onFailure {

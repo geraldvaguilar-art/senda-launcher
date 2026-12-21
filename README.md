@@ -12,7 +12,7 @@ Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpac
 
 **Notificaciones en la lista.** Si le das acceso a las notificaciones, debajo de cada app aparece su última notificación con un punto de color y un contador si hay más. Tocar ese texto abre directamente la notificación, y desde el menú de la app puedes descartarlas.
 
-**Personalización.** Desde el engranaje del inicio (o manteniendo pulsado el reloj) eliges entre nueve tipografías, el tamaño del texto, el color de acento (o el que se toma de tu fondo de pantalla), cuánto se oscurece el fondo, el estilo del reloj, la intensidad de la vibración, si se ven los iconos y las notificaciones, y un modo zurdo que pasa la barra al borde izquierdo.
+**Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre siete diseños propios. En **Fuente** tienes nueve tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
 **Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas con flechas.
 

@@ -423,8 +423,8 @@ private fun FontSheet(settings: Settings, viewModel: LauncherViewModel) {
             Slider(
                 value = settings.textScale,
                 onValueChange = { v -> viewModel.updateSettings { it.copy(textScale = Math.round(v * 20) / 20f) } },
-                valueRange = 0.8f..1.4f,
-                steps = 11,
+                valueRange = 0.7f..1.4f,
+                steps = 13,
             )
         }
         item { SheetSection(stringResource(R.string.text_color)) }

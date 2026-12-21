@@ -83,7 +83,7 @@ fun AppRow(
                 Text(
                     app.label,
                     fontSize = labelSize,
-                    fontWeight = if (place is RowPlace.Favorite) FontWeight.Medium else FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

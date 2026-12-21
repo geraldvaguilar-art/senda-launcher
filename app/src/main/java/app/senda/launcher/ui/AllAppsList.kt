@@ -99,7 +99,7 @@ fun AllAppsList(
                     place = RowPlace.AllApps(entry.app.key in favoriteKeys),
                     viewModel = viewModel,
                     iconSize = 38.dp,
-                    labelSize = 19.sp,
+                    labelSize = 17.sp,
                 )
             }
         }

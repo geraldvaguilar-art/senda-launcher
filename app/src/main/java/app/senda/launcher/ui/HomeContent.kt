@@ -147,7 +147,7 @@ fun HomeContent(
                             place = RowPlace.Favorite(index, favorites.size),
                             viewModel = viewModel,
                             iconSize = 44.dp,
-                            labelSize = 25.sp,
+                            labelSize = 18.sp,
                         )
                     }
 

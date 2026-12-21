@@ -1,0 +1,46 @@
+# Senda Launcher
+
+Un launcher para Android minimalista y pensado para usarse con una sola mano. Todo se basa en listas verticales en lugar de cuadrículas de iconos: tus apps favoritas están abajo, al alcance del pulgar, y el resto queda a un deslizamiento de distancia en una lista alfabética.
+
+Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpack Compose y no tiene anuncios, rastreadores ni permisos de internet.
+
+## Qué hace
+
+**Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti el teléfono, los mensajes, la cámara y el navegador. Mantén pulsada una favorita para subirla, bajarla o quitarla.
+
+**Lista A‑Z con barra lateral.** En el borde derecho hay una barra con el abecedario. Al deslizar el pulgar por ella se abre la lista de todas las apps y salta a la letra que tocas; las letras cercanas al dedo se agrandan y se inclinan hacia ti para que veas siempre en cuál estás, con una pequeña vibración en cada cambio. También puedes deslizar hacia arriba desde el inicio para abrir la lista, y hacia abajo (o el botón Atrás) para volver.
+
+**Notificaciones en la lista.** Si le das acceso a las notificaciones, debajo de cada app aparece su última notificación con un punto de color y un contador si hay más. Tocar ese texto abre directamente la notificación, y desde el menú de la app puedes descartarlas.
+
+Otros detalles: mantener pulsado el reloj abre los ajustes de Senda (launcher predeterminado, acceso a notificaciones, fondo de pantalla y ajustes del sistema), tocar el reloj abre las alarmas, los colores se adaptan a tu fondo de pantalla en Android 12 o superior y funciona con apps de perfil de trabajo.
+
+## Instalación
+
+1. Ve a [Releases](../../releases/latest) y descarga el archivo `senda-launcher-*.apk`.
+2. Ábrelo en el teléfono y permite la instalación desde esa fuente si Android lo pide.
+3. Abre Senda y toca **Elegir** en el aviso para hacerla tu pantalla de inicio, y **Permitir** para ver las notificaciones en la lista.
+
+Requiere Android 8.0 o superior.
+
+## Compilar
+
+Cada push a `main` compila el APK en GitHub Actions y publica una release nueva. Para compilarlo en tu equipo necesitas JDK 17 y el SDK de Android:
+
+```bash
+./gradlew assembleRelease
+```
+
+### Firma estable
+
+Para que las actualizaciones se instalen encima de la versión anterior, el APK tiene que firmarse siempre con la misma clave. Si no configuras nada, el workflow genera una clave y la guarda en la caché de Actions, pero GitHub borra esa caché si pasa una semana sin usarse. Para hacerla permanente, crea un keystore y añade estos secretos en *Settings → Secrets and variables → Actions*:
+
+| Secreto | Valor |
+| --- | --- |
+| `KEYSTORE` | el archivo `.jks` en base64 (`base64 -w0 senda.jks`) |
+| `KEYSTORE_PASSWORD` | contraseña del keystore |
+| `KEYSTORE_ENTRY_ALIAS` | alias de la clave |
+| `KEYSTORE_ENTRY_PASSWORD` | contraseña de la clave |
+
+## Licencia
+
+GPL‑3.0. Consulta el archivo [LICENSE](LICENSE).

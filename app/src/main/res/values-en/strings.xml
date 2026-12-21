@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps">All apps</string>
+    <string name="all_apps_count">All apps · %d</string>
+    <string name="swipe_hint">Swipe up or tap a letter</string>
+    <string name="favorites_empty">Long-press an app in the A–Z list to pin it here.</string>
+    <string name="add_favorite">Pin to home</string>
+    <string name="remove_favorite">Remove from home</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="app_info">App info</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="dismiss_notification">Dismiss notifications</string>
+    <string name="more_notifications">+%d</string>
+    <string name="banner_default_title">Make Senda your home screen</string>
+    <string name="banner_default_action">Choose</string>
+    <string name="banner_notifications_title">See your notifications under each app</string>
+    <string name="banner_notifications_action">Allow</string>
+    <string name="banner_later">Not now</string>
+    <string name="launch_failed">Could not open the app</string>
+    <string name="settings">Senda settings</string>
+    <string name="settings_default_launcher">Default home screen</string>
+    <string name="settings_notifications">Notification access</string>
+    <string name="settings_wallpaper">Change wallpaper</string>
+    <string name="settings_system">System settings</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Senda</string>
+    <string name="all_apps">Todas las apps</string>
+    <string name="all_apps_count">Todas las apps · %d</string>
+    <string name="swipe_hint">Desliza hacia arriba o toca una letra</string>
+    <string name="favorites_empty">Mantén pulsada una app en la lista A‑Z para fijarla aquí.</string>
+    <string name="add_favorite">Fijar en inicio</string>
+    <string name="remove_favorite">Quitar de inicio</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
+    <string name="app_info">Información de la app</string>
+    <string name="uninstall">Desinstalar</string>
+    <string name="dismiss_notification">Descartar notificaciones</string>
+    <string name="more_notifications">+%d</string>
+    <string name="banner_default_title">Haz de Senda tu pantalla de inicio</string>
+    <string name="banner_default_action">Elegir</string>
+    <string name="banner_notifications_title">Ve tus notificaciones debajo de cada app</string>
+    <string name="banner_notifications_action">Permitir</string>
+    <string name="banner_later">Ahora no</string>
+    <string name="launch_failed">No se pudo abrir la app</string>
+    <string name="settings">Ajustes de Senda</string>
+    <string name="settings_default_launcher">Pantalla de inicio predeterminada</string>
+    <string name="settings_notifications">Acceso a notificaciones</string>
+    <string name="settings_wallpaper">Cambiar fondo de pantalla</string>
+    <string name="settings_system">Ajustes del sistema</string>
+</resources>

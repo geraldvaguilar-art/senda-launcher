@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -169,7 +168,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 }
 
                 // Big letter shown while the thumb slides over the rail.
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = scrubLetter != null,
                     modifier = Modifier.align(Alignment.Center),
                     enter = fadeIn() + scaleIn(initialScale = 0.7f),

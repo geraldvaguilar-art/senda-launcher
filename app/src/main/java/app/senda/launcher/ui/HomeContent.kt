@@ -5,7 +5,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,8 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.foundation.clickable
+import app.senda.launcher.data.ClockStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,7 +61,11 @@ fun HomeContent(
     showNotificationBanner: Boolean,
     actions: SystemActions,
     onOpenAllApps: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onEditFavorites: () -> Unit,
 ) {
+    val settings = LocalSettings.current
+    val haptics = LocalHaptics.current
     val context = LocalContext.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
@@ -73,7 +81,6 @@ fun HomeContent(
     val dateFormat = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
     }
-    var settingsOpen by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
         Modifier
@@ -93,39 +100,35 @@ fun HomeContent(
                     .padding(start = 20.dp, end = 4.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                // Top: clock and date. Long-press opens Senda's own settings.
-                Box(Modifier.padding(top = 28.dp, start = 8.dp)) {
+                // Top: clock and date. Long-press opens Senda's settings.
+                if (settings.clockStyle == ClockStyle.Hidden) {
+                    Spacer(Modifier.height(24.dp))
+                } else {
+                    val large = settings.clockStyle == ClockStyle.Large
                     Column(
                         Modifier
+                            .padding(top = if (large) 28.dp else 16.dp, start = 8.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .combinedClickable(
                                 onClick = actions.openAlarms,
-                                onLongClick = { settingsOpen = true },
+                                onLongClick = {
+                                    haptics?.click()
+                                    onOpenSettings()
+                                },
                             )
                             .padding(8.dp)
                     ) {
-                        Text(now.format(timeFormat), fontSize = 68.sp, fontWeight = FontWeight.Light, lineHeight = 72.sp)
+                        Text(
+                            now.format(timeFormat),
+                            fontSize = if (large) 72.sp else 40.sp,
+                            fontWeight = FontWeight.Light,
+                            lineHeight = if (large) 76.sp else 44.sp,
+                        )
                         Text(
                             now.format(dateFormat).replaceFirstChar { it.titlecase(locale) },
-                            fontSize = 18.sp,
+                            fontSize = if (large) 18.sp else 15.sp,
                             color = Color.White.copy(alpha = 0.85f),
                         )
-                    }
-                    DropdownMenu(expanded = settingsOpen, onDismissRequest = { settingsOpen = false }) {
-                        listOf(
-                            R.string.settings_default_launcher to actions.openHomeSettings,
-                            R.string.settings_notifications to actions.openNotificationAccess,
-                            R.string.settings_wallpaper to actions.pickWallpaper,
-                            R.string.settings_system to actions.openSystemSettings,
-                        ).forEach { (label, action) ->
-                            DropdownMenuItem(
-                                text = { Text(stringResource(label)) },
-                                onClick = {
-                                    settingsOpen = false
-                                    action()
-                                },
-                            )
-                        }
                     }
                 }
 
@@ -151,7 +154,10 @@ fun HomeContent(
                     if (favorites.isEmpty()) {
                         Text(
                             stringResource(R.string.favorites_empty),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(onClick = onEditFavorites)
+                                .padding(horizontal = 8.dp, vertical = 16.dp),
                             fontSize = 16.sp,
                             color = Color.White.copy(alpha = 0.8f),
                         )
@@ -168,14 +174,22 @@ fun HomeContent(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = onOpenAllApps) {
-                        Column {
-                            Text(stringResource(R.string.all_apps), fontSize = 15.sp, color = Color.White)
-                            Text(
-                                stringResource(R.string.swipe_hint),
-                                fontSize = 12.sp,
-                                color = Color.White.copy(alpha = 0.6f),
-                            )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = onOpenAllApps, modifier = Modifier.weight(1f)) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.all_apps), fontSize = 15.sp, color = Color.White)
+                                Text(
+                                    stringResource(R.string.swipe_hint),
+                                    fontSize = 12.sp,
+                                    color = Color.White.copy(alpha = 0.6f),
+                                )
+                            }
+                        }
+                        IconButton(onClick = { haptics?.tick(); onEditFavorites() }) {
+                            Icon(Icons.Filled.Edit, stringResource(R.string.edit_favorites), tint = Color.White.copy(alpha = 0.85f))
+                        }
+                        IconButton(onClick = { haptics?.tick(); onOpenSettings() }) {
+                            Icon(Icons.Filled.Settings, stringResource(R.string.settings_title), tint = Color.White.copy(alpha = 0.85f))
                         }
                     }
                 }

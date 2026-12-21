@@ -61,8 +61,11 @@ class SystemActions(
     val openSystemSettings: () -> Unit,
 )
 
+enum class Page { Home, AllApps, Settings, EditFavorites }
+
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
+    val settings = LocalSettings.current
     val context = LocalContext.current
     val apps by viewModel.apps.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
@@ -74,16 +77,19 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val hideDefaultBanner by viewModel.hideDefaultBanner.collectAsStateWithLifecycle()
     val homePresses by viewModel.homePresses.collectAsStateWithLifecycle()
 
-    var showAll by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf(Page.Home) }
     var scrubLetter by remember { mutableStateOf<Char?>(null) }
     var lastScrubLetter by remember { mutableStateOf(' ') }
+    var previousPageWasSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val sections = remember(apps) { Sections(apps) }
     val favoriteKeySet = remember(favoriteKeys) { favoriteKeys.toSet() }
 
-    LaunchedEffect(homePresses) { showAll = false }
-    LaunchedEffect(showAll) { if (!showAll) listState.requestScrollToItem(0) }
-    BackHandler(enabled = true) { showAll = false }
+    LaunchedEffect(homePresses) { page = Page.Home }
+    LaunchedEffect(page) { if (page != Page.AllApps) listState.requestScrollToItem(0) }
+    BackHandler(enabled = true) {
+        page = if (page == Page.EditFavorites && previousPageWasSettings) Page.Settings else Page.Home
+    }
 
     val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         viewModel.refreshSystemState()
@@ -120,7 +126,30 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         )
     }
 
-    val scrim by animateFloatAsState(if (showAll) 0.74f else 0.28f, label = "scrim")
+    val scrim by animateFloatAsState(
+        when (page) {
+            Page.Home -> settings.dimming
+            Page.AllApps -> maxOf(0.74f, settings.dimming)
+            else -> 0.86f
+        },
+        label = "scrim",
+    )
+    val showRail = page == Page.Home || page == Page.AllApps
+    val rail: @Composable () -> Unit = {
+        if (showRail) {
+            AlphabetRail(
+                letters = sections.letters,
+                onScrub = { letter ->
+                    page = Page.AllApps
+                    scrubLetter = letter
+                    lastScrubLetter = letter
+                    sections.indexOf(letter)?.let { listState.requestScrollToItem(it) }
+                },
+                onScrubEnd = { scrubLetter = null },
+                onLeftEdge = settings.leftHanded,
+            )
+        }
+    }
 
     Box(
         Modifier
@@ -132,19 +161,22 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 .fillMaxSize()
                 .systemBarsPadding()
         ) {
+            if (settings.leftHanded) rail()
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
             ) {
                 AnimatedContent(
-                    targetState = showAll,
+                    targetState = page,
                     transitionSpec = {
-                        (fadeIn() + slideInVertically { if (targetState) it / 8 else -it / 8 }) togetherWith fadeOut()
+                        val forward = targetState.ordinal > initialState.ordinal
+                        (fadeIn() + slideInVertically { if (forward) it / 8 else -it / 8 }) togetherWith fadeOut()
                     },
                     label = "page",
-                ) { all ->
-                    if (all) {
+                ) { current ->
+                    when (current) {
+                    Page.AllApps -> {
                         AllAppsList(
                             sections = sections,
                             appCount = apps.size,
@@ -152,9 +184,10 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             notifications = notifications,
                             viewModel = viewModel,
                             listState = listState,
-                            onBackHome = { showAll = false },
+                            onBackHome = { page = Page.Home },
                         )
-                    } else {
+                    }
+                    Page.Home -> {
                         HomeContent(
                             favorites = favorites,
                             notifications = notifications,
@@ -162,8 +195,31 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             showDefaultBanner = !isDefaultLauncher && !hideDefaultBanner,
                             showNotificationBanner = !hasNotificationAccess && !hideNotificationBanner,
                             actions = actions,
-                            onOpenAllApps = { showAll = true },
+                            onOpenAllApps = { page = Page.AllApps },
+                            onOpenSettings = { page = Page.Settings },
+                            onEditFavorites = {
+                                previousPageWasSettings = false
+                                page = Page.EditFavorites
+                            },
                         )
+                    }
+                    Page.Settings -> SettingsScreen(
+                        settings = settings,
+                        viewModel = viewModel,
+                        actions = actions,
+                        onEditFavorites = {
+                            previousPageWasSettings = true
+                            page = Page.EditFavorites
+                        },
+                        onClose = { page = Page.Home },
+                    )
+                    Page.EditFavorites -> FavoritesEditor(
+                        apps = apps,
+                        favorites = favorites,
+                        favoriteKeys = favoriteKeySet,
+                        viewModel = viewModel,
+                        onClose = { page = if (previousPageWasSettings) Page.Settings else Page.Home },
+                    )
                     }
                 }
 
@@ -191,16 +247,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 }
             }
 
-            AlphabetRail(
-                letters = sections.letters,
-                onScrub = { letter ->
-                    showAll = true
-                    scrubLetter = letter
-                    lastScrubLetter = letter
-                    sections.indexOf(letter)?.let { listState.requestScrollToItem(it) }
-                },
-                onScrubEnd = { scrubLetter = null },
-            )
+            if (!settings.leftHanded) rail()
         }
     }
 }

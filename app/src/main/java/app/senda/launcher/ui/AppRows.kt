@@ -27,8 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +55,8 @@ fun AppRow(
     labelSize: TextUnit,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
+    val settings = LocalSettings.current
     var menuOpen by remember { mutableStateOf(false) }
 
     Box(modifier) {
@@ -68,15 +67,17 @@ fun AppRow(
                 .combinedClickable(
                     onClick = { viewModel.launch(app) },
                     onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptics?.click()
                         menuOpen = true
                     },
                 )
                 .padding(horizontal = 8.dp, vertical = if (place is RowPlace.Favorite) 10.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(app, viewModel, iconSize)
-            Spacer(Modifier.width(16.dp))
+            if (settings.showIcons) {
+                AppIcon(app, viewModel, iconSize)
+                Spacer(Modifier.width(16.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     app.label,
@@ -85,7 +86,7 @@ fun AppRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (notification != null) {
+                if (notification != null && settings.showNotifications) {
                     NotificationLine(
                         notification = notification,
                         large = place is RowPlace.Favorite,

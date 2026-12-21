@@ -23,10 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,8 +40,10 @@ fun AlphabetRail(
     onScrub: (Char) -> Unit,
     onScrubEnd: () -> Unit,
     modifier: Modifier = Modifier,
+    onLeftEdge: Boolean = false,
 ) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
+    val currentHaptics by rememberUpdatedState(haptics)
     var active by remember { mutableIntStateOf(-1) }
     var heightPx by remember { mutableIntStateOf(1) }
     val currentLetters by rememberUpdatedState(letters)
@@ -68,7 +68,7 @@ fun AlphabetRail(
                         val index = (y / heightPx * count).toInt().coerceIn(0, count - 1)
                         if (index != active) {
                             active = index
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            currentHaptics?.tick()
                             currentOnScrub(currentLetters[index])
                         }
                     }
@@ -99,7 +99,7 @@ fun AlphabetRail(
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
-                        translationX = -lean * 44.dp.toPx()
+                        translationX = (if (onLeftEdge) 1f else -1f) * lean * 44.dp.toPx()
                     },
                 contentAlignment = Alignment.Center,
             ) {

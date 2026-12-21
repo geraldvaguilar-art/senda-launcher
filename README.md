@@ -12,7 +12,11 @@ Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpac
 
 **Notificaciones en la lista.** Si le das acceso a las notificaciones, debajo de cada app aparece su última notificación con un punto de color y un contador si hay más. Tocar ese texto abre directamente la notificación, y desde el menú de la app puedes descartarlas.
 
-Otros detalles: mantener pulsado el reloj abre los ajustes de Senda (launcher predeterminado, acceso a notificaciones, fondo de pantalla y ajustes del sistema), tocar el reloj abre las alarmas, los colores se adaptan a tu fondo de pantalla en Android 12 o superior y funciona con apps de perfil de trabajo.
+**Personalización.** Desde el engranaje del inicio (o manteniendo pulsado el reloj) eliges entre nueve tipografías, el tamaño del texto, el color de acento (o el que se toma de tu fondo de pantalla), cuánto se oscurece el fondo, el estilo del reloj, la intensidad de la vibración, si se ven los iconos y las notificaciones, y un modo zurdo que pasa la barra al borde izquierdo.
+
+**Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas con flechas.
+
+La vibración usa el motor del teléfono directamente, con un toque corto en cada letra de la barra y uno más firme al mantener pulsado, así que se siente aunque el sistema tenga la respuesta táctil muy baja. Tocar el reloj abre las alarmas y funciona también con apps de perfil de trabajo.
 
 ## Instalación
 
@@ -44,3 +48,5 @@ Para que las actualizaciones se instalen encima de la versión anterior, el APK 
 ## Licencia
 
 GPL‑3.0. Consulta el archivo [LICENSE](LICENSE).
+
+Las tipografías incluidas (Manrope, Inter, DM Sans, Outfit, Space Grotesk, Nunito, Lora y JetBrains Mono) se distribuyen bajo la SIL Open Font License 1.1 y pertenecen a sus autores.

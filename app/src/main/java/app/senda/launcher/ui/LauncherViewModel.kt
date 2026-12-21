@@ -13,6 +13,8 @@ import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
 import app.senda.launcher.data.FavoritesStore
+import app.senda.launcher.data.Settings
+import app.senda.launcher.data.SettingsStore
 import app.senda.launcher.notifications.AppNotification
 import app.senda.launcher.notifications.NotificationStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,10 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val context get() = getApplication<Application>()
     private val repository = AppRepository(application)
     private val favoritesStore = FavoritesStore(application)
+    private val settingsStore = SettingsStore(application)
+
+    val settings: StateFlow<Settings> = settingsStore.settings
+    fun updateSettings(transform: (Settings) -> Settings) = settingsStore.update(transform)
 
     val apps: StateFlow<List<AppInfo>> = repository.apps
     val favoriteKeys: StateFlow<List<String>> = favoritesStore.keys
@@ -101,6 +107,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun addFavorite(app: AppInfo) = favoritesStore.add(app.key)
     fun removeFavorite(app: AppInfo) = favoritesStore.remove(app.key)
     fun moveFavorite(app: AppInfo, delta: Int) = favoritesStore.move(app.key, delta)
+    fun toggleFavorite(app: AppInfo) = if (isFavorite(app)) removeFavorite(app) else addFavorite(app)
     fun hideNotificationBanner() = favoritesStore.hideNotificationBanner()
     fun hideDefaultBanner() = favoritesStore.hideDefaultBanner()
 }

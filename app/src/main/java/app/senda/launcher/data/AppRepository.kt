@@ -84,8 +84,8 @@ class AppRepository(private val context: Context) {
     }
 
     /** How icons are drawn; part of the cache key so a change reloads every icon. */
-    data class IconConfig(val style: IconStyle, val pack: String?, val themedColor: Int, val themedBackground: Int) {
-        val id: String = "$style|$pack|$themedColor|$themedBackground"
+    data class IconConfig(val style: IconStyle, val pack: String?, val colors: IconRenderer.Colors) {
+        val id: String = "$style|$pack|$colors"
     }
 
     @Volatile
@@ -102,9 +102,8 @@ class AppRepository(private val context: Context) {
             runCatching {
                 val density = context.resources.displayMetrics.densityDpi
                 when (config.style) {
-                    IconStyle.Themed -> IconRenderer.themed(
-                        app.activityInfo.getIcon(density), sizePx, config.themedColor, config.themedBackground,
-                    ) ?: app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                    IconStyle.Default, IconStyle.None ->
+                        app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
 
                     IconStyle.Pack -> {
                         val pack = config.pack?.let { pkg ->
@@ -114,7 +113,7 @@ class AppRepository(private val context: Context) {
                             .toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
                     }
 
-                    else -> app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                    else -> IconRenderer.render(app.activityInfo.getIcon(density), sizePx, config.style, config.colors)
                 }.asImageBitmap()
             }.getOrNull()?.also { iconCache.put(key, it) }
         }

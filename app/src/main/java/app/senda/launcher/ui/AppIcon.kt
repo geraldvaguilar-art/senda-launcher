@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
+import app.senda.launcher.data.IconRenderer
 
 /** Icons are rendered once at this size and reused everywhere. */
 private val IconRenderSize = 56.dp
@@ -30,10 +31,15 @@ private val IconRenderSize = 56.dp
 @Composable
 fun rememberIconConfig(): AppRepository.IconConfig {
     val settings = LocalSettings.current
-    val glyph = MaterialTheme.colorScheme.onPrimaryContainer.toArgb()
-    val background = MaterialTheme.colorScheme.primaryContainer.toArgb()
-    return remember(settings.iconStyle, settings.iconPack, glyph, background) {
-        AppRepository.IconConfig(settings.iconStyle, settings.iconPack, glyph, background)
+    val colors = IconRenderer.Colors(
+        glyph = MaterialTheme.colorScheme.onPrimaryContainer.toArgb(),
+        background = MaterialTheme.colorScheme.primaryContainer.toArgb(),
+        accent = MaterialTheme.colorScheme.primary.toArgb(),
+        onAccent = MaterialTheme.colorScheme.onPrimary.toArgb(),
+        text = LocalContentColor.current.toArgb(),
+    )
+    return remember(settings.iconStyle, settings.iconPack, colors) {
+        AppRepository.IconConfig(settings.iconStyle, settings.iconPack, colors)
     }
 }
 
@@ -45,6 +51,7 @@ fun AppIcon(app: AppInfo, viewModel: LauncherViewModel, size: Dp, modifier: Modi
         value = viewModel.cachedIcon(app, config) ?: viewModel.loadIcon(app, px, config)
     }
     val icon = bitmap
+    val size = size * LocalSettings.current.iconScale
     if (icon != null) {
         Image(icon, contentDescription = null, modifier = modifier.size(size))
     } else {

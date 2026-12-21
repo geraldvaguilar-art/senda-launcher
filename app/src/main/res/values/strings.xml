@@ -96,4 +96,19 @@
     <string name="icons_packs">Paquetes de iconos instalados</string>
     <string name="icons_packs_empty">No tienes paquetes instalados. Senda es compatible con los paquetes hechos para Nova, ADW y similares; instala uno desde Play Store y aparecerá aquí.</string>
     <string name="customize_hint">Mantén pulsado un espacio vacío para personalizar</string>
+    <string name="sheet_themes">Temas</string>
+    <string name="sheet_themes_title">Temas</string>
+    <string name="themes_hint">Toca un tema para aplicarlo. Cambia la fuente, el reloj, los colores y los iconos; después puedes ajustar cada cosa por separado.</string>
+    <string name="label_weight">Grosor del texto</string>
+    <string name="weight_light">Fina</string>
+    <string name="weight_normal">Normal</string>
+    <string name="weight_medium">Media</string>
+    <string name="weight_bold">Negrita</string>
+    <string name="icons_inverted">Temáticos invertidos</string>
+    <string name="icons_squircle">Temáticos cuadrados</string>
+    <string name="icons_glyph">Solo dibujo (minimal)</string>
+    <string name="icons_grayscale">Originales en gris</string>
+    <string name="icons_dot">Puntos</string>
+    <string name="icon_size">Tamaño de los iconos</string>
+    <string name="icons_adapt_hint">Los estilos temáticos se adaptan a todas las apps: si una app no trae icono temático, Senda saca el dibujo de su icono normal.</string>
 </resources>

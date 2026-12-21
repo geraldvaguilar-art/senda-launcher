@@ -130,6 +130,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun iconPacks(): List<IconPackInfo> = IconPack.installed(context)
 
+    /** An app to preview icon styles with: the first favorite, or any app. */
+    fun sampleApp(): AppInfo? = favorites.value.firstOrNull() ?: apps.value.firstOrNull()
+
     /** Colours taken from the current wallpaper (Android 8.1+). */
     fun wallpaperColors(): List<Long> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return emptyList()

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -114,6 +115,61 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
             "$hours $minutes", modifier, fontSize = size(60), fontWeight = FontWeight.Light,
             letterSpacing = (8 * scale).sp, lineHeight = size(66),
         )
+
+        ClockStyle.DayName -> Column(modifier) {
+            Text(
+                time.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())).trimEnd('.').uppercase(),
+                fontSize = size(76), fontWeight = FontWeight.Light, letterSpacing = (10 * scale).sp, lineHeight = size(80),
+            )
+            Text(
+                "$hours:$minutes   " + time.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())).uppercase(),
+                fontSize = size(16), fontWeight = FontWeight.Medium, letterSpacing = (4 * scale).sp,
+                modifier = Modifier.padding(start = (4 * scale).dp),
+            )
+        }
+
+        ClockStyle.Pill -> Box(
+            modifier
+                .clip(RoundedCornerShape(percent = 50))
+                .background(accent)
+                .padding(horizontal = (22 * scale).dp, vertical = (6 * scale).dp)
+        ) {
+            Text(
+                "$hours:$minutes", fontSize = size(52), fontWeight = FontWeight.Bold, lineHeight = size(58),
+                color = MaterialTheme.colorScheme.onPrimary,
+                style = LocalTextStyle.current.copy(shadow = null),
+            )
+        }
+
+        ClockStyle.Thin -> Text(
+            "$hours:$minutes", modifier, fontSize = size(100), fontWeight = FontWeight.Light,
+            letterSpacing = (-2 * scale).sp, lineHeight = size(104),
+        )
+
+        ClockStyle.DateFirst -> Column(modifier) {
+            Text(
+                time.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())).trimEnd('.'),
+                fontSize = size(58), fontWeight = FontWeight.Bold, lineHeight = size(62),
+            )
+            Text(
+                time.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())).replaceFirstChar { it.uppercase() } +
+                    " · $hours:$minutes",
+                fontSize = size(22), fontWeight = FontWeight.Light, color = accent,
+            )
+        }
+
+        ClockStyle.Split -> Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            Text(hours, fontSize = size(70), fontWeight = FontWeight.Bold, lineHeight = size(74))
+            Box(
+                Modifier
+                    .padding(horizontal = (10 * scale).dp)
+                    .width((4 * scale).dp)
+                    .height((58 * scale).dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(accent)
+            )
+            Text(minutes, fontSize = size(70), fontWeight = FontWeight.Light, lineHeight = size(74))
+        }
 
         ClockStyle.Compact -> Text(
             "$hours:$minutes", modifier, fontSize = size(42), fontWeight = FontWeight.Medium, lineHeight = size(46),

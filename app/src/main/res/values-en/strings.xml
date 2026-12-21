@@ -95,4 +95,19 @@
     <string name="icons_packs">Installed icon packs</string>
     <string name="icons_packs_empty">No icon packs installed. Senda supports packs made for Nova, ADW and similar launchers; install one from the Play Store and it will show up here.</string>
     <string name="customize_hint">Long-press an empty spot to customise</string>
+    <string name="sheet_themes">Themes</string>
+    <string name="sheet_themes_title">Themes</string>
+    <string name="themes_hint">Tap a theme to apply it. It changes the font, clock, colours and icons; you can then tweak each one.</string>
+    <string name="label_weight">Text weight</string>
+    <string name="weight_light">Light</string>
+    <string name="weight_normal">Normal</string>
+    <string name="weight_medium">Medium</string>
+    <string name="weight_bold">Bold</string>
+    <string name="icons_inverted">Themed, inverted</string>
+    <string name="icons_squircle">Themed, square</string>
+    <string name="icons_glyph">Glyph only (minimal)</string>
+    <string name="icons_grayscale">Original in grey</string>
+    <string name="icons_dot">Dots</string>
+    <string name="icon_size">Icon size</string>
+    <string name="icons_adapt_hint">Themed styles adapt to every app: when an app has no themed icon, Senda takes the drawing from its normal icon.</string>
 </resources>

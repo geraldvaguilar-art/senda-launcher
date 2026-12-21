@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
+import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.notifications.AppNotification
 
 /** Where a row is shown: favorites get reorder actions, the A–Z list gets "pin". */
@@ -83,7 +84,7 @@ fun AppRow(
                 Text(
                     app.label,
                     fontSize = labelSize,
-                    fontWeight = FontWeight.Normal,
+                    fontWeight = settings.labelWeight.toFontWeight(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -164,4 +165,11 @@ private fun NotificationLine(notification: AppNotification, large: Boolean, onCl
             )
         }
     }
+}
+
+fun LabelWeight.toFontWeight(): FontWeight = when (this) {
+    LabelWeight.Light -> FontWeight.Light
+    LabelWeight.Normal -> FontWeight.Normal
+    LabelWeight.Medium -> FontWeight.Medium
+    LabelWeight.Bold -> FontWeight.Bold
 }

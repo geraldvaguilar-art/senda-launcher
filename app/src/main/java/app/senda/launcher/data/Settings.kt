@@ -16,6 +16,18 @@ enum class FontChoice(
 ) {
     System("Sistema", null, null, null, null),
     Custom("Tu fuente", null, null, null, null),
+    JosefinSans("Josefin Sans", R.font.josefin_sans_300, R.font.josefin_sans_400, R.font.josefin_sans_500, R.font.josefin_sans_700),
+    WorkSans("Work Sans", R.font.work_sans_300, R.font.work_sans_400, R.font.work_sans_500, R.font.work_sans_700),
+    Poppins("Poppins", R.font.poppins_300, R.font.poppins_400, R.font.poppins_500, R.font.poppins_700),
+    Quicksand("Quicksand", R.font.quicksand_300, R.font.quicksand_400, R.font.quicksand_500, R.font.quicksand_700),
+    Comfortaa("Comfortaa", R.font.comfortaa_300, R.font.comfortaa_400, R.font.comfortaa_500, R.font.comfortaa_700),
+    Montserrat("Montserrat", R.font.montserrat_300, R.font.montserrat_400, R.font.montserrat_500, R.font.montserrat_700),
+    Raleway("Raleway", R.font.raleway_300, R.font.raleway_400, R.font.raleway_500, R.font.raleway_700),
+    Lexend("Lexend", R.font.lexend_300, R.font.lexend_400, R.font.lexend_500, R.font.lexend_700),
+    Urbanist("Urbanist", R.font.urbanist_300, R.font.urbanist_400, R.font.urbanist_500, R.font.urbanist_700),
+    Sora("Sora", R.font.sora_300, R.font.sora_400, R.font.sora_500, R.font.sora_700),
+    Rubik("Rubik", R.font.rubik_300, R.font.rubik_400, R.font.rubik_500, R.font.rubik_700),
+    Playfair("Playfair Display", R.font.playfair_400, R.font.playfair_400, R.font.playfair_500, R.font.playfair_700),
     Manrope("Manrope", R.font.manrope_300, R.font.manrope_400, R.font.manrope_500, R.font.manrope_700),
     Inter("Inter", R.font.inter_300, R.font.inter_400, R.font.inter_500, R.font.inter_700),
     DmSans("DM Sans", R.font.dm_sans_300, R.font.dm_sans_400, R.font.dm_sans_500, R.font.dm_sans_700),
@@ -41,11 +53,18 @@ val StandardAccents: List<Long> = listOf(
 enum class HapticLevel { Off, Soft, Medium, Strong }
 
 /** Clock designs of the home screen. */
-enum class ClockStyle { Classic, Bold, Stacked, Outline, Duo, Airy, Compact, Hidden }
+enum class ClockStyle { Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split, Compact, Hidden }
 
 enum class TextColorChoice { White, Cream, Accent, Dark }
 
-enum class IconStyle { Default, Themed, Pack, None }
+/**
+ * Default: the app's own icon. Themed: glyph on a tinted circle. Inverted: dark glyph on an accent
+ * circle. Glyph: only the glyph in the text colour. Squircle: glyph on a tinted rounded square.
+ * Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
+ */
+enum class IconStyle { Default, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
+
+enum class LabelWeight { Light, Normal, Medium, Bold }
 
 data class Settings(
     val font: FontChoice = FontChoice.Manrope,
@@ -57,6 +76,8 @@ data class Settings(
     val dimming: Float = 0.28f,
     val iconStyle: IconStyle = IconStyle.Default,
     val iconPack: String? = null,
+    val iconScale: Float = 1f,
+    val labelWeight: LabelWeight = LabelWeight.Normal,
     val showNotifications: Boolean = true,
     val haptics: HapticLevel = HapticLevel.Medium,
     val clockStyle: ClockStyle = ClockStyle.Classic,
@@ -89,6 +110,8 @@ class SettingsStore(context: Context) {
             dimming = prefs.getFloat("dimming", d.dimming),
             iconStyle = enumPref("icon_style", legacyIcons),
             iconPack = prefs.getString("icon_pack", null),
+            iconScale = prefs.getFloat("icon_scale", d.iconScale),
+            labelWeight = enumPref("label_weight", d.labelWeight),
             showNotifications = prefs.getBoolean("show_notifications", d.showNotifications),
             haptics = enumPref("haptics", d.haptics),
             clockStyle = enumPref("clock_style", d.clockStyle),
@@ -112,6 +135,8 @@ class SettingsStore(context: Context) {
             .putFloat("dimming", s.dimming)
             .putString("icon_style", s.iconStyle.name)
             .putString("icon_pack", s.iconPack)
+            .putFloat("icon_scale", s.iconScale)
+            .putString("label_weight", s.labelWeight.name)
             .putBoolean("show_notifications", s.showNotifications)
             .putString("haptics", s.haptics.name)
             .putString("clock_style", s.clockStyle.name)

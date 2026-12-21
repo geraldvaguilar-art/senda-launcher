@@ -9,6 +9,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +42,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,19 +82,21 @@ import app.senda.launcher.data.CalendarReader
 import app.senda.launcher.data.ClockStyle
 import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.IconStyle
+import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.StandardAccents
 import app.senda.launcher.data.TextColorChoice
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-enum class CustomizeSheet { Widgets, Clock, Font, Colors, Icons }
+enum class CustomizeSheet { Themes, Widgets, Clock, Font, Colors, Icons }
 
 /** The tool bar shown at the bottom of the screen while customising the home screen. */
 @Composable
 fun CustomizeBar(onOpen: (CustomizeSheet) -> Unit, onMore: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHaptics.current
     val items = listOf<Triple<ImageVector, Int, () -> Unit>>(
+        Triple(Icons.Filled.Style, R.string.sheet_themes) { onOpen(CustomizeSheet.Themes) },
         Triple(Icons.Filled.Widgets, R.string.sheet_widgets) { onOpen(CustomizeSheet.Widgets) },
         Triple(Icons.Filled.Schedule, R.string.sheet_clock) { onOpen(CustomizeSheet.Clock) },
         Triple(Icons.Filled.TextFields, R.string.sheet_font) { onOpen(CustomizeSheet.Font) },
@@ -105,7 +110,8 @@ fun CustomizeBar(onOpen: (CustomizeSheet) -> Unit, onMore: () -> Unit, modifier:
             .padding(bottom = 16.dp)
             .clip(RoundedCornerShape(32.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
-            .padding(horizontal = 6.dp, vertical = 6.dp),
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
             items.forEach { (icon, label, action) ->
@@ -116,7 +122,7 @@ fun CustomizeBar(onOpen: (CustomizeSheet) -> Unit, onMore: () -> Unit, modifier:
                             haptics?.tick()
                             action()
                         }
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Icon(icon, contentDescription = null)
@@ -156,7 +162,7 @@ fun CustomizeSheetHost(
     onEditFavorites: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = sheet != CustomizeSheet.Clock)
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     fun close(then: () -> Unit = {}) {
         scope.launch { state.hide() }.invokeOnCompletion { onDismiss(); then() }
@@ -171,6 +177,7 @@ fun CustomizeSheetHost(
         ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
                 when (sheet) {
+                    CustomizeSheet.Themes -> ThemesSheet(settings, viewModel)
                     CustomizeSheet.Widgets -> WidgetsSheet(settings, viewModel, hasNotificationAccess, actions) {
                         close(onEditFavorites)
                     }
@@ -222,7 +229,13 @@ private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChan
 }
 
 @Composable
-private fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit, leading: @Composable () -> Unit) {
+private fun ChoiceRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    titleFont: androidx.compose.ui.text.font.FontFamily? = null,
+    leading: @Composable () -> Unit,
+) {
     val haptics = LocalHaptics.current
     Row(
         Modifier
@@ -234,7 +247,7 @@ private fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit, lea
     ) {
         leading()
         Spacer(Modifier.width(16.dp))
-        Text(title, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 17.sp, fontFamily = titleFont, modifier = Modifier.weight(1f))
         RadioButton(selected = selected, onClick = { haptics?.tick(); onClick() })
     }
 }
@@ -378,6 +391,7 @@ private fun FontSheet(settings: Settings, viewModel: LauncherViewModel) {
         items(fonts) { font ->
             val family = remember(font, settings.customFontPath) { fontFamilyFor(font, settings.customFontPath) }
             ChoiceRow(
+                titleFont = family,
                 title = if (font == FontChoice.Custom) stringResource(R.string.font_custom) else font.title,
                 selected = font == settings.font,
                 onClick = { viewModel.updateSettings { it.copy(font = font) } },
@@ -426,6 +440,30 @@ private fun FontSheet(settings: Settings, viewModel: LauncherViewModel) {
                 valueRange = 0.7f..1.4f,
                 steps = 13,
             )
+        }
+        item { SheetSection(stringResource(R.string.label_weight)) }
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(LabelWeight.entries) { weight ->
+                    FilterChip(
+                        selected = weight == settings.labelWeight,
+                        onClick = { viewModel.updateSettings { it.copy(labelWeight = weight) } },
+                        label = {
+                            Text(
+                                stringResource(
+                                    when (weight) {
+                                        LabelWeight.Light -> R.string.weight_light
+                                        LabelWeight.Normal -> R.string.weight_normal
+                                        LabelWeight.Medium -> R.string.weight_medium
+                                        LabelWeight.Bold -> R.string.weight_bold
+                                    }
+                                ),
+                                fontWeight = weight.toFontWeight(),
+                            )
+                        },
+                    )
+                }
+            }
         }
         item { SheetSection(stringResource(R.string.text_color)) }
         item {
@@ -505,23 +543,42 @@ private fun ColorDot(argb: Long?, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
     val packs = remember { viewModel.iconPacks() }
-    val accent = MaterialTheme.colorScheme.primaryContainer
-    LazyColumn(Modifier.heightIn(max = 620.dp)) {
+    val styles = listOf(
+        IconStyle.Default to R.string.icons_default,
+        IconStyle.Themed to R.string.icons_themed,
+        IconStyle.Inverted to R.string.icons_inverted,
+        IconStyle.Squircle to R.string.icons_squircle,
+        IconStyle.Glyph to R.string.icons_glyph,
+        IconStyle.Grayscale to R.string.icons_grayscale,
+        IconStyle.Dot to R.string.icons_dot,
+        IconStyle.None to R.string.icons_none,
+    )
+    val sample = viewModel.sampleApp()
+    LazyColumn(Modifier.heightIn(max = 640.dp)) {
         item { SheetTitle(stringResource(R.string.sheet_icons_title)) }
         item {
-            ChoiceRow(stringResource(R.string.icons_default), settings.iconStyle == IconStyle.Default, {
-                viewModel.updateSettings { it.copy(iconStyle = IconStyle.Default) }
-            }) { IconBadge(Color.White) }
+            Text(
+                stringResource(R.string.icons_adapt_hint),
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
         }
-        item {
-            ChoiceRow(stringResource(R.string.icons_themed), settings.iconStyle == IconStyle.Themed, {
-                viewModel.updateSettings { it.copy(iconStyle = IconStyle.Themed) }
-            }) { IconBadge(accent) }
+        items(styles) { (style, label) ->
+            ChoiceRow(stringResource(label), settings.iconStyle == style, {
+                viewModel.updateSettings { it.copy(iconStyle = style) }
+            }) {
+                IconPreview(sample, style, null, viewModel)
+            }
         }
+        item { SheetSection(stringResource(R.string.icon_size) + " · " + (settings.iconScale * 100).toInt() + "%") }
         item {
-            ChoiceRow(stringResource(R.string.icons_none), settings.iconStyle == IconStyle.None, {
-                viewModel.updateSettings { it.copy(iconStyle = IconStyle.None) }
-            }) { IconBadge(Color.Transparent) }
+            Slider(
+                value = settings.iconScale,
+                onValueChange = { v -> viewModel.updateSettings { it.copy(iconScale = Math.round(v * 20) / 20f) } },
+                valueRange = 0.7f..1.3f,
+                steps = 11,
+            )
         }
         item { SheetSection(stringResource(R.string.icons_packs)) }
         if (packs.isEmpty()) {
@@ -538,7 +595,31 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
                 pack.label,
                 settings.iconStyle == IconStyle.Pack && settings.iconPack == pack.packageName,
                 { viewModel.updateSettings { it.copy(iconStyle = IconStyle.Pack, iconPack = pack.packageName) } },
-            ) { IconBadge(MaterialTheme.colorScheme.tertiaryContainer) }
+            ) { IconPreview(sample, IconStyle.Pack, pack.packageName, viewModel) }
+        }
+    }
+}
+
+/** Shows how one app looks in a given icon style. */
+@Composable
+private fun IconPreview(app: app.senda.launcher.data.AppInfo?, style: IconStyle, pack: String?, viewModel: LauncherViewModel) {
+    if (app == null || style == IconStyle.None) {
+        IconBadge(Color.Transparent)
+        return
+    }
+    val base = LocalSettings.current
+    CompositionLocalProvider(
+        LocalSettings provides base.copy(iconStyle = style, iconPack = pack ?: base.iconPack, iconScale = 1f),
+        LocalContentColor provides Color.White,
+    ) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF2A2A2A)),
+            contentAlignment = Alignment.Center,
+        ) {
+            AppIcon(app, viewModel, 36.dp)
         }
     }
 }

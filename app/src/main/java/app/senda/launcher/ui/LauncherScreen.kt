@@ -68,6 +68,8 @@ class SystemActions(
 
 enum class Page { Home, AllApps, Settings, EditFavorites }
 
+const val FAVORITES_MARK = '★'
+
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
     val settings = LocalSettings.current
@@ -92,6 +94,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     var previousPageWasSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val sections = remember(apps) { Sections(apps) }
+    val railLetters = remember(sections) { listOf(FAVORITES_MARK) + sections.letters }
     val favoriteKeySet = remember(favoriteKeys) { favoriteKeys.toSet() }
 
     LaunchedEffect(homePresses) {
@@ -156,12 +159,17 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val rail: @Composable () -> Unit = {
         if (showRail) {
             AlphabetRail(
-                letters = sections.letters,
+                letters = railLetters,
                 onScrub = { letter ->
-                    page = Page.AllApps
                     scrubLetter = letter
                     lastScrubLetter = letter
-                    sections.indexOf(letter)?.let { listState.requestScrollToItem(it) }
+                    if (letter == FAVORITES_MARK) {
+                        // The star at the top of the rail goes back to the favorites.
+                        page = Page.Home
+                    } else {
+                        page = Page.AllApps
+                        sections.indexOf(letter)?.let { listState.requestScrollToItem(it) }
+                    }
                 },
                 onScrubEnd = { scrubLetter = null },
                 onLeftEdge = settings.leftHanded,

@@ -7,6 +7,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,11 +54,18 @@ fun AlphabetRail(
     val currentOnScrubEnd by rememberUpdatedState(onScrubEnd)
     val accent = MaterialTheme.colorScheme.primary
 
-    Column(
+    // Compact rail, like a short ladder in the lower half of the screen where the thumb rests.
+    BoxWithConstraints(
         modifier
             .width(36.dp)
-            .fillMaxHeight()
-            .padding(vertical = 24.dp)
+            .fillMaxHeight(),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+    val bottomGap = 88.dp
+    val letterHeight = ((maxHeight - bottomGap - 48.dp) / letters.size.coerceAtLeast(1)).coerceAtMost(19.dp)
+    Column(
+        Modifier
+            .padding(bottom = bottomGap)
             .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -95,7 +104,7 @@ fun AlphabetRail(
             val lean by animateFloatAsState(strength, anim, label = "lean")
             Box(
                 Modifier
-                    .weight(1f)
+                    .height(letterHeight)
                     .fillMaxWidth()
                     .graphicsLayer {
                         scaleX = scale
@@ -106,11 +115,12 @@ fun AlphabetRail(
             ) {
                 Text(
                     text = letter.toString(),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = if (index == active) FontWeight.Bold else FontWeight.Medium,
                     color = if (index == active) accent else LocalContentColor.current.copy(alpha = 0.72f),
                 )
             }
         }
     }
+}
 }

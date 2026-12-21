@@ -98,8 +98,9 @@ fun HomeContent(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = minHeight)
-                    .padding(start = 20.dp, end = 4.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                    .padding(start = 28.dp, end = 4.dp, top = 72.dp),
+                // Clock and favorites sit together in the lower part of the screen.
+                verticalArrangement = Arrangement.Bottom,
             ) {
                 HomeHeader(
                     now = now,
@@ -111,7 +112,7 @@ fun HomeContent(
                 )
 
                 // Bottom, within reach of the thumb: banners, favorites and the way to all apps.
-                Column(Modifier.padding(top = 32.dp, bottom = 12.dp)) {
+                Column(Modifier.padding(top = 20.dp, bottom = 12.dp)) {
                     if (showDefaultBanner && !customizing) {
                         Banner(
                             title = stringResource(R.string.banner_default_title),

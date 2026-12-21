@@ -77,7 +77,7 @@ fun AppRow(
         ) {
             if (settings.showIcons) {
                 AppIcon(app, viewModel, iconSize)
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(if (place is RowPlace.Favorite) 20.dp else 16.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(

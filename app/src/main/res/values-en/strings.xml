@@ -110,4 +110,7 @@
     <string name="icons_dot">Dots</string>
     <string name="icon_size">Icon size</string>
     <string name="icons_adapt_hint">Themed styles adapt to every app: when an app has no themed icon, Senda takes the drawing from its normal icon.</string>
+    <string name="clock_color">Clock colour</string>
+    <string name="clock_color_text">Like the text</string>
+    <string name="clock_color_theme">From the theme</string>
 </resources>

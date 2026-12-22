@@ -65,6 +65,10 @@ data class ThemePreset(
 
 val ThemePresets = listOf(
     ThemePreset("Senda", FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
+    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Bubble, 0xFF8EC9FF, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F),
+    ThemePreset("Chicle", FontChoice.Quicksand, ClockStyle.BubbleStacked, 0xFFF48FB1, IconStyle.Squircle, TextColorChoice.White, LabelWeight.Medium, 0.25f, 0xFFF2B6CC, 0xFF8E4D6A),
+    ThemePreset("Neón", FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
+    ThemePreset("Órbita", FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),
     ThemePreset("Noche", FontChoice.JosefinSans, ClockStyle.DayName, 0xFFF5F5F5, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.62f, 0xFF3A3A3A, 0xFF0E0E0E),
     ThemePreset("Pastel", FontChoice.Quicksand, ClockStyle.Duo, 0xFFF48FB1, IconStyle.Themed, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFFF7C6D9, 0xFF9C6B8E),
     ThemePreset("Bosque", FontChoice.Lexend, ClockStyle.Stacked, 0xFF7FE0B5, IconStyle.Squircle, TextColorChoice.Cream, LabelWeight.Normal, 0.4f, 0xFF2F5D45, 0xFF0F2419),

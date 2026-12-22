@@ -111,4 +111,7 @@
     <string name="icons_dot">Puntos</string>
     <string name="icon_size">Tamaño de los iconos</string>
     <string name="icons_adapt_hint">Los estilos temáticos se adaptan a todas las apps: si una app no trae icono temático, Senda saca el dibujo de su icono normal.</string>
+    <string name="clock_color">Color del reloj</string>
+    <string name="clock_color_text">Como el texto</string>
+    <string name="clock_color_theme">Del tema</string>
 </resources>

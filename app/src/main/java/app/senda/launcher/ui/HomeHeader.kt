@@ -60,7 +60,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.senda.launcher.data.CalendarEvent
+import app.senda.launcher.R
+import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import app.senda.launcher.notifications.MediaInfo
 import java.time.Instant
 import java.time.LocalDate
@@ -77,10 +89,34 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
     val hours = time.format(DateTimeFormatter.ofPattern(if (is24h) "HH" else "h"))
     val minutes = time.format(DateTimeFormatter.ofPattern("mm"))
     val accent = MaterialTheme.colorScheme.primary
-    val color = LocalContentColor.current
+    val color = if (LocalSettings.current.clockColor == ClockColor.Theme) accent else LocalContentColor.current
     fun size(value: Int): TextUnit = (value * scale).sp
 
+    CompositionLocalProvider(LocalContentColor provides color) {
     when (style) {
+        ClockStyle.Bubble -> BubbleText(hours + minutes, accent, size(104), scale, modifier)
+
+        ClockStyle.BubbleStacked -> Column(modifier) {
+            BubbleText(hours.padStart(2, '0'), accent, size(84), scale, lineHeight = size(80), family = ChunkyFamily)
+            BubbleText(minutes, lerp(accent, Color.White, 0.25f), size(84), scale, lineHeight = size(80), family = ChunkyFamily)
+        }
+
+        ClockStyle.Neon -> Text(
+            "$hours:$minutes", modifier, fontSize = size(80), fontWeight = FontWeight.Light, lineHeight = size(86),
+            color = lerp(accent, Color.White, 0.65f),
+            style = LocalTextStyle.current.copy(shadow = Shadow(accent, Offset.Zero, 28f * scale + 4f)),
+        )
+
+        ClockStyle.Ring -> RingClock(time, hours, minutes, accent, scale, modifier)
+
+        ClockStyle.Words -> {
+            val (first, second) = timeInWords(time, Locale.getDefault())
+            Column(modifier) {
+                Text(first, fontSize = size(38), fontWeight = FontWeight.Light, lineHeight = size(42))
+                Text(second, fontSize = size(38), fontWeight = FontWeight.Bold, lineHeight = size(42), color = accent)
+            }
+        }
+
         ClockStyle.Classic -> Text(
             "$hours:$minutes", modifier, fontSize = size(72), fontWeight = FontWeight.Light, lineHeight = size(78),
         )
@@ -176,6 +212,98 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
         )
 
         ClockStyle.Hidden -> Unit
+    }
+    }
+}
+
+private val BubbleFamily = FontFamily(Font(R.font.fredoka_700, FontWeight.Bold))
+private val ChunkyFamily = FontFamily(Font(R.font.baloo_800, FontWeight.ExtraBold))
+
+/**
+ * Round, chunky digits with a darker copy behind them, which gives them a soft 3D look.
+ * Both shades come from the theme colour.
+ */
+@Composable
+private fun BubbleText(
+    text: String,
+    base: Color,
+    fontSize: TextUnit,
+    scale: Float,
+    modifier: Modifier = Modifier,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    family: FontFamily = BubbleFamily,
+) {
+    val front = lerp(base, Color.White, 0.45f)
+    val back = lerp(base, Color.Black, 0.35f)
+    val style = TextStyle(
+        fontFamily = family,
+        fontWeight = if (family == ChunkyFamily) FontWeight.ExtraBold else FontWeight.Bold,
+        fontSize = fontSize,
+        lineHeight = lineHeight,
+        letterSpacing = (-0.06f * fontSize.value).sp,
+    )
+    Box(modifier) {
+        Text(text, Modifier.offset(x = (3 * scale).dp, y = (5 * scale).dp), style = style.copy(color = back))
+        Text(text, style = style.copy(color = front))
+    }
+}
+
+@Composable
+private fun RingClock(time: LocalDateTime, hours: String, minutes: String, accent: Color, scale: Float, modifier: Modifier) {
+    val track = LocalContentColor.current.copy(alpha = 0.2f)
+    val sweep = (time.minute * 60 + time.second) / 3600f * 360f
+    Box(modifier.size((150 * scale).dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val stroke = 8.dp.toPx() * scale
+            val inset = stroke / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            drawArc(accent, -90f, sweep.coerceAtLeast(2f), false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$hours:$minutes", fontSize = (36 * scale).sp, fontWeight = FontWeight.Medium, lineHeight = (40 * scale).sp)
+            Text(
+                time.format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault())).uppercase(),
+                fontSize = (11 * scale).sp, letterSpacing = (2 * scale).sp,
+                color = LocalContentColor.current.copy(alpha = 0.7f),
+            )
+        }
+    }
+}
+
+private val unitsEs = listOf(
+    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
+    "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+    "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
+)
+private val tensEs = mapOf(3 to "treinta", 4 to "cuarenta", 5 to "cincuenta")
+private val unitsEn = listOf(
+    "o'clock", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+)
+private val tensEn = mapOf(2 to "twenty", 3 to "thirty", 4 to "forty", 5 to "fifty")
+
+private fun numberEs(n: Int): String =
+    if (n < 30) unitsEs[n] else tensEs.getValue(n / 10) + if (n % 10 == 0) "" else " y " + unitsEs[n % 10]
+
+private fun numberEn(n: Int): String =
+    if (n < 20) unitsEn[n] else tensEn.getValue(n / 10) + if (n % 10 == 0) "" else "-" + unitsEn[n % 10]
+
+/** "Son las once / cincuenta y uno" or "eleven / fifty-one". */
+fun timeInWords(time: LocalDateTime, locale: Locale): Pair<String, String> {
+    val h12 = (time.hour % 12).let { if (it == 0) 12 else it }
+    return if (locale.language == "es") {
+        val hour = if (h12 == 1) "Es la una" else "Son las " + numberEs(h12)
+        val minute = when (time.minute) {
+            0 -> "en punto"
+            15 -> "y cuarto"
+            30 -> "y media"
+            else -> "y " + numberEs(time.minute)
+        }
+        hour to minute
+    } else {
+        numberEn(h12).replaceFirstChar { it.uppercase() } to
+            if (time.minute == 0) "o'clock" else if (time.minute < 10) "oh " + numberEn(time.minute) else numberEn(time.minute)
     }
 }
 

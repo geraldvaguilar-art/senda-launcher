@@ -57,12 +57,12 @@ fun AlphabetRail(
     // Compact rail, like a short ladder in the lower half of the screen where the thumb rests.
     BoxWithConstraints(
         modifier
-            .width(36.dp)
+            .width(40.dp)
             .fillMaxHeight(),
         contentAlignment = Alignment.BottomCenter,
     ) {
     val bottomGap = 88.dp
-    val letterHeight = ((maxHeight - bottomGap - 48.dp) / letters.size.coerceAtLeast(1)).coerceAtMost(19.dp)
+    val letterHeight = ((maxHeight - bottomGap - 48.dp) / letters.size.coerceAtLeast(1)).coerceAtMost(24.dp)
     Column(
         Modifier
             .padding(bottom = bottomGap)
@@ -115,9 +115,9 @@ fun AlphabetRail(
             ) {
                 Text(
                     text = letter.toString(),
-                    fontSize = 12.sp,
+                    fontSize = 15.sp,
                     fontWeight = if (index == active) FontWeight.Bold else FontWeight.Medium,
-                    color = if (index == active) accent else LocalContentColor.current.copy(alpha = 0.72f),
+                    color = if (index == active) accent else LocalContentColor.current.copy(alpha = 0.9f),
                 )
             }
         }

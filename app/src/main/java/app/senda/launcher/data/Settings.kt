@@ -53,7 +53,13 @@ val StandardAccents: List<Long> = listOf(
 enum class HapticLevel { Off, Soft, Medium, Strong }
 
 /** Clock designs of the home screen. */
-enum class ClockStyle { Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split, Compact, Hidden }
+enum class ClockStyle {
+    Bubble, BubbleStacked, Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split,
+    Neon, Ring, Words, Compact, Hidden,
+}
+
+/** Text: the clock uses the text colour. Theme: it takes the theme's accent colour. */
+enum class ClockColor { Text, Theme }
 
 enum class TextColorChoice { White, Cream, Accent, Dark }
 
@@ -81,6 +87,7 @@ data class Settings(
     val showNotifications: Boolean = true,
     val haptics: HapticLevel = HapticLevel.Medium,
     val clockStyle: ClockStyle = ClockStyle.Classic,
+    val clockColor: ClockColor = ClockColor.Text,
     val showDate: Boolean = true,
     val showBattery: Boolean = true,
     val showNextEvent: Boolean = false,
@@ -115,6 +122,7 @@ class SettingsStore(context: Context) {
             showNotifications = prefs.getBoolean("show_notifications", d.showNotifications),
             haptics = enumPref("haptics", d.haptics),
             clockStyle = enumPref("clock_style", d.clockStyle),
+            clockColor = enumPref("clock_color", d.clockColor),
             showDate = prefs.getBoolean("show_date", d.showDate),
             showBattery = prefs.getBoolean("show_battery", d.showBattery),
             showNextEvent = prefs.getBoolean("show_next_event", d.showNextEvent),
@@ -140,6 +148,7 @@ class SettingsStore(context: Context) {
             .putBoolean("show_notifications", s.showNotifications)
             .putString("haptics", s.haptics.name)
             .putString("clock_style", s.clockStyle.name)
+            .putString("clock_color", s.clockColor.name)
             .putBoolean("show_date", s.showDate)
             .putBoolean("show_battery", s.showBattery)
             .putBoolean("show_next_event", s.showNextEvent)

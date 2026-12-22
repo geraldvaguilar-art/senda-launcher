@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
 import app.senda.launcher.data.CalendarReader
+import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
 import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.IconStyle
@@ -333,6 +334,20 @@ private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
     val now = remember { LocalDateTime.now() }
     val haptics = LocalHaptics.current
     SheetTitle(stringResource(R.string.sheet_clock_title))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.clock_color), fontSize = 15.sp, modifier = Modifier.padding(end = 4.dp))
+        listOf(ClockColor.Text to R.string.clock_color_text, ClockColor.Theme to R.string.clock_color_theme).forEach { (value, label) ->
+            FilterChip(
+                selected = settings.clockColor == value,
+                onClick = {
+                    haptics?.tick()
+                    viewModel.updateSettings { it.copy(clockColor = value) }
+                },
+                label = { Text(stringResource(label)) },
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.heightIn(max = 600.dp),

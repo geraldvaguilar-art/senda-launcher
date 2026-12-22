@@ -190,6 +190,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun addFavorite(app: AppInfo) = favoritesStore.add(app.key)
     fun removeFavorite(app: AppInfo) = favoritesStore.remove(app.key)
     fun moveFavorite(app: AppInfo, delta: Int) = favoritesStore.move(app.key, delta)
+    fun setFavoriteOrder(keys: List<String>) = favoritesStore.setOrder(keys)
     fun toggleFavorite(app: AppInfo) = if (isFavorite(app)) removeFavorite(app) else addFavorite(app)
     fun hideNotificationBanner() = favoritesStore.hideNotificationBanner()
     fun hideDefaultBanner() = favoritesStore.hideDefaultBanner()

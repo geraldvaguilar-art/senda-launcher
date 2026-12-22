@@ -53,7 +53,7 @@
     <string name="about">Senda %1$s · open source (GPL‑3.0)</string>
     <string name="about_hint">View the source on GitHub</string>
     <string name="favorites_editor_title">Home apps</string>
-    <string name="favorites_editor_hint">Tap an app to add or remove it. Use the arrows to reorder.</string>
+    <string name="favorites_editor_hint">Tap an app to add or remove it. To reorder, drag the handle or long-press an app and move it.</string>
     <string name="on_home">On home</string>
     <string name="all_apps_section">All apps</string>
     <string name="text_preview">This is how your list will look</string>

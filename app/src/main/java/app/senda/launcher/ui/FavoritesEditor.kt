@@ -1,6 +1,22 @@
 package app.senda.launcher.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,9 +62,54 @@ fun FavoritesEditor(
     onClose: () -> Unit,
 ) {
     val haptics = LocalHaptics.current
+    val listState = rememberLazyListState()
+    val byKey = remember(apps) { apps.associateBy { it.key } }
+
+    // Local copy of the order while dragging; saved when the finger is lifted.
+    val order = remember { mutableStateListOf<String>() }
+    var draggingKey by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(favorites) {
+        if (draggingKey == null) {
+            order.clear()
+            order.addAll(favorites.map { it.key })
+        }
+    }
+
+    fun startDrag(key: String) {
+        draggingKey = key
+        dragOffset = 0f
+        haptics?.click()
+    }
+
+    fun dragBy(dy: Float) {
+        val key = draggingKey ?: return
+        dragOffset += dy
+        val items = listState.layoutInfo.visibleItemsInfo
+        val current = items.firstOrNull { it.key == "fav-$key" } ?: return
+        val center = current.offset + dragOffset + current.size / 2f
+        val target = items.firstOrNull {
+            it.key != current.key && (it.key as? String)?.startsWith("fav-") == true &&
+                center > it.offset && center < it.offset + it.size
+        } ?: return
+        val from = order.indexOf(key)
+        val to = order.indexOf((target.key as String).removePrefix("fav-"))
+        if (from < 0 || to < 0) return
+        order.add(to, order.removeAt(from))
+        dragOffset -= (target.offset - current.offset)
+        haptics?.tick()
+    }
+
+    fun endDrag() {
+        if (draggingKey != null) viewModel.setFavoriteOrder(order.toList())
+        draggingKey = null
+        dragOffset = 0f
+    }
+
     CompositionLocalProvider(LocalContentColor provides Color.White) {
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 40.dp),
     ) {
         item { PageHeader(stringResource(R.string.favorites_editor_title), onClose) }
@@ -61,37 +122,65 @@ fun FavoritesEditor(
             )
         }
 
-        if (favorites.isNotEmpty()) {
+        if (order.isNotEmpty()) {
             item { SectionTitle(stringResource(R.string.on_home)) }
-            itemsIndexed(favorites, key = { _, app -> "fav-" + app.key }) { index, app ->
+            items(order, key = { "fav-$it" }) { key ->
+                val app = byKey[key] ?: return@items
+                val dragging = key == draggingKey
+                val dragModifier = Modifier.pointerInput(key) {
+                    detectDragGestures(
+                        onDragStart = { startDrag(key) },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            dragBy(amount.y)
+                        },
+                        onDragEnd = { endDrag() },
+                        onDragCancel = { endDrag() },
+                    )
+                }
                 Row(
                     Modifier
+                        .then(if (dragging) Modifier.zIndex(1f) else Modifier.animateItem())
+                        .graphicsLayer {
+                            translationY = if (dragging) dragOffset else 0f
+                            val lift = if (dragging) 1.03f else 1f
+                            scaleX = lift
+                            scaleY = lift
+                        }
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (dragging) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+                        .pointerInput(key) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { startDrag(key) },
+                                onDrag = { change, amount ->
+                                    change.consume()
+                                    dragBy(amount.y)
+                                },
+                                onDragEnd = { endDrag() },
+                                onDragCancel = { endDrag() },
+                            )
+                        }
                         .padding(start = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Icon(
+                        Icons.Filled.DragHandle,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.7f),
+                        modifier = dragModifier
+                            .padding(end = 10.dp)
+                            .size(28.dp),
+                    )
                     AppIcon(app, viewModel, 36.dp)
                     Spacer(Modifier.width(14.dp))
                     Text(
                         app.label,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).padding(vertical = 14.dp),
                         fontSize = 18.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    IconButton(onClick = { haptics?.tick(); viewModel.moveFavorite(app, -1) }, enabled = index > 0) {
-                        Icon(Icons.Filled.KeyboardArrowUp, stringResource(R.string.move_up), tint = Color.White.copy(alpha = if (index > 0) 1f else 0.25f))
-                    }
-                    IconButton(
-                        onClick = { haptics?.tick(); viewModel.moveFavorite(app, 1) },
-                        enabled = index < favorites.lastIndex,
-                    ) {
-                        Icon(
-                            Icons.Filled.KeyboardArrowDown,
-                            stringResource(R.string.move_down),
-                            tint = Color.White.copy(alpha = if (index < favorites.lastIndex) 1f else 0.25f),
-                        )
-                    }
                     IconButton(onClick = { haptics?.click(); viewModel.removeFavorite(app) }) {
                         Icon(Icons.Filled.Close, stringResource(R.string.remove_favorite), tint = Color.White)
                     }

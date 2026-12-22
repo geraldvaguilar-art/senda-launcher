@@ -54,7 +54,7 @@
     <string name="about">Senda %1$s · código abierto (GPL‑3.0)</string>
     <string name="about_hint">Ver el código en GitHub</string>
     <string name="favorites_editor_title">Apps de inicio</string>
-    <string name="favorites_editor_hint">Toca una app para añadirla o quitarla. Usa las flechas para ordenar.</string>
+    <string name="favorites_editor_hint">Toca una app para añadirla o quitarla. Para ordenar, arrastra desde las rayitas o mantén pulsada una app y muévela.</string>
     <string name="on_home">En inicio</string>
     <string name="all_apps_section">Todas las apps</string>
     <string name="text_preview">Así se verá tu lista</string>

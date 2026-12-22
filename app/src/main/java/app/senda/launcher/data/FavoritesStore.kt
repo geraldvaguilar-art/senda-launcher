@@ -35,6 +35,8 @@ class FavoritesStore(private val context: Context) {
 
     fun remove(key: String) = write(_keys.value - key)
 
+    fun setOrder(keys: List<String>) = write(keys.filter { it in _keys.value } + _keys.value.filter { it !in keys })
+
     fun move(key: String, delta: Int) {
         val list = _keys.value.toMutableList()
         val from = list.indexOf(key)

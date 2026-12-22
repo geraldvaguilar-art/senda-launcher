@@ -114,4 +114,8 @@
     <string name="clock_color">Color del reloj</string>
     <string name="clock_color_text">Como el texto</string>
     <string name="clock_color_theme">Del tema</string>
+    <string name="clock_tone">Tonos</string>
+    <string name="clock_tone_solid">Uno</string>
+    <string name="clock_tone_alternate">Alternos</string>
+    <string name="clock_tone_hours">Horas aparte</string>
 </resources>

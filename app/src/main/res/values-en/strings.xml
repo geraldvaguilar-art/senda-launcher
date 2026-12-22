@@ -113,4 +113,8 @@
     <string name="clock_color">Clock colour</string>
     <string name="clock_color_text">Like the text</string>
     <string name="clock_color_theme">From the theme</string>
+    <string name="clock_tone">Tones</string>
+    <string name="clock_tone_solid">One</string>
+    <string name="clock_tone_alternate">Alternating</string>
+    <string name="clock_tone_hours">Separate hours</string>
 </resources>

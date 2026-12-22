@@ -55,11 +55,16 @@ enum class HapticLevel { Off, Soft, Medium, Strong }
 /** Clock designs of the home screen. */
 enum class ClockStyle {
     Bubble, BubbleStacked, Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split,
-    Neon, Ring, Words, Compact, Hidden,
+    Neon, Ring, Words, Compact,
+    Poster, PosterStacked, Elegant, Feather, FeatherStacked, Marquee, Blocks, Groovy, Digital, Pixel, Notebook,
+    Raised, Steps, Tiles, DayScript, DayNote, DayPoster, Hidden,
 }
 
 /** Text: the clock uses the text colour. Theme: it takes the theme's accent colour. */
 enum class ClockColor { Text, Theme }
+
+/** One colour, a different colour on every other digit, or a different colour for the hours. */
+enum class ClockTone { Solid, Alternate, Hours }
 
 enum class TextColorChoice { White, Cream, Accent, Dark }
 
@@ -88,6 +93,7 @@ data class Settings(
     val haptics: HapticLevel = HapticLevel.Medium,
     val clockStyle: ClockStyle = ClockStyle.Classic,
     val clockColor: ClockColor = ClockColor.Text,
+    val clockTone: ClockTone = ClockTone.Solid,
     val showDate: Boolean = true,
     val showBattery: Boolean = true,
     val showNextEvent: Boolean = false,
@@ -123,6 +129,7 @@ class SettingsStore(context: Context) {
             haptics = enumPref("haptics", d.haptics),
             clockStyle = enumPref("clock_style", d.clockStyle),
             clockColor = enumPref("clock_color", d.clockColor),
+            clockTone = enumPref("clock_tone", d.clockTone),
             showDate = prefs.getBoolean("show_date", d.showDate),
             showBattery = prefs.getBoolean("show_battery", d.showBattery),
             showNextEvent = prefs.getBoolean("show_next_event", d.showNextEvent),
@@ -149,6 +156,7 @@ class SettingsStore(context: Context) {
             .putString("haptics", s.haptics.name)
             .putString("clock_style", s.clockStyle.name)
             .putString("clock_color", s.clockColor.name)
+            .putString("clock_tone", s.clockTone.name)
             .putBoolean("show_date", s.showDate)
             .putBoolean("show_battery", s.showBattery)
             .putBoolean("show_next_event", s.showNextEvent)

@@ -81,6 +81,7 @@ import app.senda.launcher.R
 import app.senda.launcher.data.CalendarReader
 import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
+import app.senda.launcher.data.ClockTone
 import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.IconStyle
 import app.senda.launcher.data.LabelWeight
@@ -330,23 +331,46 @@ private fun WidgetsSheet(
 }
 
 @Composable
-private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
-    val now = remember { LocalDateTime.now() }
+private fun <T> ClockChips(title: String, options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
     val haptics = LocalHaptics.current
-    SheetTitle(stringResource(R.string.sheet_clock_title))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.clock_color), fontSize = 15.sp, modifier = Modifier.padding(end = 4.dp))
-        listOf(ClockColor.Text to R.string.clock_color_text, ClockColor.Theme to R.string.clock_color_theme).forEach { (value, label) ->
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, fontSize = 15.sp, modifier = Modifier.padding(end = 4.dp))
+        options.forEach { (value, label) ->
             FilterChip(
-                selected = settings.clockColor == value,
+                selected = value == selected,
                 onClick = {
                     haptics?.tick()
-                    viewModel.updateSettings { it.copy(clockColor = value) }
+                    onSelect(value)
                 },
                 label = { Text(stringResource(label)) },
             )
         }
     }
+}
+
+@Composable
+private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
+    val now = remember { LocalDateTime.now() }
+    val haptics = LocalHaptics.current
+    SheetTitle(stringResource(R.string.sheet_clock_title))
+    ClockChips(
+        stringResource(R.string.clock_color),
+        listOf(ClockColor.Text to R.string.clock_color_text, ClockColor.Theme to R.string.clock_color_theme),
+        settings.clockColor,
+    ) { value -> viewModel.updateSettings { it.copy(clockColor = value) } }
+    ClockChips(
+        stringResource(R.string.clock_tone),
+        listOf(
+            ClockTone.Solid to R.string.clock_tone_solid,
+            ClockTone.Alternate to R.string.clock_tone_alternate,
+            ClockTone.Hours to R.string.clock_tone_hours,
+        ),
+        settings.clockTone,
+    ) { value -> viewModel.updateSettings { it.copy(clockTone = value) } }
     Spacer(Modifier.height(12.dp))
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),

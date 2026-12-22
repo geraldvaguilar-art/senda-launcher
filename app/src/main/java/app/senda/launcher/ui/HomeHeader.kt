@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,33 +44,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import app.senda.launcher.data.CalendarEvent
-import app.senda.launcher.R
-import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.offset
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import app.senda.launcher.notifications.MediaInfo
 import java.time.Instant
 import java.time.LocalDate
@@ -80,232 +60,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-/** The time drawn in one of Senda's clock designs. [scale] shrinks it for previews. */
-@Composable
-fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modifier, scale: Float = 1f) {
-    val context = LocalContext.current
-    val is24h = remember { DateFormat.is24HourFormat(context) }
-    val hours = time.format(DateTimeFormatter.ofPattern(if (is24h) "HH" else "h"))
-    val minutes = time.format(DateTimeFormatter.ofPattern("mm"))
-    val accent = MaterialTheme.colorScheme.primary
-    val color = if (LocalSettings.current.clockColor == ClockColor.Theme) accent else LocalContentColor.current
-    fun size(value: Int): TextUnit = (value * scale).sp
-
-    CompositionLocalProvider(LocalContentColor provides color) {
-    when (style) {
-        ClockStyle.Bubble -> BubbleText(hours + minutes, accent, size(104), scale, modifier)
-
-        ClockStyle.BubbleStacked -> Column(modifier) {
-            BubbleText(hours.padStart(2, '0'), accent, size(84), scale, lineHeight = size(80), family = ChunkyFamily)
-            BubbleText(minutes, lerp(accent, Color.White, 0.25f), size(84), scale, lineHeight = size(80), family = ChunkyFamily)
-        }
-
-        ClockStyle.Neon -> Text(
-            "$hours:$minutes", modifier, fontSize = size(80), fontWeight = FontWeight.Light, lineHeight = size(86),
-            color = lerp(accent, Color.White, 0.65f),
-            style = LocalTextStyle.current.copy(shadow = Shadow(accent, Offset.Zero, 28f * scale + 4f)),
-        )
-
-        ClockStyle.Ring -> RingClock(time, hours, minutes, accent, scale, modifier)
-
-        ClockStyle.Words -> {
-            val (first, second) = timeInWords(time, Locale.getDefault())
-            Column(modifier) {
-                Text(first, fontSize = size(38), fontWeight = FontWeight.Light, lineHeight = size(42))
-                Text(second, fontSize = size(38), fontWeight = FontWeight.Bold, lineHeight = size(42), color = accent)
-            }
-        }
-
-        ClockStyle.Classic -> Text(
-            "$hours:$minutes", modifier, fontSize = size(72), fontWeight = FontWeight.Light, lineHeight = size(78),
-        )
-
-        ClockStyle.Bold -> Text(
-            "$hours:$minutes", modifier, fontSize = size(78), fontWeight = FontWeight.Bold,
-            letterSpacing = (-3 * scale).sp, lineHeight = size(82),
-        )
-
-        ClockStyle.Stacked -> Column(modifier) {
-            Text(hours.padStart(2, '0'), fontSize = size(68), fontWeight = FontWeight.Bold, lineHeight = size(64))
-            Text(minutes, fontSize = size(68), fontWeight = FontWeight.Bold, lineHeight = size(64), color = accent)
-        }
-
-        ClockStyle.Outline -> Text(
-            "$hours:$minutes", modifier, fontSize = size(76), fontWeight = FontWeight.Bold, lineHeight = size(80),
-            style = LocalTextStyle.current.copy(
-                drawStyle = Stroke(width = with(LocalDensity.current) { (2.5f * scale).dp.toPx() }),
-                shadow = null,
-            ),
-        )
-
-        ClockStyle.Duo -> Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(hours) }
-                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Light)) { append(minutes) }
-            },
-            modifier, fontSize = size(74), lineHeight = size(80),
-        )
-
-        ClockStyle.Airy -> Text(
-            "$hours $minutes", modifier, fontSize = size(60), fontWeight = FontWeight.Light,
-            letterSpacing = (8 * scale).sp, lineHeight = size(66),
-        )
-
-        ClockStyle.DayName -> Column(modifier) {
-            Text(
-                time.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())).trimEnd('.').uppercase(),
-                fontSize = size(76), fontWeight = FontWeight.Light, letterSpacing = (10 * scale).sp, lineHeight = size(80),
-            )
-            Text(
-                "$hours:$minutes   " + time.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())).uppercase(),
-                fontSize = size(16), fontWeight = FontWeight.Medium, letterSpacing = (4 * scale).sp,
-                modifier = Modifier.padding(start = (4 * scale).dp),
-            )
-        }
-
-        ClockStyle.Pill -> Box(
-            modifier
-                .clip(RoundedCornerShape(percent = 50))
-                .background(accent)
-                .padding(horizontal = (22 * scale).dp, vertical = (6 * scale).dp)
-        ) {
-            Text(
-                "$hours:$minutes", fontSize = size(52), fontWeight = FontWeight.Bold, lineHeight = size(58),
-                color = MaterialTheme.colorScheme.onPrimary,
-                style = LocalTextStyle.current.copy(shadow = null),
-            )
-        }
-
-        ClockStyle.Thin -> Text(
-            "$hours:$minutes", modifier, fontSize = size(100), fontWeight = FontWeight.Light,
-            letterSpacing = (-2 * scale).sp, lineHeight = size(104),
-        )
-
-        ClockStyle.DateFirst -> Column(modifier) {
-            Text(
-                time.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())).trimEnd('.'),
-                fontSize = size(58), fontWeight = FontWeight.Bold, lineHeight = size(62),
-            )
-            Text(
-                time.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())).replaceFirstChar { it.uppercase() } +
-                    " · $hours:$minutes",
-                fontSize = size(22), fontWeight = FontWeight.Light, color = accent,
-            )
-        }
-
-        ClockStyle.Split -> Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-            Text(hours, fontSize = size(70), fontWeight = FontWeight.Bold, lineHeight = size(74))
-            Box(
-                Modifier
-                    .padding(horizontal = (10 * scale).dp)
-                    .width((4 * scale).dp)
-                    .height((58 * scale).dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(accent)
-            )
-            Text(minutes, fontSize = size(70), fontWeight = FontWeight.Light, lineHeight = size(74))
-        }
-
-        ClockStyle.Compact -> Text(
-            "$hours:$minutes", modifier, fontSize = size(42), fontWeight = FontWeight.Medium, lineHeight = size(46),
-        )
-
-        ClockStyle.Hidden -> Unit
-    }
-    }
-}
-
-private val BubbleFamily = FontFamily(Font(R.font.fredoka_700, FontWeight.Bold))
-private val ChunkyFamily = FontFamily(Font(R.font.baloo_800, FontWeight.ExtraBold))
-
-/**
- * Round, chunky digits with a darker copy behind them, which gives them a soft 3D look.
- * Both shades come from the theme colour.
- */
-@Composable
-private fun BubbleText(
-    text: String,
-    base: Color,
-    fontSize: TextUnit,
-    scale: Float,
-    modifier: Modifier = Modifier,
-    lineHeight: TextUnit = TextUnit.Unspecified,
-    family: FontFamily = BubbleFamily,
-) {
-    val front = lerp(base, Color.White, 0.45f)
-    val back = lerp(base, Color.Black, 0.35f)
-    val style = TextStyle(
-        fontFamily = family,
-        fontWeight = if (family == ChunkyFamily) FontWeight.ExtraBold else FontWeight.Bold,
-        fontSize = fontSize,
-        lineHeight = lineHeight,
-        letterSpacing = (-0.06f * fontSize.value).sp,
-    )
-    Box(modifier) {
-        Text(text, Modifier.offset(x = (3 * scale).dp, y = (5 * scale).dp), style = style.copy(color = back))
-        Text(text, style = style.copy(color = front))
-    }
-}
-
-@Composable
-private fun RingClock(time: LocalDateTime, hours: String, minutes: String, accent: Color, scale: Float, modifier: Modifier) {
-    val track = LocalContentColor.current.copy(alpha = 0.2f)
-    val sweep = (time.minute * 60 + time.second) / 3600f * 360f
-    Box(modifier.size((150 * scale).dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val stroke = 8.dp.toPx() * scale
-            val inset = stroke / 2
-            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
-            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-            drawArc(accent, -90f, sweep.coerceAtLeast(2f), false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$hours:$minutes", fontSize = (36 * scale).sp, fontWeight = FontWeight.Medium, lineHeight = (40 * scale).sp)
-            Text(
-                time.format(DateTimeFormatter.ofPattern("EEE d", Locale.getDefault())).uppercase(),
-                fontSize = (11 * scale).sp, letterSpacing = (2 * scale).sp,
-                color = LocalContentColor.current.copy(alpha = 0.7f),
-            )
-        }
-    }
-}
-
-private val unitsEs = listOf(
-    "cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
-    "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
-    "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve",
-)
-private val tensEs = mapOf(3 to "treinta", 4 to "cuarenta", 5 to "cincuenta")
-private val unitsEn = listOf(
-    "o'clock", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-    "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
-)
-private val tensEn = mapOf(2 to "twenty", 3 to "thirty", 4 to "forty", 5 to "fifty")
-
-private fun numberEs(n: Int): String =
-    if (n < 30) unitsEs[n] else tensEs.getValue(n / 10) + if (n % 10 == 0) "" else " y " + unitsEs[n % 10]
-
-private fun numberEn(n: Int): String =
-    if (n < 20) unitsEn[n] else tensEn.getValue(n / 10) + if (n % 10 == 0) "" else "-" + unitsEn[n % 10]
-
-/** "Son las once / cincuenta y uno" or "eleven / fifty-one". */
-fun timeInWords(time: LocalDateTime, locale: Locale): Pair<String, String> {
-    val h12 = (time.hour % 12).let { if (it == 0) 12 else it }
-    return if (locale.language == "es") {
-        val hour = if (h12 == 1) "Es la una" else "Son las " + numberEs(h12)
-        val minute = when (time.minute) {
-            0 -> "en punto"
-            15 -> "y cuarto"
-            30 -> "y media"
-            else -> "y " + numberEs(time.minute)
-        }
-        hour to minute
-    } else {
-        numberEn(h12).replaceFirstChar { it.uppercase() } to
-            if (time.minute == 0) "o'clock" else if (time.minute < 10) "oh " + numberEn(time.minute) else numberEn(time.minute)
-    }
-}
 
 @Composable
 fun rememberBatteryLevel(): Int {
@@ -369,7 +123,7 @@ fun HomeHeader(
         }
 
         val dateLine = buildList {
-            if (settings.showDate) add(now.format(dateFormat).replaceFirstChar { it.titlecase(locale) })
+            if (settings.showDate && !settings.clockStyle.includesDate) add(now.format(dateFormat).replaceFirstChar { it.titlecase(locale) })
             if (battery >= 0) add("$battery%")
         }
         if (dateLine.isNotEmpty()) {

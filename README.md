@@ -5,6 +5,14 @@ Un launcher para Android minimalista y pensado para usarse con una sola mano. To
 Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpack Compose y no tiene anuncios, rastreadores ni permisos de internet.
 
 <p align="center">
+  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Descargar-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Descargar Senda"></a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/geraldvaguilar-art/senda-launcher/total?label=descargas&color=123C3A" alt="Descargas totales">
+  <img src="https://img.shields.io/github/v/release/geraldvaguilar-art/senda-launcher?label=versi%C3%B3n&color=123C3A" alt="Última versión">
+</p>
+
+<p align="center">
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1_inicio.jpg" width="260" alt="Pantalla de inicio con el reloj, las favoritas y la barra de letras">
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2_cajon.jpg" width="260" alt="Cajón de apps ordenado por letra">
 </p>

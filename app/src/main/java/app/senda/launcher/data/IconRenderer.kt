@@ -11,6 +11,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -29,8 +30,8 @@ object IconRenderer {
 
     data class Colors(val glyph: Int, val background: Int, val accent: Int, val onAccent: Int, val text: Int)
 
-    /** Line drawings for an app: [known] describes it, [generic] is the last resort for its category. */
-    data class Drawings(val known: String?, val generic: String)
+    /** Line drawings for an app: [known] describes it, [generic] stands for its category and [letter] is the last resort. */
+    data class Drawings(val known: String?, val generic: String?, val letter: String)
 
     fun render(icon: Drawable, size: Int, style: IconStyle, colors: Colors, drawings: Drawings): Bitmap = when (style) {
         IconStyle.Line -> line(icon, size, drawings)
@@ -69,11 +70,12 @@ object IconRenderer {
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)) }
         canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-        val mask = if (drawings.known == null) glyphMask(icon, size) else null
-        if (mask != null) {
-            drawOutlined(canvas, mask, size)
-        } else {
-            drawGlyph(canvas, drawings.known ?: drawings.generic, size, size * 0.54f, INK, PAPER)
+        val own = if (drawings.known == null) glyphMask(icon, size)?.takeUnless(::isBusy) else null
+        val drawing = drawings.known ?: drawings.generic
+        when {
+            own != null -> drawOutlined(canvas, own, size)
+            drawing != null -> drawGlyph(canvas, drawing, size, size * 0.54f, INK, PAPER)
+            else -> drawOutlined(canvas, letterMask(drawings.letter, size), size)
         }
         return out
     }
@@ -186,7 +188,7 @@ object IconRenderer {
         val best = weight.indices.maxByOrNull { weight[it] } ?: return Color.WHITE
         if (visible == 0 || weight[best] < visible * 0.06f) return Color.WHITE
         val saturation = (sumSat[best] / weight[best] * 0.66f).coerceIn(0.3f, 0.58f)
-        val value = 0.5f + 0.48f * (sumValue[best] / weight[best])
+        val value = (0.5f + 0.48f * (sumValue[best] / weight[best])).coerceAtLeast(0.86f)
         return Color.HSVToColor(floatArrayOf(sumHue[best] / weight[best], saturation, value))
     }
 
@@ -195,7 +197,8 @@ object IconRenderer {
     /** The app's own glyph, or a line drawing when its icon gives nothing recognisable. */
     private fun glyphOrDrawing(icon: Drawable, size: Int, drawings: Drawings): Bitmap =
         glyphMask(icon, size) ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
-            drawGlyph(Canvas(it), drawings.known ?: drawings.generic, size, size * 0.9f, Color.WHITE, null)
+            val drawing = drawings.known ?: drawings.generic ?: return letterMask(drawings.letter, size)
+            drawGlyph(Canvas(it), drawing, size, size * 0.9f, Color.WHITE, null)
         }
 
     /** White glyph with alpha, the size of the icon, or null when it would be a plain blob. */
@@ -300,6 +303,36 @@ object IconRenderer {
             }
         }
         return if (r < l || b < t) null else Rect(l, t, r + 1, b + 1)
+    }
+
+    private fun letterMask(letter: String, size: Int): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = size * 0.8f
+            typeface = Typeface.DEFAULT_BOLD
+            textAlign = Paint.Align.CENTER
+        }
+        Canvas(out).drawText(letter, size / 2f, size * 0.78f, paint)
+        return out
+    }
+
+    /**
+     * True for glyphs with small print or many loose pieces, which turn into a smudge when they
+     * are outlined. Counts how many separate strokes an average row or column crosses.
+     */
+    private fun isBusy(mask: Bitmap): Boolean {
+        val box = bounds(mask) ?: return true
+        val w = box.width()
+        val h = box.height()
+        val px = IntArray(w * h)
+        mask.getPixels(px, 0, w, box.left, box.top, w, h)
+        fun on(x: Int, y: Int) = Color.alpha(px[y * w + x]) > 100
+        var rows = 0
+        for (y in 0 until h) for (x in 0 until w) if (on(x, y) && (x == 0 || !on(x - 1, y))) rows++
+        var columns = 0
+        for (x in 0 until w) for (y in 0 until h) if (on(x, y) && (y == 0 || !on(x, y - 1))) columns++
+        return rows > h * 3.2f || columns > w * 3.2f
     }
 
     /** False for empty masks and for solid squares, rounded squares or circles, which say nothing. */

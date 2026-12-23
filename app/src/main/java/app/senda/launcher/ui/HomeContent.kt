@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +92,7 @@ fun HomeContent(
     ) {
         val minHeight = maxHeight
         // Open space above the clock. A long list of favorites scrolls instead of taking it.
-        val topSpace = (maxHeight * 0.16f).coerceAtLeast(48.dp)
+        val topSpace = (maxHeight * 0.14f).coerceAtLeast(48.dp)
         val scroll = rememberScrollState()
         LaunchedEffect(homePresses) { scroll.animateScrollTo(0) }
         Column(
@@ -117,7 +118,7 @@ fun HomeContent(
                 )
 
                 // Bottom, within reach of the thumb: banners, favorites and the way to all apps.
-                Column(Modifier.padding(top = 20.dp, bottom = 12.dp)) {
+                Column(Modifier.padding(top = 20.dp, bottom = 12.dp).navigationBarsPadding()) {
                     if (showDefaultBanner && !customizing) {
                         Banner(
                             title = stringResource(R.string.banner_default_title),
@@ -152,7 +153,7 @@ fun HomeContent(
                             notification = notifications[app.notificationKey],
                             place = RowPlace.Favorite(index, favorites.size),
                             viewModel = viewModel,
-                            iconSize = 46.dp,
+                            iconSize = 50.dp,
                             labelSize = 18.sp,
                         )
                     }

@@ -119,6 +119,7 @@ class AppRepository(private val context: Context) {
                         IconRenderer.Drawings(
                             known = LineIconMap.known(app.packageName, app.label),
                             generic = LineIconMap.generic(app.activityInfo.applicationInfo.category),
+                            letter = app.label.take(1).uppercase(),
                         ),
                     )
                 }.asImageBitmap()

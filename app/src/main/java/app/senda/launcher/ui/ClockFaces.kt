@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -81,7 +82,7 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
     CompositionLocalProvider(LocalContentColor provides color) {
     Box(modifier.shrinkToFit()) {
     when (style) {
-        ClockStyle.Puffy -> PuffyText(listOf(hours + minutes), settings.clockTone, accent, color, 98, scale)
+        ClockStyle.Puffy -> PuffyText(listOf(hours.padStart(2, '0') + minutes), settings.clockTone, accent, color, 98, scale)
 
         ClockStyle.PuffyStacked -> PuffyText(listOf(hours.padStart(2, '0'), minutes), settings.clockTone, accent, color, 112, scale)
 
@@ -383,20 +384,19 @@ private val PuffyFamily = FontFamily(Font(R.font.modak_digits))
 @Composable
 private fun PuffyText(lines: List<String>, tone: ClockTone, accent: Color, main: Color, size: Int, scale: Float) {
     val measurer = rememberTextMeasurer()
-    val style = TextStyle(fontFamily = PuffyFamily, fontSize = (size * scale).sp)
     val pale = lerp(accent, Color.White, 0.7f)
     val stacked = lines.size > 1
 
     class Digit(val layout: TextLayoutResult, val x: Float, val baseline: Float, val color: Color, val onTop: Boolean)
 
     val density = LocalDensity.current
-    val em = with(density) { (size * scale).sp.toPx() }
+    // In dp: this clock keeps its size when the text of the lists is made smaller.
+    val em = with(density) { (size * scale).dp.toPx() }
+    val style = TextStyle(fontFamily = PuffyFamily, fontSize = with(density) { em.toSp() })
     val digits = remember(lines, tone, accent, main, em) {
         lines.flatMapIndexed { row, line ->
             var x = 0.04f * em
-            line.mapIndexed { i, char ->
-                // Counted from the right, so "719" and "0719" get the same colours.
-                val place = if (stacked) i else 4 - line.length + i
+            line.mapIndexed { place, char ->
                 val layout = measurer.measure(char.toString(), style)
                 val strong = when (tone) {
                     ClockTone.Solid -> null
@@ -406,7 +406,7 @@ private fun PuffyText(lines: List<String>, tone: ClockTone, accent: Color, main:
                 val digit = Digit(
                     layout = layout,
                     x = x,
-                    baseline = (0.66f + row * 0.7f) * em,
+                    baseline = (0.69f + row * 0.7f) * em,
                     color = if (strong == null) main else if (strong) accent else pale,
                     onTop = place % 2 == 1,
                 )
@@ -417,7 +417,7 @@ private fun PuffyText(lines: List<String>, tone: ClockTone, accent: Color, main:
         }
     }
     val width = digits.maxOf { it.x + it.layout.size.width } + 0.02f * em
-    val height = (0.71f + (lines.size - 1) * 0.7f) * em
+    val height = (0.74f + (lines.size - 1) * 0.7f) * em
     val shadow = Shadow(Color.Black.copy(alpha = 0.4f), Offset(0f, 0.012f * em), 0.03f * em)
     Canvas(
         with(density) { Modifier.size(width.toDp(), height.toDp()) }
@@ -433,7 +433,8 @@ private fun PuffyText(lines: List<String>, tone: ClockTone, accent: Color, main:
                     blendMode = BlendMode.Clear,
                 )
             }
-            drawText(digit.layout, digit.color, at, shadow = shadow)
+            // Fill has to be explicit: on Android the text keeps the stroke of the previous call.
+            drawText(digit.layout, digit.color, at, shadow = shadow, drawStyle = Fill)
         }
     }
 }

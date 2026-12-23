@@ -46,7 +46,7 @@ internal object LineIconMap {
         "clima|weather|tiempo" to "cloud-sun",
         "correo|mail|email|gmail" to "mail",
         "musica|music|reproductor" to "music",
-        "podcast|podcasts|audiolibros" to "headphones",
+        "podcast|podcasts|audiolibros|soundcore|anker|auriculares|earbuds|buds" to "headphones",
         "radio" to "radio",
         "grabadora|recorder|voz|voice" to "mic",
         "tdmax|peliculas|movies|cine|cinema|series|hbo|max|vix" to "film",
@@ -73,7 +73,7 @@ internal object LineIconMap {
         "seguridad|security|antivirus|vpn|proteccion" to "shield",
         "authenticator|autenticador|contrasenas|password|passwords|bitwarden|bloqueo" to "lock",
         "billetera|wallet|cartera" to "wallet",
-        "descargas|downloads|torrent" to "download",
+        "descargas|downloads|download|downloader|torrent|adm|idm" to "download",
         "nube|cloud|drive|dropbox|onedrive" to "cloud",
         "wifi|red|router|speedtest" to "wifi",
         "casa|home|hogar" to "house",
@@ -100,8 +100,8 @@ internal object LineIconMap {
         return plain.split(separators).firstNotNullOfOrNull { words[it] }
     }
 
-    /** A generic drawing for apps whose own icon cannot be turned into a glyph. */
-    fun generic(category: Int): String = when (category) {
+    /** A generic drawing for apps whose own icon cannot be turned into a glyph, or null. */
+    fun generic(category: Int): String? = when (category) {
         ApplicationInfo.CATEGORY_GAME -> "gamepad-2"
         ApplicationInfo.CATEGORY_AUDIO -> "music"
         ApplicationInfo.CATEGORY_VIDEO -> "film"
@@ -110,6 +110,6 @@ internal object LineIconMap {
         ApplicationInfo.CATEGORY_NEWS -> "newspaper"
         ApplicationInfo.CATEGORY_MAPS -> "map-pin"
         ApplicationInfo.CATEGORY_PRODUCTIVITY -> "briefcase"
-        else -> "layout-grid"
+        else -> null
     }
 }

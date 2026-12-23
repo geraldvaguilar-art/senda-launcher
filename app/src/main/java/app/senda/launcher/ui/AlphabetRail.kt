@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -62,9 +63,10 @@ fun AlphabetRail(
         contentAlignment = Alignment.BottomCenter,
     ) {
     val bottomGap = 120.dp
-    val letterHeight = ((maxHeight - bottomGap - 48.dp) / letters.size.coerceAtLeast(1)).coerceAtMost(22.dp)
+    val letterHeight = ((maxHeight - bottomGap - 96.dp) / letters.size.coerceAtLeast(1)).coerceAtMost(21.dp)
     Column(
         Modifier
+            .navigationBarsPadding()
             .padding(bottom = bottomGap)
             .onSizeChanged { heightPx = it.height.coerceAtLeast(1) }
             .pointerInput(Unit) {

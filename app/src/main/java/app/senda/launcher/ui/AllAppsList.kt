@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -133,6 +134,7 @@ fun AllAppsList(
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
                 .padding(end = 4.dp, bottom = 32.dp),
             shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.primary,
@@ -155,7 +157,7 @@ private fun DrawerRow(
         notification = notifications[app.notificationKey],
         place = RowPlace.AllApps(app.key in favoriteKeys),
         viewModel = viewModel,
-        iconSize = 46.dp,
+        iconSize = 50.dp,
         labelSize = 18.sp,
     )
 }
@@ -190,7 +192,7 @@ fun AppSearch(
         }
     }
 
-    Column(Modifier.fillMaxSize().imePadding()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth().fadeTop(),
             reverseLayout = true,

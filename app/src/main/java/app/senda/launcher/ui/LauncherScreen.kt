@@ -30,6 +30,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -199,7 +205,8 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         Row(
             Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
+                // The lists run behind the navigation bar; each page keeps its last items above it.
+                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
         ) {
             if (settings.leftHanded) rail()
             Box(
@@ -266,7 +273,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             },
                         )
                     }
-                    Page.Settings -> SettingsScreen(
+                    Page.Settings -> Box(Modifier.navigationBarsPadding()) { SettingsScreen(
                         settings = settings,
                         viewModel = viewModel,
                         actions = actions,
@@ -275,14 +282,14 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             page = Page.EditFavorites
                         },
                         onClose = { page = Page.Home },
-                    )
-                    Page.EditFavorites -> FavoritesEditor(
+                    ) }
+                    Page.EditFavorites -> Box(Modifier.navigationBarsPadding()) { FavoritesEditor(
                         apps = apps,
                         favorites = favorites,
                         favoriteKeys = favoriteKeySet,
                         viewModel = viewModel,
                         onClose = { page = if (previousPageWasSettings) Page.Settings else Page.Home },
-                    )
+                    ) }
                     }
                 }
 

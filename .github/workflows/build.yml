@@ -14,7 +14,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  BASE_VERSION: "1.0"
   # With the secret set, the real key must never end up in the cache.
   HAS_KEYSTORE: ${{ secrets.KEYSTORE != '' }}
 
@@ -67,7 +66,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'senda-cache-key' }}
           KEYSTORE_ENTRY_ALIAS: ${{ secrets.KEYSTORE_ENTRY_ALIAS || 'senda' }}
           KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEYSTORE_ENTRY_PASSWORD || 'senda-cache-key' }}
-        run: ./gradlew assembleRelease -Pversion=${BASE_VERSION}.${{ github.run_number }} --no-daemon --stacktrace
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -75,13 +74,58 @@ jobs:
           name: senda-launcher
           path: app/build/outputs/apk/release/*.apk
 
+      # A release is published only when the version in app/build.gradle.kts is new.
       - name: Publish release
+        id: publish
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="v${BASE_VERSION}.${{ github.run_number }}"
-          gh release create "$VERSION" app/build/outputs/apk/release/*.apk \
-            --target "${{ github.sha }}" \
-            --title "Senda Launcher $VERSION" \
-            --notes "Build automático del commit ${{ github.sha }}. Descarga el APK e instálalo en tu teléfono."
+          NAME=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          CODE=$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
+          if gh release view "v$NAME" >/dev/null 2>&1; then
+            echo "v$NAME is already published."
+            exit 0
+          fi
+          NOTES="fastlane/metadata/android/es-ES/changelogs/$CODE.txt"
+          [ -f "$NOTES" ] || { echo "::error::Missing $NOTES"; exit 1; }
+          gh release create "v$NAME" app/build/outputs/apk/release/*.apk \
+            --target "${{ github.sha }}" --title "Senda Launcher v$NAME" --notes-file "$NOTES"
+          echo "version=$NAME" >> "$GITHUB_OUTPUT"
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
+
+  # F-Droid builds the app from source and compares it with the published APK. This does the same.
+  reproducible:
+    name: Compare with a clean build
+    needs: build
+    if: needs.build.outputs.version != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: other/place
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Build without a key
+        working-directory: other/place
+        run: ./gradlew assembleRelease --no-daemon --no-build-cache
+      - name: Compare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "v${{ needs.build.outputs.version }}" -R "${{ github.repository }}" -p '*.apk' -O signed.apk
+          mv other/place/app/build/outputs/apk/release/*-unsigned.apk unsigned.apk
+          export PATH="$PATH:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          python3 - <<'PY'
+          import zipfile
+          a, b = (zipfile.ZipFile(f) for f in ("signed.apk", "unsigned.apk"))
+          x, y = ({i.filename: i.CRC for i in z.infolist()} for z in (a, b))
+          for name in sorted(set(x) | set(y)):
+              if x.get(name) != y.get(name):
+                  print("different:", name)
+          PY
+          pipx run apksigcopier compare signed.apk --unsigned unsigned.apk
+          echo "The published APK can be reproduced."

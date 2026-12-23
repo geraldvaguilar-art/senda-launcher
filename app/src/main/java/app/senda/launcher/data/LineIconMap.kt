@@ -13,7 +13,7 @@ internal object LineIconMap {
         "telegram" to "send", "facebook.orca" to "message-circle", "com.discord" to "gamepad-2",
         "com.instagram" to "instagram", "com.facebook" to "facebook", "com.twitter" to "twitter",
         "com.linkedin" to "linkedin", "com.snapchat" to "ghost", "com.pinterest" to "pin", "threads" to "at-sign",
-        "com.zhiliaoapp" to "music", "com.ss.android.ugc" to "music", "tv.twitch" to "twitch", "com.github" to "github",
+        "com.zhiliaoapp" to "music", "com.ss.android.ugc" to "music", "tv.twitch" to "twitch", "com.github.android" to "github",
         "apps.youtube.music" to "disc-3", "youtube" to "youtube", "com.netflix" to "film", "disney" to "film",
         "primevideo" to "film", "com.spotify" to "headphones", "com.soundcloud" to "cloud",
         "org.mozilla" to "flame", "com.android.chrome" to "globe", "com.brave" to "shield", "com.opera" to "globe",

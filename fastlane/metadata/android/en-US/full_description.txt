@@ -1,0 +1,15 @@
+Senda is a minimal home screen made for one-handed use. Instead of icon grids it uses a list: your favorite apps stay within reach of your thumb and the rest are one swipe away.
+
+<b>Features</b>
+* Favorites in a list that you reorder by dragging
+* Alphabet bar on the side to jump to any letter
+* Within each letter, the apps you use most come first
+* Search apps by name
+* The latest notification of each app, right under its name
+* 36 clocks, several themes and more than twenty fonts, or your own
+* Original icons, coloured line drawings, themed icons or icon packs
+* Battery, next calendar event and music controls
+* Left-handed mode
+
+<b>Privacy</b>
+Senda has no internet permission, no ads and no trackers. Reading notifications and the calendar is optional, and that data never leaves the phone.

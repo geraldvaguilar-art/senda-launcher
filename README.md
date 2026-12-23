@@ -6,21 +6,29 @@ Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpac
 
 ## Qué hace
 
-**Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti el teléfono, los mensajes, la cámara y el navegador. Mantén pulsada una favorita para subirla, bajarla o quitarla.
+**Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti el teléfono, los mensajes, la cámara y el navegador. Mantén pulsada una favorita para ver sus opciones.
 
 **Lista A‑Z con barra lateral.** En el borde derecho hay una barra con el abecedario. Al deslizar el pulgar por ella se abre la lista de todas las apps y salta a la letra que tocas; las letras cercanas al dedo se agrandan y se inclinan hacia ti para que veas siempre en cuál estás, con una pequeña vibración en cada cambio. También puedes deslizar hacia arriba desde el inicio para abrir la lista, y hacia abajo (o el botón Atrás) para volver.
 
-**Notificaciones en la lista.** Si le das acceso a las notificaciones, debajo de cada app aparece su última notificación con un punto de color y un contador si hay más. Tocar ese texto abre directamente la notificación, y desde el menú de la app puedes descartarlas.
+**Notificaciones en la lista.** Si le das acceso a las notificaciones, debajo de cada app aparece su última notificación, hace cuánto llegó y un contador si hay más. Tocar ese texto abre directamente la notificación, y desde el menú de la app puedes descartarlas.
 
 **Cajón de apps.** Las apps van por letra y, dentro de cada letra, primero las que más abres desde Senda. Ese conteo se guarda solo en tu teléfono y se puede desactivar en Ajustes. El botón de la lupa busca por nombre.
 
 **Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 36 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, dibujos de línea sobre un círculo del color de cada app, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
-**Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas con flechas.
+**Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas arrastrando.
 
 La vibración usa el motor del teléfono directamente, con un toque corto en cada letra de la barra y uno más firme al mantener pulsado, así que se siente aunque el sistema tenga la respuesta táctil muy baja. Tocar el reloj abre las alarmas y funciona también con apps de perfil de trabajo.
 
 ## Instalación
+
+**Con Obtainium (se actualiza sola).** [Obtainium](https://github.com/ImranR98/Obtainium) instala apps directamente desde GitHub y te avisa cuando hay versión nueva. Toca **Añadir app** y pega esta dirección:
+
+```
+https://github.com/geraldvaguilar-art/senda-launcher
+```
+
+**A mano:**
 
 1. Ve a [Releases](../../releases/latest) y descarga el archivo `senda-launcher-*.apk`.
 2. Ábrelo en el teléfono y permite la instalación desde esa fuente si Android lo pide.
@@ -30,11 +38,13 @@ Requiere Android 8.0 o superior.
 
 ## Compilar
 
-Cada push a `main` compila el APK en GitHub Actions y publica una release nueva. Para compilarlo en tu equipo necesitas JDK 17 y el SDK de Android:
+Cada push a `main` compila el APK en GitHub Actions. Para publicar una versión nueva, sube `versionCode` y `versionName` en `app/build.gradle.kts` y añade los cambios en `fastlane/metadata/android/*/changelogs/<versionCode>.txt`; después de publicarla, el workflow la compila otra vez desde cero y comprueba que salga idéntica. Para compilarlo en tu equipo necesitas JDK 17 y el SDK de Android:
 
 ```bash
 ./gradlew assembleRelease
 ```
+
+Sin un keystore el APK sale sin firmar; para probarlo en tu teléfono usa `./gradlew installDebug`.
 
 ### Firma estable
 
@@ -47,10 +57,14 @@ Para que las actualizaciones se instalen encima de la versión anterior, el APK 
 | `KEYSTORE_ENTRY_ALIAS` | alias de la clave |
 | `KEYSTORE_ENTRY_PASSWORD` | contraseña de la clave |
 
+## Privacidad
+
+Senda no tiene permiso de internet y tus datos no salen del teléfono. El detalle está en [PRIVACY.md](PRIVACY.md).
+
 ## Licencia
 
 GPL‑3.0. Consulta el archivo [LICENSE](LICENSE).
 
-Las tipografías incluidas (Manrope, Inter, DM Sans, Outfit, Space Grotesk, Nunito, Lora y JetBrains Mono) se distribuyen bajo la SIL Open Font License 1.1 y pertenecen a sus autores.
+Las tipografías incluidas se distribuyen bajo la SIL Open Font License 1.1 y pertenecen a sus autores; la lista completa está en [licenses/FONTS.txt](licenses/FONTS.txt).
 
 Los dibujos del estilo de iconos de línea vienen de [Lucide](https://lucide.dev) (licencia ISC, ver [licenses/LUCIDE.txt](licenses/LUCIDE.txt)).

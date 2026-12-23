@@ -1,0 +1,15 @@
+Senda es una pantalla de inicio minimalista pensada para usarse con una sola mano. En lugar de cuadrículas de iconos usa una lista: tus apps favoritas quedan al alcance del pulgar y el resto está a un deslizamiento.
+
+<b>Funciones</b>
+* Favoritas en lista, que ordenas arrastrando
+* Barra lateral con el abecedario para saltar a cualquier letra
+* Dentro de cada letra, primero las apps que más usas
+* Búsqueda de apps por nombre
+* La última notificación de cada app, justo debajo de su nombre
+* 36 relojes, varios temas y más de veinte tipografías, o la tuya propia
+* Iconos originales, dibujos de línea a color, temáticos o paquetes de iconos
+* Batería, próximo evento del calendario y controles de música
+* Modo zurdo
+
+<b>Privacidad</b>
+Senda no tiene permiso de internet, anuncios ni rastreadores. Leer las notificaciones y el calendario es opcional, y esos datos no salen del teléfono.

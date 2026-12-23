@@ -1,0 +1,2 @@
+* Preparada para F-Droid y Obtainium
+* LibreTube ya no muestra el icono de GitHub

@@ -1,0 +1,4 @@
+* Senda sale en español o en inglés según el idioma del teléfono
+* En Android 13 o superior puedes elegir el idioma solo para Senda
+* Los nombres de los temas también están traducidos
+* Arreglada la mancha gris en algunos iconos de línea, como el de Flat Pie

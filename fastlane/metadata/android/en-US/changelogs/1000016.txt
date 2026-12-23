@@ -1,0 +1,4 @@
+* Senda follows the language of your phone: English or Spanish
+* On Android 13 or later you can pick a language just for Senda
+* Theme names are translated too
+* Fixed a gray smudge on some line icons, such as Flat Pie

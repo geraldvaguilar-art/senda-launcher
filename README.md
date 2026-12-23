@@ -30,6 +30,8 @@ Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpac
 
 **Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 36 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, dibujos de línea sobre un círculo del color de cada app, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
+**Idiomas.** Senda sale en español o en inglés según el idioma del teléfono; con cualquier otro idioma usa el inglés. En Android 13 o superior puedes elegir uno solo para Senda desde los ajustes del sistema.
+
 **Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas arrastrando.
 
 La vibración usa el motor del teléfono directamente, con un toque corto en cada letra de la barra y uno más firme al mantener pulsado, así que se siente aunque el sistema tenga la respuesta táctil muy baja. Tocar el reloj abre las alarmas y funciona también con apps de perfil de trabajo.

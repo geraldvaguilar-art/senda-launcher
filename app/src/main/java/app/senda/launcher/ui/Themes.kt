@@ -1,5 +1,6 @@
 package app.senda.launcher.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,7 +48,7 @@ import java.time.LocalDateTime
 
 /** A ready-made look: font, clock, colours and icons in one tap. Behaviour settings are kept. */
 data class ThemePreset(
-    val name: String,
+    @StringRes val name: Int,
     val font: FontChoice,
     val clock: ClockStyle,
     val accent: Long?,
@@ -66,20 +67,20 @@ data class ThemePreset(
 }
 
 val ThemePresets = listOf(
-    ThemePreset("Senda", FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
-    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
-    ThemePreset("Chicle", FontChoice.Quicksand, ClockStyle.BubbleStacked, 0xFFF48FB1, IconStyle.Squircle, TextColorChoice.White, LabelWeight.Medium, 0.25f, 0xFFF2B6CC, 0xFF8E4D6A),
-    ThemePreset("Neón", FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
-    ThemePreset("Órbita", FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),
-    ThemePreset("Noche", FontChoice.JosefinSans, ClockStyle.DayName, 0xFFF5F5F5, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.62f, 0xFF3A3A3A, 0xFF0E0E0E),
-    ThemePreset("Pastel", FontChoice.Quicksand, ClockStyle.Duo, 0xFFF48FB1, IconStyle.Themed, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFFF7C6D9, 0xFF9C6B8E),
-    ThemePreset("Bosque", FontChoice.Lexend, ClockStyle.Stacked, 0xFF7FE0B5, IconStyle.Squircle, TextColorChoice.Cream, LabelWeight.Normal, 0.4f, 0xFF2F5D45, 0xFF0F2419),
-    ThemePreset("Océano", FontChoice.Urbanist, ClockStyle.Thin, 0xFF8EC9FF, IconStyle.Inverted, TextColorChoice.White, LabelWeight.Light, 0.35f, 0xFF1F5E8C, 0xFF0A1D2E),
-    ThemePreset("Retro", FontChoice.JetBrainsMono, ClockStyle.Pill, 0xFFF5E07A, IconStyle.Grayscale, TextColorChoice.Cream, LabelWeight.Medium, 0.5f, 0xFF5A4B2A, 0xFF1E1A10),
-    ThemePreset("Editorial", FontChoice.Playfair, ClockStyle.DateFirst, 0xFFF2B880, IconStyle.Default, TextColorChoice.Cream, LabelWeight.Normal, 0.45f, 0xFF4A3426, 0xFF160F0A),
-    ThemePreset("Atardecer", FontChoice.Comfortaa, ClockStyle.Split, 0xFFFF8A7A, IconStyle.Themed, TextColorChoice.White, LabelWeight.Bold, 0.3f, 0xFFE0785F, 0xFF4A1F2E),
-    ThemePreset("Puntos", FontChoice.Poppins, ClockStyle.Bold, 0xFFC5A3FF, IconStyle.Dot, TextColorChoice.White, LabelWeight.Medium, 0.5f, 0xFF3E2F63, 0xFF120D1F),
-    ThemePreset("Lino", FontChoice.WorkSans, ClockStyle.Airy, 0xFF7C8CFF, IconStyle.Glyph, TextColorChoice.Dark, LabelWeight.Normal, 0f, 0xFFF1ECE4, 0xFFD9D0C3),
+    ThemePreset(R.string.theme_senda, FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
+    ThemePreset(R.string.theme_bubble, FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
+    ThemePreset(R.string.theme_bubblegum, FontChoice.Quicksand, ClockStyle.BubbleStacked, 0xFFF48FB1, IconStyle.Squircle, TextColorChoice.White, LabelWeight.Medium, 0.25f, 0xFFF2B6CC, 0xFF8E4D6A),
+    ThemePreset(R.string.theme_neon, FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
+    ThemePreset(R.string.theme_orbit, FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),
+    ThemePreset(R.string.theme_night, FontChoice.JosefinSans, ClockStyle.DayName, 0xFFF5F5F5, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.62f, 0xFF3A3A3A, 0xFF0E0E0E),
+    ThemePreset(R.string.theme_pastel, FontChoice.Quicksand, ClockStyle.Duo, 0xFFF48FB1, IconStyle.Themed, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFFF7C6D9, 0xFF9C6B8E),
+    ThemePreset(R.string.theme_forest, FontChoice.Lexend, ClockStyle.Stacked, 0xFF7FE0B5, IconStyle.Squircle, TextColorChoice.Cream, LabelWeight.Normal, 0.4f, 0xFF2F5D45, 0xFF0F2419),
+    ThemePreset(R.string.theme_ocean, FontChoice.Urbanist, ClockStyle.Thin, 0xFF8EC9FF, IconStyle.Inverted, TextColorChoice.White, LabelWeight.Light, 0.35f, 0xFF1F5E8C, 0xFF0A1D2E),
+    ThemePreset(R.string.theme_retro, FontChoice.JetBrainsMono, ClockStyle.Pill, 0xFFF5E07A, IconStyle.Grayscale, TextColorChoice.Cream, LabelWeight.Medium, 0.5f, 0xFF5A4B2A, 0xFF1E1A10),
+    ThemePreset(R.string.theme_editorial, FontChoice.Playfair, ClockStyle.DateFirst, 0xFFF2B880, IconStyle.Default, TextColorChoice.Cream, LabelWeight.Normal, 0.45f, 0xFF4A3426, 0xFF160F0A),
+    ThemePreset(R.string.theme_sunset, FontChoice.Comfortaa, ClockStyle.Split, 0xFFFF8A7A, IconStyle.Themed, TextColorChoice.White, LabelWeight.Bold, 0.3f, 0xFFE0785F, 0xFF4A1F2E),
+    ThemePreset(R.string.theme_dots, FontChoice.Poppins, ClockStyle.Bold, 0xFFC5A3FF, IconStyle.Dot, TextColorChoice.White, LabelWeight.Medium, 0.5f, 0xFF3E2F63, 0xFF120D1F),
+    ThemePreset(R.string.theme_linen, FontChoice.WorkSans, ClockStyle.Airy, 0xFF7C8CFF, IconStyle.Glyph, TextColorChoice.Dark, LabelWeight.Normal, 0f, 0xFFF1ECE4, 0xFFD9D0C3),
 )
 
 @Composable
@@ -136,7 +137,7 @@ private fun ThemeCard(preset: ThemePreset, selected: Boolean, now: LocalDateTime
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
                         ClockText(preset.clock, now, scale = 0.34f)
                         Spacer(Modifier.height(10.dp))
-                        listOf("WhatsApp", "Cámara", "Música", "Mapas", "Notas").forEach { name ->
+                        listOf(R.string.sample_camera, R.string.sample_music, R.string.sample_maps, R.string.sample_notes).map { stringResource(it) }.let { listOf("WhatsApp") + it }.forEach { name ->
                             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 PresetIcon(preset.icons, accent, text)
                                 Spacer(Modifier.width(8.dp))
@@ -148,7 +149,7 @@ private fun ThemeCard(preset: ThemePreset, selected: Boolean, now: LocalDateTime
             }
         }
         Text(
-            preset.name,
+            stringResource(preset.name),
             fontSize = 14.sp,
             fontFamily = family,
             fontWeight = FontWeight.Medium,

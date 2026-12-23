@@ -70,7 +70,7 @@ object IconRenderer {
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)) }
         canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-        val own = if (drawings.known == null) glyphMask(icon, size)?.takeUnless(::isBusy) else null
+        val own = if (drawings.known == null) glyphMask(icon, size)?.let(::crisp)?.takeIf(::isDrawing)?.takeUnless(::isBusy) else null
         val drawing = drawings.known ?: drawings.generic
         when {
             own != null -> drawOutlined(canvas, own, size)
@@ -162,6 +162,20 @@ object IconRenderer {
         }
         paint.colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
         canvas.drawBitmap(mask, box, dst, paint)
+    }
+
+    /** Drops faint halos and shadows around a glyph, which the outline would turn into a grey smudge. */
+    private fun crisp(mask: Bitmap): Bitmap {
+        val w = mask.width
+        val h = mask.height
+        val px = IntArray(w * h)
+        mask.getPixels(px, 0, w, 0, 0, w, h)
+        val top = px.maxOf { Color.alpha(it) }.coerceAtLeast(1)
+        for (i in px.indices) {
+            val strength = ((Color.alpha(px[i]) / top.toFloat() - 0.4f) / 0.3f).coerceIn(0f, 1f)
+            px[i] = Color.argb((255 * strength).toInt(), 255, 255, 255)
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
 
     /** The most present vivid colour of an icon, softened; white for icons without colour. */

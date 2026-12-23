@@ -1,0 +1,70 @@
+# Senda Launcher
+
+[Español](README.md) · **English**
+
+A minimal Android launcher made for one-handed use. It is built around vertical lists instead of icon grids: your favorite apps sit at the bottom, within reach of your thumb, and the rest are one swipe away in an alphabetical list.
+
+It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack Compose. It has no ads, no trackers and no internet permission.
+
+<p align="center">
+  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Download-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Download Senda"></a>
+</p>
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/geraldvaguilar-art/senda-launcher/total?label=downloads&color=123C3A" alt="Total downloads">
+  <img src="https://img.shields.io/github/v/release/geraldvaguilar-art/senda-launcher?label=version&color=123C3A" alt="Latest version">
+</p>
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_inicio.jpg" width="260" alt="Home screen with the clock, favorites and alphabet bar">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_cajon.jpg" width="260" alt="App drawer sorted by letter">
+</p>
+<p align="center"><sub>Images made from real screenshots of a phone set to Spanish. The wallpaper and the message are examples.</sub></p>
+
+## Features
+
+- **Favorites in a list.** Large, easy to tap, and reordered by dragging.
+- **Alphabet bar.** Slide your thumb along the edge to jump to any letter, with a light vibration on each one. There is a left-handed mode.
+- **Notifications in the list.** If you allow it, each app shows its latest notification right under its name.
+- **App drawer.** Apps are grouped by letter and, within each letter, the ones you open most come first. That count stays on your phone and the sorting can be turned off. You can also search by name.
+- **Customization.** Long-press an empty spot to change the look: 36 clocks, several themes, more than twenty fonts (or your own) and accent colors.
+- **Icons.** Original, colored line drawings, themed, none, or any icon pack made for Nova or ADW.
+- **Widgets.** Date, battery, next calendar event and music controls.
+- **Languages.** English and Spanish, following the language of your phone. On Android 13 or later you can choose one just for Senda.
+
+## Install
+
+Requires Android 8.0 or later.
+
+**With Obtainium (it tells you about updates).** [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from GitHub. Tap **Add App** and paste this address:
+
+```
+https://github.com/geraldvaguilar-art/senda-launcher
+```
+
+**By hand:**
+
+1. Go to [Releases](../../releases/latest) and download the `senda-launcher-*.apk` file.
+2. Open it on your phone and allow installing from that source if Android asks.
+3. Open Senda and tap **Choose** to make it your home screen, and **Allow** if you want notifications in the list.
+
+## Privacy
+
+Senda has no internet permission, so your data does not leave the phone. Details are in [PRIVACY.md](PRIVACY.md#privacy).
+
+## How it was made
+
+Senda is designed and tested by its author, and its code was written with the help of AI. The source is public, so anyone can review it. Bug reports and ideas are welcome in [Issues](../../issues), in English or Spanish.
+
+## Build
+
+You need JDK 17 and the Android SDK:
+
+```bash
+./gradlew assembleRelease
+```
+
+Without a keystore the APK is left unsigned; use `./gradlew installDebug` to try it on your phone. After each release, the workflow builds the app again from scratch and checks that the result is identical.
+
+## License
+
+GPL‑3.0, see [LICENSE](LICENSE). The bundled fonts use the SIL Open Font License 1.1 ([list](licenses/FONTS.txt)) and the line icons come from [Lucide](https://lucide.dev) (ISC license, [text](licenses/LUCIDE.txt)).

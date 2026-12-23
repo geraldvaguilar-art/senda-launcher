@@ -1,5 +1,7 @@
 # Senda Launcher
 
+**Español** · [English](README.en.md)
+
 Un launcher para Android minimalista y pensado para usarse con una sola mano. Todo se basa en listas verticales en lugar de cuadrículas de iconos: tus apps favoritas están abajo, al alcance del pulgar, y el resto queda a un deslizamiento de distancia en una lista alfabética.
 
 Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpack Compose y no tiene anuncios, rastreadores ni permisos de internet.
@@ -51,6 +53,10 @@ https://github.com/geraldvaguilar-art/senda-launcher
 3. Abre Senda y toca **Elegir** en el aviso para hacerla tu pantalla de inicio, y **Permitir** para ver las notificaciones en la lista.
 
 Requiere Android 8.0 o superior.
+
+## Cómo se hizo
+
+Senda está pensada y probada por la persona que la publica, y su código se escribió con ayuda de IA. El código es público, así que cualquiera puede revisarlo. Los errores y las ideas son bienvenidos en [Issues](../../issues).
 
 ## Compilar
 

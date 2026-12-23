@@ -584,6 +584,7 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
     val packs = remember { viewModel.iconPacks() }
     val styles = listOf(
         IconStyle.Default to R.string.icons_default,
+        IconStyle.Line to R.string.icons_line,
         IconStyle.Themed to R.string.icons_themed,
         IconStyle.Inverted to R.string.icons_inverted,
         IconStyle.Squircle to R.string.icons_squircle,

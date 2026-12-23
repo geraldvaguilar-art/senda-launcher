@@ -69,11 +69,11 @@ enum class ClockTone { Solid, Alternate, Hours }
 enum class TextColorChoice { White, Cream, Accent, Dark }
 
 /**
- * Default: the app's own icon. Themed: glyph on a tinted circle. Inverted: dark glyph on an accent
+ * Default: the app's own icon. Line: outline drawing on a circle in the app's colour. Themed: glyph on a tinted circle. Inverted: dark glyph on an accent
  * circle. Glyph: only the glyph in the text colour. Squircle: glyph on a tinted rounded square.
  * Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
  */
-enum class IconStyle { Default, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
+enum class IconStyle { Default, Line, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
 
 enum class LabelWeight { Light, Normal, Medium, Bold }
 

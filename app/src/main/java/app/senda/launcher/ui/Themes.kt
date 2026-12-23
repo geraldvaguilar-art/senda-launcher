@@ -65,7 +65,7 @@ data class ThemePreset(
 
 val ThemePresets = listOf(
     ThemePreset("Senda", FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
-    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Bubble, 0xFF8EC9FF, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F),
+    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Bubble, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F),
     ThemePreset("Chicle", FontChoice.Quicksand, ClockStyle.BubbleStacked, 0xFFF48FB1, IconStyle.Squircle, TextColorChoice.White, LabelWeight.Medium, 0.25f, 0xFFF2B6CC, 0xFF8E4D6A),
     ThemePreset("Neón", FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
     ThemePreset("Órbita", FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),
@@ -165,6 +165,7 @@ private fun PresetIcon(style: IconStyle, accent: Color, text: Color) {
         IconStyle.Glyph -> Box(modifier.border(BorderStroke(1.5.dp, text), RoundedCornerShape(5.dp)))
         IconStyle.Squircle -> Box(modifier.clip(RoundedCornerShape(5.dp)).background(accent.copy(alpha = 0.6f)))
         IconStyle.Inverted -> Box(modifier.clip(CircleShape).background(accent))
+        IconStyle.Line -> Box(modifier.clip(CircleShape).background(accent).padding(4.dp).border(BorderStroke(1.5.dp, Color(0xFF1B1A17)), RoundedCornerShape(3.dp)))
         IconStyle.Themed -> Box(modifier.clip(CircleShape).background(accent.copy(alpha = 0.55f)))
         IconStyle.Grayscale -> Box(modifier.clip(CircleShape).background(Color(0xFF9E9E9E)))
         IconStyle.None -> Unit

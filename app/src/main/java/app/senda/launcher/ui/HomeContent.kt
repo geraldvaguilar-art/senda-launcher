@@ -58,6 +58,7 @@ fun HomeContent(
     showDefaultBanner: Boolean,
     showNotificationBanner: Boolean,
     customizing: Boolean,
+    homePresses: Int,
     actions: SystemActions,
     onOpenAllApps: () -> Unit,
     onCustomize: () -> Unit,
@@ -89,16 +90,20 @@ fun HomeContent(
             }
     ) {
         val minHeight = maxHeight
+        // Open space above the clock. A long list of favorites scrolls instead of taking it.
+        val topSpace = (maxHeight * 0.16f).coerceAtLeast(48.dp)
+        val scroll = rememberScrollState()
+        LaunchedEffect(homePresses) { scroll.animateScrollTo(0) }
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = minHeight)
-                    .padding(start = 28.dp, end = 4.dp, top = 72.dp),
+                    .padding(start = 40.dp, end = 4.dp, top = topSpace),
                 // Clock and favorites sit together in the lower part of the screen.
                 verticalArrangement = Arrangement.Bottom,
             ) {
@@ -147,7 +152,7 @@ fun HomeContent(
                             notification = notifications[app.notificationKey],
                             place = RowPlace.Favorite(index, favorites.size),
                             viewModel = viewModel,
-                            iconSize = 44.dp,
+                            iconSize = 46.dp,
                             labelSize = 18.sp,
                         )
                     }

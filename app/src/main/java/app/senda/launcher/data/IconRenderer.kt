@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
@@ -14,6 +15,9 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -25,13 +29,17 @@ object IconRenderer {
 
     data class Colors(val glyph: Int, val background: Int, val accent: Int, val onAccent: Int, val text: Int)
 
-    fun render(icon: Drawable, size: Int, style: IconStyle, colors: Colors): Bitmap = when (style) {
+    /** Line drawings for an app: [known] describes it, [generic] is the last resort for its category. */
+    data class Drawings(val known: String?, val generic: String)
+
+    fun render(icon: Drawable, size: Int, style: IconStyle, colors: Colors, drawings: Drawings): Bitmap = when (style) {
+        IconStyle.Line -> line(icon, size, drawings)
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
-        IconStyle.Glyph -> compose(glyphMask(icon, size), size, null, colors.text, fill = 0.78f, squircle = false)
-        IconStyle.Inverted -> compose(glyphMask(icon, size), size, colors.accent, colors.onAccent, fill = 0.56f, squircle = false)
-        IconStyle.Squircle -> compose(glyphMask(icon, size), size, colors.background, colors.glyph, fill = 0.56f, squircle = true)
-        else -> compose(glyphMask(icon, size), size, colors.background, colors.glyph, fill = 0.56f, squircle = false)
+        IconStyle.Glyph -> compose(glyphOrDrawing(icon, size, drawings), size, null, colors.text, fill = 0.78f, squircle = false)
+        IconStyle.Inverted -> compose(glyphOrDrawing(icon, size, drawings), size, colors.accent, colors.onAccent, fill = 0.56f, squircle = false)
+        IconStyle.Squircle -> compose(glyphOrDrawing(icon, size, drawings), size, colors.background, colors.glyph, fill = 0.56f, squircle = true)
+        else -> compose(glyphOrDrawing(icon, size, drawings), size, colors.background, colors.glyph, fill = 0.56f, squircle = false)
     }
 
     private fun grayscale(icon: Drawable, size: Int): Bitmap {
@@ -50,8 +58,148 @@ object IconRenderer {
         return out
     }
 
-    /** White glyph with alpha, the size of the icon. */
-    private fun glyphMask(icon: Drawable, size: Int): Bitmap {
+    // ---- Line style ----
+
+    private const val INK = 0xFF1B1A17.toInt()
+    private const val PAPER = 0xF2FFFFFF.toInt()
+
+    /** A circle in a soft version of the app's own colour with a dark outline drawing on it. */
+    private fun line(icon: Drawable, size: Int, drawings: Drawings): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)) }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+        val mask = if (drawings.known == null) glyphMask(icon, size) else null
+        if (mask != null) {
+            drawOutlined(canvas, mask, size)
+        } else {
+            drawGlyph(canvas, drawings.known ?: drawings.generic, size, size * 0.54f, INK, PAPER)
+        }
+        return out
+    }
+
+    /** Draws a line drawing centred in the icon. Closed shapes are filled with [fill] when given. */
+    private fun drawGlyph(canvas: Canvas, id: String, size: Int, target: Float, ink: Int, fill: Int?) {
+        val shapes = parse(LineGlyphs.paths.getValue(id))
+        val all = RectF()
+        val box = RectF()
+        shapes.forEachIndexed { i, (path, _) ->
+            @Suppress("DEPRECATION")
+            path.computeBounds(box, true)
+            if (i == 0) all.set(box) else all.union(box.left, box.top, box.right, box.bottom)
+        }
+        val stroke = 1.9f
+        val scale = target / (maxOf(all.width(), all.height()) + stroke)
+        canvas.save()
+        canvas.translate(size / 2f, size / 2f)
+        canvas.scale(scale, scale)
+        canvas.translate(-all.centerX(), -all.centerY())
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (fill != null) {
+            paint.color = fill
+            shapes.forEach { (path, closed) -> if (closed) canvas.drawPath(path, paint) }
+        }
+        paint.color = ink
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeCap = Paint.Cap.ROUND
+        paint.strokeJoin = Paint.Join.ROUND
+        shapes.forEach { (path, _) -> canvas.drawPath(path, paint) }
+        canvas.restore()
+    }
+
+    /** Splits a drawing into its shapes, telling which ones are closed. */
+    private fun parse(data: String): List<Pair<Path, Boolean>> {
+        val shapes = mutableListOf<Pair<Path, Boolean>>()
+        val tokens = data.split(' ')
+        var i = 0
+        fun next() = tokens[i++].toFloat()
+        var path = Path()
+        var x = 0f; var y = 0f; var startX = 0f; var startY = 0f
+        var open = false
+        fun finish() {
+            if (open) shapes += path to (hypot(x - startX, y - startY) < 0.1f)
+            open = false
+        }
+        while (i < tokens.size) {
+            when (tokens[i++]) {
+                "M" -> {
+                    finish()
+                    path = Path()
+                    x = next(); y = next(); startX = x; startY = y
+                    path.moveTo(x, y)
+                    open = true
+                }
+                "L" -> { x = next(); y = next(); path.lineTo(x, y) }
+                "C" -> {
+                    val x1 = next(); val y1 = next(); val x2 = next(); val y2 = next()
+                    x = next(); y = next()
+                    path.cubicTo(x1, y1, x2, y2, x, y)
+                }
+                "Z" -> { path.close(); x = startX; y = startY }
+            }
+        }
+        finish()
+        return shapes
+    }
+
+    /** Gives a glyph taken from the app's icon the same look: a light shape with a dark contour. */
+    private fun drawOutlined(canvas: Canvas, mask: Bitmap, size: Int) {
+        val box = bounds(mask) ?: return
+        val scale = size * 0.46f / maxOf(box.width(), box.height()).coerceAtLeast(1)
+        val dw = box.width() * scale
+        val dh = box.height() * scale
+        val dst = RectF((size - dw) / 2f, (size - dh) / 2f, (size + dw) / 2f, (size + dh) / 2f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        paint.colorFilter = PorterDuffColorFilter(INK, PorterDuff.Mode.SRC_IN)
+        val r = size * 0.036f
+        for (step in 0 until 16) {
+            val angle = step * Math.PI / 8
+            val moved = RectF(dst).apply { offset((r * cos(angle)).toFloat(), (r * sin(angle)).toFloat()) }
+            canvas.drawBitmap(mask, box, moved, paint)
+        }
+        paint.colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(mask, box, dst, paint)
+    }
+
+    /** The most present vivid colour of an icon, softened; white for icons without colour. */
+    private fun softColor(src: Bitmap): Int {
+        val px = IntArray(src.width * src.height)
+        src.getPixels(px, 0, src.width, 0, 0, src.width, src.height)
+        val hsv = FloatArray(3)
+        val weight = FloatArray(24)
+        val sumHue = FloatArray(24)
+        val sumSat = FloatArray(24)
+        val sumValue = FloatArray(24)
+        var visible = 0
+        for (c in px) {
+            if (Color.alpha(c) < 200) continue
+            visible++
+            Color.colorToHSV(c, hsv)
+            if (hsv[1] < 0.25f || hsv[2] < 0.25f) continue
+            val bin = (hsv[0] / 15f).toInt().coerceIn(0, 23)
+            weight[bin] += 1f
+            sumHue[bin] += hsv[0]
+            sumSat[bin] += hsv[1]
+            sumValue[bin] += hsv[2]
+        }
+        val best = weight.indices.maxByOrNull { weight[it] } ?: return Color.WHITE
+        if (visible == 0 || weight[best] < visible * 0.06f) return Color.WHITE
+        val saturation = (sumSat[best] / weight[best] * 0.66f).coerceIn(0.3f, 0.58f)
+        val value = 0.5f + 0.48f * (sumValue[best] / weight[best])
+        return Color.HSVToColor(floatArrayOf(sumHue[best] / weight[best], saturation, value))
+    }
+
+    // ---- Glyphs taken from the app's icon ----
+
+    /** The app's own glyph, or a line drawing when its icon gives nothing recognisable. */
+    private fun glyphOrDrawing(icon: Drawable, size: Int, drawings: Drawings): Bitmap =
+        glyphMask(icon, size) ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            drawGlyph(Canvas(it), drawings.known ?: drawings.generic, size, size * 0.9f, Color.WHITE, null)
+        }
+
+    /** White glyph with alpha, the size of the icon, or null when it would be a plain blob. */
+    private fun glyphMask(icon: Drawable, size: Int): Bitmap? {
         if (icon is AdaptiveIconDrawable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             icon.monochrome?.let { mono ->
                 val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -60,10 +208,10 @@ object IconRenderer {
                 layer.setBounds(-extra, -extra, size + extra, size + extra)
                 layer.colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
                 layer.draw(Canvas(out))
-                if (coverage(out) > 0.01f) return out
+                if (isDrawing(out)) return out
             }
         }
-        return extractGlyph(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888))
+        return extractGlyph(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)).takeIf(::isDrawing)
     }
 
     /** Separates the drawing of a coloured icon from its background colour. */
@@ -154,10 +302,30 @@ object IconRenderer {
         return if (r < l || b < t) null else Rect(l, t, r + 1, b + 1)
     }
 
-    private fun coverage(mask: Bitmap): Float {
-        val px = IntArray(mask.width * mask.height)
-        mask.getPixels(px, 0, mask.width, 0, 0, mask.width, mask.height)
-        return px.count { Color.alpha(it) > 40 }.toFloat() / px.size
+    /** False for empty masks and for solid squares, rounded squares or circles, which say nothing. */
+    private fun isDrawing(mask: Bitmap): Boolean {
+        val box = bounds(mask) ?: return false
+        val w = box.width()
+        val h = box.height()
+        if (w * h < mask.width * mask.height * 0.01f) return false
+        val px = IntArray(w * h)
+        mask.getPixels(px, 0, w, box.left, box.top, w, h)
+        var filled = 0
+        var ellipse = 0
+        var ellipseFilled = 0
+        for (y in 0 until h) for (x in 0 until w) {
+            val on = Color.alpha(px[y * w + x]) > 100
+            if (on) filled++
+            val dx = (x + 0.5f) / w * 2 - 1
+            val dy = (y + 0.5f) / h * 2 - 1
+            if (dx * dx + dy * dy <= 1f) {
+                ellipse++
+                if (on) ellipseFilled++
+            }
+        }
+        if (filled < w * h * 0.03f) return false
+        val squarish = w < h * 1.3f && h < w * 1.3f
+        return !(squarish && ellipseFilled > ellipse * 0.96f)
     }
 
     private fun distance(a: Int, b: Int): Float {

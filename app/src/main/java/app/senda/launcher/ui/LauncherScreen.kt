@@ -68,7 +68,7 @@ class SystemActions(
 
 enum class Page { Home, AllApps, Settings, EditFavorites }
 
-const val FAVORITES_MARK = '★'
+const val FAVORITES_MARK = '☆'
 
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
@@ -235,6 +235,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             showDefaultBanner = !isDefaultLauncher && !hideDefaultBanner,
                             showNotificationBanner = !hasNotificationAccess && !hideNotificationBanner,
                             customizing = customizing,
+                            homePresses = homePresses,
                             actions = actions,
                             onOpenAllApps = { if (!customizing) page = Page.AllApps },
                             onCustomize = { customizing = true },

@@ -117,4 +117,6 @@
     <string name="clock_tone_solid">One</string>
     <string name="clock_tone_alternate">Alternating</string>
     <string name="clock_tone_hours">Separate hours</string>
+    <string name="icons_line">Coloured line drawings</string>
+    <string name="notification_now">now</string>
 </resources>

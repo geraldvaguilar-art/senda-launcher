@@ -2,7 +2,6 @@ package app.senda.launcher.ui
 
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -11,9 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -22,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,6 +37,7 @@ import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.notifications.AppNotification
+import kotlinx.coroutines.delay
 
 /** Where a row is shown: favorites get reorder actions, the A–Z list gets "pin". */
 sealed interface RowPlace {
@@ -73,16 +72,17 @@ fun AppRow(
                         menuOpen = true
                     },
                 )
-                .padding(horizontal = 8.dp, vertical = if (place is RowPlace.Favorite) 10.dp else 7.dp),
+                .padding(horizontal = 8.dp, vertical = if (place is RowPlace.Favorite) 8.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (settings.showIcons) {
                 AppIcon(app, viewModel, iconSize)
-                Spacer(Modifier.width(if (place is RowPlace.Favorite) 20.dp else 16.dp))
+                Spacer(Modifier.width(if (place is RowPlace.Favorite) 23.dp else 16.dp))
             }
             Column(Modifier.weight(1f)) {
+                val age = if (notification != null && settings.showNotifications) notificationAge(notification.postTime) else null
                 Text(
-                    app.label,
+                    if (age == null) app.label else app.label + " · " + age,
                     fontSize = labelSize,
                     fontWeight = settings.labelWeight.toFontWeight(),
                     maxLines = 1,
@@ -129,6 +129,23 @@ fun AppRow(
     }
 }
 
+/** How long ago a notification arrived, refreshed every minute: "now", "5m", "2h", "3d". */
+@Composable
+private fun notificationAge(postTime: Long): String {
+    val minutes by produceState((System.currentTimeMillis() - postTime) / 60_000L, postTime) {
+        while (true) {
+            value = (System.currentTimeMillis() - postTime) / 60_000L
+            delay(60_000L)
+        }
+    }
+    return when {
+        minutes < 1 -> stringResource(R.string.notification_now)
+        minutes < 60 -> "${minutes}m"
+        minutes < 24 * 60 -> "${minutes / 60}h"
+        else -> "${minutes / (24 * 60)}d"
+    }
+}
+
 @Composable
 private fun NotificationLine(notification: AppNotification, large: Boolean, onClick: () -> Unit) {
     val text = listOf(notification.title, notification.text).filter { it.isNotEmpty() }.joinToString(" · ")
@@ -140,18 +157,11 @@ private fun NotificationLine(notification: AppNotification, large: Boolean, onCl
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-        )
-        Spacer(Modifier.width(7.dp))
         Text(
             text,
             modifier = Modifier.weight(1f, fill = false),
             fontSize = if (large) 14.sp else 13.sp,
-            color = LocalContentColor.current.copy(alpha = 0.78f),
+            color = LocalContentColor.current.copy(alpha = 0.88f),
             maxLines = if (large) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )

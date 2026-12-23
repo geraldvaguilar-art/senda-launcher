@@ -118,4 +118,6 @@
     <string name="clock_tone_solid">Uno</string>
     <string name="clock_tone_alternate">Alternos</string>
     <string name="clock_tone_hours">Horas aparte</string>
+    <string name="icons_line">Dibujos de línea a color</string>
+    <string name="notification_now">ahora</string>
 </resources>

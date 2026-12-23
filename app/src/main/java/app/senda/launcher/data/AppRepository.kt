@@ -3,6 +3,7 @@ package app.senda.launcher.data
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -103,21 +104,51 @@ class AppRepository(private val context: Context) {
                 val density = context.resources.displayMetrics.densityDpi
                 when (config.style) {
                     IconStyle.Default, IconStyle.None ->
-                        app.activityInfo.getBadgedIcon(density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                        badgedIcon(app, density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
 
                     IconStyle.Pack -> {
                         val pack = config.pack?.let { pkg ->
                             iconPack?.takeIf { it.packageName == pkg } ?: IconPack(context, pkg).also { iconPack = it }
                         }
-                        (pack?.iconFor(app.component, density) ?: app.activityInfo.getBadgedIcon(density))
+                        (pack?.iconFor(app.component, density) ?: badgedIcon(app, density))
                             .toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
                     }
 
-                    else -> IconRenderer.render(app.activityInfo.getIcon(density), sizePx, config.style, config.colors)
+                    else -> IconRenderer.render(
+                        plainIcon(app, density), sizePx, config.style, config.colors,
+                        IconRenderer.Drawings(
+                            known = LineIconMap.known(app.packageName, app.label),
+                            generic = LineIconMap.generic(app.activityInfo.applicationInfo.category),
+                        ),
+                    )
                 }.asImageBitmap()
             }.getOrNull()?.also { iconCache.put(key, it) }
         }
     }
+
+    /** What Android draws for apps whose icon it could not load. */
+    private val placeholder: Bitmap by lazy { context.packageManager.defaultActivityIcon.toBitmap(48, 48, Bitmap.Config.ARGB_8888) }
+
+    private fun isPlaceholder(icon: Drawable) = icon.toBitmap(48, 48, Bitmap.Config.ARGB_8888).sameAs(placeholder)
+
+    /**
+     * The app's icon. Asking for a given density fails for some apps and Android answers with a
+     * generic robot, so in that case the icon is loaded again through the package manager.
+     */
+    private fun plainIcon(app: AppInfo, density: Int): Drawable {
+        val icon = app.activityInfo.getIcon(density)
+        if (!isPlaceholder(icon)) return icon
+        val pm = context.packageManager
+        val others = sequenceOf<() -> Drawable>(
+            { app.activityInfo.getIcon(0) },
+            { pm.getActivityIcon(app.component) },
+            { pm.getApplicationIcon(app.packageName) },
+        )
+        return others.mapNotNull { runCatching(it).getOrNull() }.firstOrNull { !isPlaceholder(it) } ?: icon
+    }
+
+    private fun badgedIcon(app: AppInfo, density: Int): Drawable =
+        context.packageManager.getUserBadgedIcon(plainIcon(app, density), app.user)
 
     fun launch(app: AppInfo) {
         launcherApps.startMainActivity(app.component, app.user, null, null)

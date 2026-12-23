@@ -4,6 +4,12 @@ Un launcher para Android minimalista y pensado para usarse con una sola mano. To
 
 Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpack Compose y no tiene anuncios, rastreadores ni permisos de internet.
 
+<p align="center">
+  <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1_inicio.jpg" width="260" alt="Pantalla de inicio con el reloj, las favoritas y la barra de letras">
+  <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2_cajon.jpg" width="260" alt="Cajón de apps ordenado por letra">
+</p>
+<p align="center"><sub>Imágenes hechas a partir de capturas reales. El fondo y el mensaje son de ejemplo.</sub></p>
+
 ## Qué hace
 
 **Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti el teléfono, los mensajes, la cámara y el navegador. Mantén pulsada una favorita para ver sus opciones.

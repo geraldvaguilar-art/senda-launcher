@@ -25,11 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
@@ -37,11 +41,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
@@ -74,6 +81,10 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
     CompositionLocalProvider(LocalContentColor provides color) {
     Box(modifier.shrinkToFit()) {
     when (style) {
+        ClockStyle.Puffy -> PuffyText(listOf(hours + minutes), settings.clockTone, accent, color, 98, scale)
+
+        ClockStyle.PuffyStacked -> PuffyText(listOf(hours.padStart(2, '0'), minutes), settings.clockTone, accent, color, 112, scale)
+
         ClockStyle.Bubble -> BubbleText(hours + minutes, accent, settings.clockTone, 104, scale, BubbleFamily)
 
         ClockStyle.BubbleStacked -> Column {
@@ -359,6 +370,70 @@ private fun Modifier.shrinkToFit() = layout { measurable, constraints ->
             scaleX = fit
             scaleY = fit
             transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
+
+private val PuffyFamily = FontFamily(Font(R.font.modak_digits))
+
+/**
+ * Very fat digits that fit into each other: each pair overlaps and the digit on top keeps a clear
+ * channel around it, so the wallpaper shows between them.
+ */
+@Composable
+private fun PuffyText(lines: List<String>, tone: ClockTone, accent: Color, main: Color, size: Int, scale: Float) {
+    val measurer = rememberTextMeasurer()
+    val style = TextStyle(fontFamily = PuffyFamily, fontSize = (size * scale).sp)
+    val pale = lerp(accent, Color.White, 0.7f)
+    val stacked = lines.size > 1
+
+    class Digit(val layout: TextLayoutResult, val x: Float, val baseline: Float, val color: Color, val onTop: Boolean)
+
+    val density = LocalDensity.current
+    val em = with(density) { (size * scale).sp.toPx() }
+    val digits = remember(lines, tone, accent, main, em) {
+        lines.flatMapIndexed { row, line ->
+            var x = 0.04f * em
+            line.mapIndexed { i, char ->
+                // Counted from the right, so "719" and "0719" get the same colours.
+                val place = if (stacked) i else 4 - line.length + i
+                val layout = measurer.measure(char.toString(), style)
+                val strong = when (tone) {
+                    ClockTone.Solid -> null
+                    ClockTone.Alternate -> (place + row) % 2 == 0
+                    ClockTone.Hours -> if (stacked) row == 0 else place < 2
+                }
+                val digit = Digit(
+                    layout = layout,
+                    x = x,
+                    baseline = (0.66f + row * 0.7f) * em,
+                    color = if (strong == null) main else if (strong) accent else pale,
+                    onTop = place % 2 == 1,
+                )
+                // Hours and minutes are two tight pairs.
+                x += layout.size.width - (if (place % 2 == 0) 0.115f else 0f) * em
+                digit
+            }
+        }
+    }
+    val width = digits.maxOf { it.x + it.layout.size.width } + 0.02f * em
+    val height = (0.71f + (lines.size - 1) * 0.7f) * em
+    val shadow = Shadow(Color.Black.copy(alpha = 0.4f), Offset(0f, 0.012f * em), 0.03f * em)
+    Canvas(
+        with(density) { Modifier.size(width.toDp(), height.toDp()) }
+            // The channels are erased from this layer only, not from what is behind the clock.
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    ) {
+        digits.sortedBy { it.onTop }.forEach { digit ->
+            val at = Offset(digit.x, digit.baseline - digit.layout.firstBaseline)
+            if (digit.onTop) {
+                drawText(
+                    digit.layout, Color.Black, at,
+                    drawStyle = Stroke(width = 0.05f * em, join = StrokeJoin.Round),
+                    blendMode = BlendMode.Clear,
+                )
+            }
+            drawText(digit.layout, digit.color, at, shadow = shadow)
         }
     }
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="all_apps">All apps</string>
-    <string name="all_apps_count">All apps · %d</string>
     <string name="swipe_hint">Swipe up or tap a letter</string>
     <string name="favorites_empty">Tap here or the pencil to choose your home apps. You can also long-press any app in the A–Z list and pick “Pin to home”.</string>
     <string name="add_favorite">Pin to home</string>
@@ -119,4 +118,9 @@
     <string name="clock_tone_hours">Separate hours</string>
     <string name="icons_line">Coloured line drawings</string>
     <string name="notification_now">now</string>
+    <string name="search_apps">Search apps</string>
+    <string name="search_close">Close search</string>
+    <string name="search_empty">No apps with that name</string>
+    <string name="sort_by_use">Most used first</string>
+    <string name="sort_by_use_hint">Within each letter, sorts apps by how often you open them from Senda</string>
 </resources>

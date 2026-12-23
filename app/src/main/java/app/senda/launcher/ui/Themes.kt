@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
 import app.senda.launcher.data.ClockStyle
+import app.senda.launcher.data.ClockTone
 import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.IconStyle
 import app.senda.launcher.data.LabelWeight
@@ -56,16 +57,17 @@ data class ThemePreset(
     val dimming: Float,
     val previewTop: Long,
     val previewBottom: Long,
+    val tone: ClockTone = ClockTone.Solid,
 ) {
     fun applyTo(s: Settings) = s.copy(
-        font = font, clockStyle = clock, accentArgb = accent, iconStyle = icons,
+        font = font, clockStyle = clock, clockTone = tone, accentArgb = accent, iconStyle = icons,
         textColor = textColor, labelWeight = weight, dimming = dimming,
     )
 }
 
 val ThemePresets = listOf(
     ThemePreset("Senda", FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
-    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Bubble, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F),
+    ThemePreset("Burbuja", FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
     ThemePreset("Chicle", FontChoice.Quicksand, ClockStyle.BubbleStacked, 0xFFF48FB1, IconStyle.Squircle, TextColorChoice.White, LabelWeight.Medium, 0.25f, 0xFFF2B6CC, 0xFF8E4D6A),
     ThemePreset("Neón", FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
     ThemePreset("Órbita", FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),

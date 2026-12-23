@@ -93,19 +93,33 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     var lastScrubLetter by remember { mutableStateOf(' ') }
     var previousPageWasSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val sections = remember(apps) { Sections(apps) }
-    val railLetters = remember(sections) { listOf(FAVORITES_MARK) + sections.letters }
+    val usage by viewModel.usage.collectAsStateWithLifecycle()
     val favoriteKeySet = remember(favoriteKeys) { favoriteKeys.toSet() }
+    val sections = remember(apps, usage, favoriteKeySet, settings.sortByUse) {
+        if (settings.sortByUse) Sections(apps, usage, favoriteKeySet) else Sections(apps, emptyMap(), emptySet())
+    }
+    var searching by remember { mutableStateOf(false) }
+    val railLetters = remember(sections) { listOf(FAVORITES_MARK) + sections.letters }
 
     LaunchedEffect(homePresses) {
         page = Page.Home
         customizing = false
+        searching = false
         openSheet = null
     }
-    LaunchedEffect(page) { if (page != Page.AllApps) listState.requestScrollToItem(0) }
+    LaunchedEffect(page) {
+        if (page != Page.AllApps) {
+            listState.requestScrollToItem(0)
+            searching = false
+        }
+    }
     BackHandler(enabled = true) {
         if (customizing && page == Page.Home) {
             customizing = false
+            return@BackHandler
+        }
+        if (searching) {
+            searching = false
             return@BackHandler
         }
         page = if (page == Page.EditFavorites && previousPageWasSettings) Page.Settings else Page.Home
@@ -149,12 +163,12 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val scrim by animateFloatAsState(
         when (page) {
             Page.Home -> settings.dimming
-            Page.AllApps -> maxOf(0.74f, settings.dimming)
+            Page.AllApps -> maxOf(if (searching) 0.74f else 0.56f, settings.dimming)
             else -> 0.86f
         },
         label = "scrim",
     )
-    val showRail = (page == Page.Home || page == Page.AllApps) && !customizing
+    val showRail = (page == Page.Home || page == Page.AllApps) && !customizing && !searching
     val homeScale by animateFloatAsState(if (customizing && page == Page.Home) 0.84f else 1f, label = "homeScale")
     val rail: @Composable () -> Unit = {
         if (showRail) {
@@ -215,13 +229,20 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 ) { current ->
                     when (current) {
                     Page.AllApps -> {
-                        AllAppsList(
+                        if (searching) AppSearch(
+                            apps = apps,
+                            usage = usage,
+                            favoriteKeys = favoriteKeySet,
+                            notifications = notifications,
+                            viewModel = viewModel,
+                            onClose = { searching = false },
+                        ) else AllAppsList(
                             sections = sections,
-                            appCount = apps.size,
                             favoriteKeys = favoriteKeySet,
                             notifications = notifications,
                             viewModel = viewModel,
                             listState = listState,
+                            onSearch = { searching = true },
                             onBackHome = { page = Page.Home },
                         )
                     }

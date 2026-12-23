@@ -38,7 +38,7 @@
             android:excludeFromRecents="true"
             android:resizeableActivity="true"
             android:screenOrientation="unspecified"
-            android:windowSoftInputMode="adjustNothing"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

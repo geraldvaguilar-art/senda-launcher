@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Senda</string>
     <string name="all_apps">Todas las apps</string>
-    <string name="all_apps_count">Todas las apps · %d</string>
     <string name="swipe_hint">Desliza hacia arriba o toca una letra</string>
     <string name="favorites_empty">Toca aquí o el lápiz para elegir las apps de tu inicio. También puedes mantener pulsada cualquier app en la lista A‑Z y elegir «Fijar en inicio».</string>
     <string name="add_favorite">Fijar en inicio</string>
@@ -120,4 +119,9 @@
     <string name="clock_tone_hours">Horas aparte</string>
     <string name="icons_line">Dibujos de línea a color</string>
     <string name="notification_now">ahora</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="search_close">Cerrar búsqueda</string>
+    <string name="search_empty">No hay apps con ese nombre</string>
+    <string name="sort_by_use">Las más usadas primero</string>
+    <string name="sort_by_use_hint">Dentro de cada letra, ordena las apps según cuánto las abres desde Senda</string>
 </resources>

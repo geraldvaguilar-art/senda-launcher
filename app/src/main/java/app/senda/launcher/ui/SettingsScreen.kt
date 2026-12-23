@@ -123,6 +123,13 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            SwitchRow(stringResource(R.string.sort_by_use), stringResource(R.string.sort_by_use_hint), settings.sortByUse) { v ->
+                haptics?.tick()
+                update { it.copy(sortByUse = v) }
+            }
+        }
+
         item { SectionTitle(stringResource(R.string.section_system)) }
         item { ClickRow(stringResource(R.string.settings_default_launcher), null, actions.openHomeSettings) }
         item { ClickRow(stringResource(R.string.settings_notifications), null, actions.openNotificationAccess) }

@@ -54,6 +54,7 @@ enum class HapticLevel { Off, Soft, Medium, Strong }
 
 /** Clock designs of the home screen. */
 enum class ClockStyle {
+    Puffy, PuffyStacked,
     Bubble, BubbleStacked, Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split,
     Neon, Ring, Words, Compact,
     Poster, PosterStacked, Elegant, Feather, FeatherStacked, Marquee, Blocks, Groovy, Digital, Pixel, Notebook,
@@ -99,6 +100,7 @@ data class Settings(
     val showNextEvent: Boolean = false,
     val showMusic: Boolean = true,
     val leftHanded: Boolean = false,
+    val sortByUse: Boolean = true,
 ) {
     val showIcons: Boolean get() = iconStyle != IconStyle.None
 }
@@ -135,6 +137,7 @@ class SettingsStore(context: Context) {
             showNextEvent = prefs.getBoolean("show_next_event", d.showNextEvent),
             showMusic = prefs.getBoolean("show_music", d.showMusic),
             leftHanded = prefs.getBoolean("left_handed", d.leftHanded),
+            sortByUse = prefs.getBoolean("sort_by_use", d.sortByUse),
         )
     }
 
@@ -162,6 +165,7 @@ class SettingsStore(context: Context) {
             .putBoolean("show_next_event", s.showNextEvent)
             .putBoolean("show_music", s.showMusic)
             .putBoolean("left_handed", s.leftHanded)
+            .putBoolean("sort_by_use", s.sortByUse)
             .apply()
     }
 }

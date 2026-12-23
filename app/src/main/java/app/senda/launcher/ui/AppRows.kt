@@ -72,12 +72,12 @@ fun AppRow(
                         menuOpen = true
                     },
                 )
-                .padding(horizontal = 8.dp, vertical = if (place is RowPlace.Favorite) 8.dp else 7.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (settings.showIcons) {
                 AppIcon(app, viewModel, iconSize)
-                Spacer(Modifier.width(if (place is RowPlace.Favorite) 23.dp else 16.dp))
+                Spacer(Modifier.width(23.dp))
             }
             Column(Modifier.weight(1f)) {
                 val age = if (notification != null && settings.showNotifications) notificationAge(notification.postTime) else null

@@ -28,6 +28,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SettingsStore
+import app.senda.launcher.data.UsageStore
 import app.senda.launcher.notifications.AppNotification
 import app.senda.launcher.notifications.NotificationStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val repository = AppRepository(application)
     private val favoritesStore = FavoritesStore(application)
     private val settingsStore = SettingsStore(application)
+    private val usageStore = UsageStore(application)
     private val mediaWatcher = MediaWatcher(application)
     private val _nextEvent = MutableStateFlow<CalendarEvent?>(null)
 
@@ -50,6 +52,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun updateSettings(transform: (Settings) -> Settings) = settingsStore.update(transform)
 
     val apps: StateFlow<List<AppInfo>> = repository.apps
+    val usage: StateFlow<Map<String, Float>> = usageStore.scores
     val favoriteKeys: StateFlow<List<String>> = favoritesStore.keys
     val notifications: StateFlow<Map<String, AppNotification>> = NotificationStore.byApp
     val hideNotificationBanner: StateFlow<Boolean> = favoritesStore.hideNotificationBanner
@@ -161,14 +164,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun launch(app: AppInfo) {
-        runCatching { repository.launch(app) }.onFailure {
+        runCatching {
+            repository.launch(app)
+            usageStore.recordLaunch(app.key)
+        }.onFailure {
             Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             repository.refresh()
         }
     }
 
     fun openNotification(app: AppInfo, notification: AppNotification) {
-        if (!NotificationStore.open(context, notification)) launch(app)
+        if (NotificationStore.open(context, notification)) usageStore.recordLaunch(app.key) else launch(app)
     }
 
     fun dismissNotification(notification: AppNotification) = NotificationStore.dismiss(notification)

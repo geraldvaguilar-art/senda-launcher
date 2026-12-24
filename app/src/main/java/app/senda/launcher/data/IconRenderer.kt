@@ -30,8 +30,11 @@ object IconRenderer {
 
     data class Colors(val glyph: Int, val background: Int, val accent: Int, val onAccent: Int, val text: Int)
 
-    /** Line drawings for an app: [known] describes it, [generic] stands for its category and [letter] is the last resort. */
-    data class Drawings(val known: String?, val generic: String?, val letter: String)
+    /**
+     * Line drawings for an app: [known] describes it, [generic] stands for its category and [letter] is
+     * the last resort. When [forced], [known] was picked by the user and is used in every style.
+     */
+    data class Drawings(val known: String?, val generic: String?, val letter: String, val forced: Boolean = false)
 
     fun render(icon: Drawable, size: Int, style: IconStyle, colors: Colors, drawings: Drawings): Bitmap = when (style) {
         IconStyle.Line -> line(icon, size, drawings)
@@ -88,7 +91,11 @@ object IconRenderer {
         shapes.forEachIndexed { i, (path, _) ->
             @Suppress("DEPRECATION")
             path.computeBounds(box, true)
-            if (i == 0) all.set(box) else all.union(box.left, box.top, box.right, box.bottom)
+            // RectF.union skips straight lines, because their box has no width or no height.
+            if (i == 0) all.set(box) else all.set(
+                minOf(all.left, box.left), minOf(all.top, box.top),
+                maxOf(all.right, box.right), maxOf(all.bottom, box.bottom),
+            )
         }
         val stroke = 1.9f
         val scale = target / (maxOf(all.width(), all.height()) + stroke)
@@ -239,7 +246,7 @@ object IconRenderer {
 
     /** The app's own glyph, or a line drawing when its icon gives nothing recognisable. */
     private fun glyphOrDrawing(icon: Drawable, size: Int, drawings: Drawings): Bitmap =
-        glyphMask(icon, size) ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+        (if (drawings.forced) null else glyphMask(icon, size)) ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
             val drawing = drawings.known ?: drawings.generic ?: return letterMask(drawings.letter, size)
             drawGlyph(Canvas(it), drawing, size, size * 0.9f, Color.WHITE, null)
         }

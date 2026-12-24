@@ -5,6 +5,7 @@ import androidx.annotation.FontRes
 import app.senda.launcher.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONObject
 
 /** Fonts bundled with the app (all under the SIL Open Font License), plus the system one. */
 enum class FontChoice(
@@ -119,7 +120,7 @@ class SettingsStore(context: Context) {
         val legacyIcons = if (prefs.getBoolean("show_icons", true)) d.iconStyle else IconStyle.None
         return Settings(
             font = enumPref("font", d.font),
-            customFontPath = prefs.getString("custom_font", null),
+            customFontPath = prefs.getString(CUSTOM_FONT, null),
             accentArgb = prefs.getLong("accent_argb", 0L).takeIf { it != 0L },
             textColor = enumPref("text_color", d.textColor),
             textScale = prefs.getFloat("text_scale", d.textScale),
@@ -143,12 +144,41 @@ class SettingsStore(context: Context) {
         )
     }
 
+    /** Every setting by its name, for a backup. */
+    fun export(): JSONObject {
+        update { it } // Writes the ones that were never changed too.
+        return JSONObject().apply { prefs.all.forEach { (key, value) -> if (key != CUSTOM_FONT) put(key, value) } }
+    }
+
+    /** Takes the settings of a backup. Values of the wrong type or unknown names are ignored. */
+    fun import(json: JSONObject, fontPath: String?) {
+        update { it }
+        val known = prefs.all
+        val editor = prefs.edit()
+        known.forEach { (key, current) ->
+            val value = json.opt(key)
+            when (current) {
+                is Boolean -> if (value is Boolean) editor.putBoolean(key, value)
+                is Long -> if (value is Number) editor.putLong(key, value.toLong())
+                is Float -> if (value is Number && value.toFloat().isFinite()) {
+                    editor.putFloat(key, value.toFloat().coerceIn(if (key == "dimming") 0f else 0.5f, if (key == "dimming") 0.8f else 2f))
+                }
+                is String -> if (value is String) editor.putString(key, value)
+            }
+        }
+        editor.putString("icon_pack", json.opt("icon_pack") as? String)
+        editor.putString(CUSTOM_FONT, fontPath)
+        if (fontPath == null && json.opt("font") == FontChoice.Custom.name) editor.remove("font")
+        editor.apply()
+        _settings.value = read()
+    }
+
     fun update(transform: (Settings) -> Settings) {
         val s = transform(_settings.value)
         _settings.value = s
         prefs.edit()
             .putString("font", s.font.name)
-            .putString("custom_font", s.customFontPath)
+            .putString(CUSTOM_FONT, s.customFontPath)
             .putLong("accent_argb", s.accentArgb ?: 0L)
             .putString("text_color", s.textColor.name)
             .putFloat("text_scale", s.textScale)
@@ -170,5 +200,9 @@ class SettingsStore(context: Context) {
             .putBoolean("sort_by_use", s.sortByUse)
             .putBoolean("rotate", s.rotate)
             .apply()
+    }
+
+    private companion object {
+        const val CUSTOM_FONT = "custom_font"
     }
 }

@@ -3,6 +3,7 @@ package app.senda.launcher.data
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
@@ -20,10 +21,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.Collator
+import java.io.File
 
 /** Keeps the list of launchable apps up to date through [LauncherApps]. */
-class AppRepository(private val context: Context) {
+class AppRepository(private val context: Context, private val imageFile: (String) -> File) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val iconCache = object : LruCache<String, ImageBitmap>(16 * 1024 * 1024) {
@@ -61,7 +62,6 @@ class AppRepository(private val context: Context) {
     fun refresh() {
         refreshJob?.cancel()
         refreshJob = scope.launch {
-            val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
             val me = Process.myUserHandle()
             val list = launcherApps.profiles.flatMap { profile ->
                 runCatching { launcherApps.getActivityList(null, profile) }.getOrDefault(emptyList())
@@ -76,11 +76,7 @@ class AppRepository(private val context: Context) {
                         )
                     }
             }
-            _apps.value = list.sortedWith { a, b ->
-                val aOther = if (a.letter == '#') 1 else 0
-                val bOther = if (b.letter == '#') 1 else 0
-                if (aOther != bOther) aOther - bOther else collator.compare(a.label, b.label)
-            }
+            _apps.value = list
         }
     }
 
@@ -92,7 +88,7 @@ class AppRepository(private val context: Context) {
     @Volatile
     private var iconPack: IconPack? = null
 
-    private fun cacheKey(app: AppInfo, config: IconConfig) = app.key + "@" + config.id
+    private fun cacheKey(app: AppInfo, config: IconConfig) = "${app.key}@${app.label}@${app.icon}@${config.id}"
 
     fun cachedIcon(app: AppInfo, config: IconConfig): ImageBitmap? = iconCache.get(cacheKey(app, config))
 
@@ -102,7 +98,23 @@ class AppRepository(private val context: Context) {
         return withContext(Dispatchers.IO) {
             runCatching {
                 val density = context.resources.displayMetrics.densityDpi
-                when (config.style) {
+                val image = AppIcons.imageOf(app.icon)?.let { BitmapFactory.decodeFile(imageFile(it).path) }
+                val drawing = AppIcons.drawingOf(app.icon)
+                val bitmap: Bitmap = if (image != null) {
+                    Bitmap.createScaledBitmap(image, sizePx, sizePx, true)
+                } else if (app.icon == AppIcons.ORIGINAL) {
+                    badgedIcon(app, density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+                } else if (drawing != null) {
+                    // Styles that show the app's own icon have no look for drawings, so they use the line one.
+                    val style = when (config.style) {
+                        IconStyle.Default, IconStyle.None, IconStyle.Pack, IconStyle.Grayscale -> IconStyle.Line
+                        else -> config.style
+                    }
+                    IconRenderer.render(
+                        plainIcon(app, density), sizePx, style, config.colors,
+                        IconRenderer.Drawings(drawing, null, app.label.take(1).uppercase(), forced = true),
+                    )
+                } else when (config.style) {
                     IconStyle.Default, IconStyle.None ->
                         badgedIcon(app, density).toBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
 
@@ -117,12 +129,13 @@ class AppRepository(private val context: Context) {
                     else -> IconRenderer.render(
                         plainIcon(app, density), sizePx, config.style, config.colors,
                         IconRenderer.Drawings(
-                            known = LineIconMap.known(app.packageName, app.label),
+                            known = LineIconMap.known(app.packageName, app.originalLabel),
                             generic = LineIconMap.generic(app.activityInfo.applicationInfo.category),
                             letter = app.label.take(1).uppercase(),
                         ),
                     )
-                }.asImageBitmap()
+                }
+                bitmap.asImageBitmap()
             }.getOrNull()?.also { iconCache.put(key, it) }
         }
     }

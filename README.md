@@ -32,6 +32,10 @@ Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpac
 
 **Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 36 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, dibujos de línea sobre un círculo del color de cada app, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
+**Cada app a tu gusto.** Mantén presionada una app y toca **Editar nombre e icono** para ponerle otro nombre, uno de los dibujos de Senda, su icono original o una imagen tuya. En el mismo menú, **Ocultar** la quita de la lista, la búsqueda y el inicio sin desinstalarla; vuelve desde Ajustes, Apps ocultas.
+
+**Copia de seguridad.** Desde Ajustes guardas en un archivo tus ajustes, favoritas, nombres, iconos, fuente y apps ocultas, y lo restauras en otro teléfono.
+
 **Idiomas.** Senda sale en español o en inglés según el idioma del teléfono; con cualquier otro idioma usa el inglés. En Android 13 o superior puedes elegir uno solo para Senda desde los ajustes del sistema.
 
 **Editar el inicio.** El botón del lápiz abre un editor donde marcas qué apps van al inicio y las ordenas arrastrando.

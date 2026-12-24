@@ -12,7 +12,9 @@ Esto es lo que usa dentro del teléfono:
 | Notificaciones | Enseñar la última de cada app y los controles de música. No se guardan | Sí |
 | Calendario | Enseñar tu próximo evento. No se guarda | Sí |
 | Veces que abres cada app desde Senda | Ordenar primero las que más usas | Se guarda en el teléfono; el orden se puede desactivar |
-| Tus ajustes, favoritas y la fuente que importes | Recordar cómo dejaste el inicio | Se guardan en el teléfono |
+| Tus ajustes, favoritas, cambios en las apps y la fuente o imágenes que importes | Recordar cómo dejaste el inicio | Se guardan en el teléfono |
+
+La copia de seguridad de Senda es un archivo que creas tú y se guarda donde elijas. Incluye tus ajustes, favoritas y apps ocultas, sin cifrar, pero no cuántas veces abres cada app.
 
 Android puede incluir los ajustes en la copia de seguridad de tu dispositivo si la tienes activada. Al desinstalar Senda se borran sus datos del teléfono.
 
@@ -30,7 +32,9 @@ This is what it uses inside the phone:
 | Notifications | To show the latest one of each app and the music controls. Not stored | Yes |
 | Calendar | To show your next event. Not stored | Yes |
 | How often you open each app from Senda | To list the most used first | Stored on the phone; the sorting can be turned off |
-| Your settings, favorites and imported font | To remember how you set up your home screen | Stored on the phone |
+| Your settings, favorites, changes to apps and imported font or pictures | To remember how you set up your home screen | Stored on the phone |
+
+A Senda backup is a file that you create and save wherever you choose. It has your settings, favorites and hidden apps, without encryption, but not how often you open each app.
 
 Android may include the settings in your device backup if you have it turned on. Uninstalling Senda deletes its data from the phone.
 

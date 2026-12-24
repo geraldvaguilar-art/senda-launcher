@@ -1,0 +1,4 @@
+* Change the name and icon of any app: long-press it and tap Edit name and icon
+* Hide the apps you do not want to see in the list
+* Save a backup to a file and restore it on another phone
+* Fixed the sound waves drawing, which looked cut off

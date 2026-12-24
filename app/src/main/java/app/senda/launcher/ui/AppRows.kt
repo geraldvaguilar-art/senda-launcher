@@ -1,6 +1,8 @@
 package app.senda.launcher.ui
 
+import android.widget.Toast
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -58,6 +60,7 @@ fun AppRow(
 ) {
     val haptics = LocalHaptics.current
     val settings = LocalSettings.current
+    val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
 
     Box(modifier) {
@@ -113,6 +116,11 @@ fun AppRow(
                     }
                 }
                 if (notification != null) add(R.string.dismiss_notification to { viewModel.dismissNotification(notification) })
+                add(R.string.edit_app to { viewModel.startEditing(app) })
+                add(R.string.hide_app to {
+                    viewModel.setHidden(app, true)
+                    Toast.makeText(context, R.string.hide_app_done, Toast.LENGTH_LONG).show()
+                })
                 add(R.string.app_info to { viewModel.showAppInfo(app) })
                 if (app.isMainProfile) add(R.string.uninstall to { viewModel.uninstall(app) })
             }

@@ -1,5 +1,16 @@
 package app.senda.launcher.ui
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -62,6 +73,7 @@ fun SettingsScreen(
     viewModel: LauncherViewModel,
     actions: SystemActions,
     onEditFavorites: () -> Unit,
+    onHiddenApps: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -70,6 +82,35 @@ fun SettingsScreen(
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
     }
     fun update(transform: (Settings) -> Settings) = viewModel.updateSettings(transform)
+
+    val scope = rememberCoroutineScope()
+    fun say(message: Int) = Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            say(if (viewModel.saveBackup(uri)) R.string.backup_saved else R.string.backup_save_failed)
+        }
+    }
+    val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            say(if (viewModel.restoreBackup(uri)) R.string.backup_restored else R.string.backup_invalid)
+        }
+    }
+    var confirmRestore by remember { mutableStateOf(false) }
+    if (confirmRestore) {
+        AlertDialog(
+            onDismissRequest = { confirmRestore = false },
+            title = { Text(stringResource(R.string.backup_restore)) },
+            text = { Text(stringResource(R.string.backup_restore_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRestore = false
+                    // File managers disagree on the type of a .json, so any file can be picked.
+                    runCatching { openBackup.launch(arrayOf("*/*")) }
+                }) { Text(stringResource(R.string.backup_choose)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 
     CompositionLocalProvider(LocalContentColor provides Color.White) {
     LazyColumn(
@@ -82,6 +123,7 @@ fun SettingsScreen(
         item {
             ClickRow(stringResource(R.string.edit_favorites), stringResource(R.string.edit_favorites_hint), onEditFavorites)
         }
+        item { ClickRow(stringResource(R.string.hidden_apps), stringResource(R.string.hidden_apps_hint), onHiddenApps) }
 
         item { SectionTitle(stringResource(R.string.section_behaviour)) }
         item { Label(stringResource(R.string.dimming)) }
@@ -134,6 +176,16 @@ fun SettingsScreen(
                 haptics?.tick()
                 update { it.copy(rotate = v) }
             }
+        }
+
+        item { SectionTitle(stringResource(R.string.section_backup)) }
+        item {
+            ClickRow(stringResource(R.string.backup_save), stringResource(R.string.backup_save_hint)) {
+                runCatching { saveBackup.launch("senda-${LocalDate.now()}.json") }
+            }
+        }
+        item {
+            ClickRow(stringResource(R.string.backup_restore), stringResource(R.string.backup_restore_hint)) { confirmRestore = true }
         }
 
         item { SectionTitle(stringResource(R.string.section_system)) }

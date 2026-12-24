@@ -1,0 +1,4 @@
+* Cambia el nombre y el icono de cualquier app: mantenla presionada y toca Editar nombre e icono
+* Oculta las apps que no quieras ver en la lista
+* Guarda una copia de seguridad en un archivo y restáurala en otro teléfono
+* Corregido el dibujo de ondas de sonido, que se veía cortado

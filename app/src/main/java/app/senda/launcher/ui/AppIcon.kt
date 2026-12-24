@@ -47,7 +47,7 @@ fun rememberIconConfig(): AppRepository.IconConfig {
 fun AppIcon(app: AppInfo, viewModel: LauncherViewModel, size: Dp, modifier: Modifier = Modifier) {
     val px = with(LocalDensity.current) { IconRenderSize.roundToPx() }
     val config = rememberIconConfig()
-    val bitmap: ImageBitmap? by produceState(viewModel.cachedIcon(app, config), app.key, config) {
+    val bitmap: ImageBitmap? by produceState(viewModel.cachedIcon(app, config), app, config) {
         value = viewModel.cachedIcon(app, config) ?: viewModel.loadIcon(app, px, config)
     }
     val icon = bitmap

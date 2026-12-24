@@ -72,7 +72,7 @@ class SystemActions(
     val openSystemSettings: () -> Unit,
 )
 
-enum class Page { Home, AllApps, Settings, EditFavorites }
+enum class Page { Home, AllApps, Settings, EditFavorites, HiddenApps }
 
 const val FAVORITES_MARK = '☆'
 
@@ -112,6 +112,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         customizing = false
         searching = false
         openSheet = null
+        viewModel.stopEditing()
     }
     LaunchedEffect(page) {
         if (page != Page.AllApps) {
@@ -128,7 +129,11 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
             searching = false
             return@BackHandler
         }
-        page = if (page == Page.EditFavorites && previousPageWasSettings) Page.Settings else Page.Home
+        page = when {
+            page == Page.HiddenApps -> Page.Settings
+            page == Page.EditFavorites && previousPageWasSettings -> Page.Settings
+            else -> Page.Home
+        }
     }
 
     val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -281,8 +286,14 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             previousPageWasSettings = true
                             page = Page.EditFavorites
                         },
+                        onHiddenApps = { page = Page.HiddenApps },
                         onClose = { page = Page.Home },
                     ) }
+                    Page.HiddenApps -> Box(Modifier.navigationBarsPadding()) {
+                        val allApps by viewModel.allApps.collectAsStateWithLifecycle()
+                        val hidden by viewModel.hiddenKeys.collectAsStateWithLifecycle()
+                        HiddenAppsScreen(viewModel, allApps, hidden, onClose = { page = Page.Settings })
+                    }
                     Page.EditFavorites -> Box(Modifier.navigationBarsPadding()) { FavoritesEditor(
                         apps = apps,
                         favorites = favorites,
@@ -337,6 +348,8 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        val editing by viewModel.editing.collectAsStateWithLifecycle()
+        editing?.let { AppEditor(it, viewModel, onDismiss = viewModel::stopEditing) }
         openSheet?.let { sheet ->
             CustomizeSheetHost(
                 sheet = sheet,

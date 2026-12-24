@@ -13,18 +13,24 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.senda.launcher.R
+import app.senda.launcher.data.AppEdit
+import app.senda.launcher.data.AppEditsStore
+import app.senda.launcher.data.AppIcons
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
+import app.senda.launcher.data.Backup
 import app.senda.launcher.data.CalendarEvent
 import app.senda.launcher.data.CalendarReader
 import app.senda.launcher.data.FavoritesStore
 import app.senda.launcher.data.FontChoice
+import app.senda.launcher.data.IconImages
 import app.senda.launcher.data.IconPack
 import app.senda.launcher.data.IconPackInfo
 import app.senda.launcher.notifications.MediaInfo
 import app.senda.launcher.notifications.MediaWatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SettingsStore
@@ -36,22 +42,37 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class LauncherViewModel(application: Application) : AndroidViewModel(application) {
     private val context get() = getApplication<Application>()
-    private val repository = AppRepository(application)
+    private val editsStore = AppEditsStore(application)
+    private val repository = AppRepository(application, editsStore::imageFile)
     private val favoritesStore = FavoritesStore(application)
     private val settingsStore = SettingsStore(application)
     private val usageStore = UsageStore(application)
+    private val backup = Backup(application, settingsStore, favoritesStore, editsStore)
     private val mediaWatcher = MediaWatcher(application)
     private val _nextEvent = MutableStateFlow<CalendarEvent?>(null)
 
     val settings: StateFlow<Settings> = settingsStore.settings
     fun updateSettings(transform: (Settings) -> Settings) = settingsStore.update(transform)
 
-    val apps: StateFlow<List<AppInfo>> = repository.apps
+    /** Every app, with the names and icons chosen by the user; [apps] leaves out the hidden ones. */
+    val allApps: StateFlow<List<AppInfo>> = combine(repository.apps, editsStore.edits) { apps, edits ->
+        AppInfo.sorted(apps.map { it.edited(edits[it.key]) })
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private fun hiddenIn(edits: Map<String, AppEdit>) = edits.filterValues { it.hidden }.keys.toSet()
+    val hiddenKeys: StateFlow<Set<String>> = editsStore.edits.map(::hiddenIn)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, hiddenIn(editsStore.edits.value))
+
+    val apps: StateFlow<List<AppInfo>> = combine(allApps, hiddenKeys) { apps, hidden ->
+        apps.filter { it.key !in hidden }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val usage: StateFlow<Map<String, Float>> = usageStore.scores
     val favoriteKeys: StateFlow<List<String>> = favoritesStore.keys
     val notifications: StateFlow<Map<String, AppNotification>> = NotificationStore.byApp
@@ -75,7 +96,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     init {
         viewModelScope.launch {
-            favoritesStore.seedIfNeeded(apps.first { it.isNotEmpty() })
+            favoritesStore.seedIfNeeded(repository.apps.first { it.isNotEmpty() })
         }
         refreshSystemState()
     }
@@ -192,10 +213,66 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // --- Changes to an app --------------------------------------------------------------------
+
+    private val _editing = MutableStateFlow<AppInfo?>(null)
+    /** The app whose name and icon are being edited. */
+    val editing: StateFlow<AppInfo?> = _editing
+
+    fun startEditing(app: AppInfo) { _editing.value = app }
+    fun stopEditing() { _editing.value = null }
+
+    fun saveEdit(app: AppInfo, name: String, icon: String?) {
+        val newName = name.trim().take(AppEditsStore.MAX_NAME).takeIf { it.isNotEmpty() && it != app.originalLabel }
+        editsStore.update(app.key) { it.copy(name = newName, icon = icon) }
+    }
+
+    fun setHidden(app: AppInfo, hidden: Boolean) = editsStore.update(app.key) { it.copy(hidden = hidden) }
+
+    /** Copies a picture into the app and returns its icon id, or null if it cannot be read. */
+    suspend fun importIcon(uri: Uri): String? = withContext(Dispatchers.IO) {
+        val file = editsStore.newImageFile()
+        if (IconImages.save(context, uri, file)) AppIcons.image(file.name) else null.also { file.delete() }
+    }
+
+    // --- Backup -------------------------------------------------------------------------------
+
+    suspend fun saveBackup(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = backup.create().toByteArray()
+            context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(bytes) }
+        }.isSuccess
+    }
+
+    suspend fun restoreBackup(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val bytes = context.contentResolver.openInputStream(uri)!!.use { input ->
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                    if (out.size() > Backup.MAX_BYTES) return@runCatching false
+                }
+                out.toByteArray()
+            }
+            backup.restore(bytes.decodeToString())
+        }.getOrDefault(false)
+    }
+
     fun isFavorite(app: AppInfo) = app.key in favoriteKeys.value
     fun addFavorite(app: AppInfo) = favoritesStore.add(app.key)
     fun removeFavorite(app: AppInfo) = favoritesStore.remove(app.key)
-    fun moveFavorite(app: AppInfo, delta: Int) = favoritesStore.move(app.key, delta)
+    fun moveFavorite(app: AppInfo, delta: Int) {
+        // Only the ones on screen count: hidden or removed apps can still have a place in the saved list.
+        val keys = favorites.value.mapTo(mutableListOf()) { it.key }
+        val from = keys.indexOf(app.key)
+        if (from < 0) return
+        keys.removeAt(from)
+        keys.add((from + delta).coerceIn(0, keys.size), app.key)
+        favoritesStore.setOrder(keys)
+    }
     fun setFavoriteOrder(keys: List<String>) = favoritesStore.setOrder(keys)
     fun toggleFavorite(app: AppInfo) = if (isFavorite(app)) removeFavorite(app) else addFavorite(app)
     fun hideNotificationBanner() = favoritesStore.hideNotificationBanner()

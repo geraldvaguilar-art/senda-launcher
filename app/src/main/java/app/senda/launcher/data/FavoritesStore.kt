@@ -35,18 +35,9 @@ class FavoritesStore(private val context: Context) {
 
     fun remove(key: String) = write(_keys.value - key)
 
-    fun setOrder(keys: List<String>) = write(keys.filter { it in _keys.value } + _keys.value.filter { it !in keys })
+    fun replaceAll(keys: List<String>) = write(keys.filter { it.isNotBlank() && '\n' !in it }.distinct())
 
-    fun move(key: String, delta: Int) {
-        val list = _keys.value.toMutableList()
-        val from = list.indexOf(key)
-        if (from < 0) return
-        val to = (from + delta).coerceIn(0, list.lastIndex)
-        if (to == from) return
-        list.removeAt(from)
-        list.add(to, key)
-        write(list)
-    }
+    fun setOrder(keys: List<String>) = write(keys.filter { it in _keys.value } + _keys.value.filter { it !in keys })
 
     fun hideNotificationBanner() {
         _hideNotificationBanner.value = true

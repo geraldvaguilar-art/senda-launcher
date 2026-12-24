@@ -164,16 +164,45 @@ object IconRenderer {
         canvas.drawBitmap(mask, box, dst, paint)
     }
 
-    /** Drops faint halos and shadows around a glyph, which the outline would turn into a grey smudge. */
+    /**
+     * Drops what the outline would turn into a grey smudge: faint halos, half-transparent shades
+     * and loose specks. Tiny holes are filled for the same reason.
+     */
     private fun crisp(mask: Bitmap): Bitmap {
         val w = mask.width
         val h = mask.height
         val px = IntArray(w * h)
         mask.getPixels(px, 0, w, 0, 0, w, h)
         val top = px.maxOf { Color.alpha(it) }.coerceAtLeast(1)
+        val alpha = IntArray(w * h) { i -> (255 * ((Color.alpha(px[i]) / top.toFloat() - 0.5f) / 0.2f).coerceIn(0f, 1f)).toInt() }
+        val on = BooleanArray(w * h) { alpha[it] > 127 }
+        val seen = BooleanArray(w * h)
+        val queue = IntArray(w * h)
+        val small = w * h / 400
+        for (start in on.indices) {
+            if (seen[start]) continue
+            // Collects the patch of equal pixels around this one.
+            val value = on[start]
+            var count = 1
+            var head = 0
+            queue[0] = start
+            seen[start] = true
+            while (head < count) {
+                val i = queue[head++]
+                val x = i % w
+                if (x > 0 && !seen[i - 1] && on[i - 1] == value) { seen[i - 1] = true; queue[count++] = i - 1 }
+                if (x < w - 1 && !seen[i + 1] && on[i + 1] == value) { seen[i + 1] = true; queue[count++] = i + 1 }
+                if (i >= w && !seen[i - w] && on[i - w] == value) { seen[i - w] = true; queue[count++] = i - w }
+                if (i < w * (h - 1) && !seen[i + w] && on[i + w] == value) { seen[i + w] = true; queue[count++] = i + w }
+            }
+            if (count < small) for (n in 0 until count) alpha[queue[n]] = if (value) 0 else 255
+        }
         for (i in px.indices) {
-            val strength = ((Color.alpha(px[i]) / top.toFloat() - 0.4f) / 0.3f).coerceIn(0f, 1f)
-            px[i] = Color.argb((255 * strength).toInt(), 255, 255, 255)
+            // Soft edges stay only next to what was kept.
+            val x = i % w
+            val edge = alpha[i] > 127 || (x > 0 && alpha[i - 1] > 127) || (x < w - 1 && alpha[i + 1] > 127) ||
+                (i >= w && alpha[i - w] > 127) || (i < w * (h - 1) && alpha[i + w] > 127)
+            px[i] = Color.argb(if (edge) alpha[i] else 0, 255, 255, 255)
         }
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }

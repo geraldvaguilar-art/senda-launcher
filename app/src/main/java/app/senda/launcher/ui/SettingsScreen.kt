@@ -129,6 +129,12 @@ fun SettingsScreen(
                 update { it.copy(sortByUse = v) }
             }
         }
+        item {
+            SwitchRow(stringResource(R.string.rotate), stringResource(R.string.rotate_hint), settings.rotate) { v ->
+                haptics?.tick()
+                update { it.copy(rotate = v) }
+            }
+        }
 
         item { SectionTitle(stringResource(R.string.section_system)) }
         item { ClickRow(stringResource(R.string.settings_default_launcher), null, actions.openHomeSettings) }

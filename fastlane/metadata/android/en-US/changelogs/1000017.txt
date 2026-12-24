@@ -1,0 +1,3 @@
+* Screen rotation is now optional and off by default (Settings, Behavior)
+* New drawings for Word, Excel, PowerPoint, Teams, keyboards, printers, readers and more
+* Cleaner line icons, without gray smudges or specks

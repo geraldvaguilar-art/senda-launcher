@@ -25,12 +25,15 @@ internal object LineIconMap {
         "apps.photos" to "image", "apps.translate" to "languages", "apps.meetings" to "video", "us.zoom" to "video",
         "apps.nbu.files" to "folder", "apps.classroom" to "graduation-cap", "apps.fitness" to "activity",
         "com.duolingo" to "languages", "com.shazam" to "music", "com.paypal" to "wallet", "walletnfcrel" to "wallet",
+        "microsoft.office.word" to "file-text", "microsoft.office.excel" to "table", "microsoft.office.powerpoint" to "presentation",
+        "microsoft.teams" to "users", "cn.wps" to "file-text", "touchtype.swiftkey" to "keyboard", "inputmethod" to "keyboard",
+        "org.readera" to "book-open", "com.epson" to "printer", "bitfire.davdroid" to "refresh-cw", "com.dreamgames" to "crown",
         "com.termux" to "terminal", "com.canva" to "palette", "revanced" to "wrench", "repatch" to "wrench",
     )
 
     /** Words in the visible name, without accents, in Spanish and English. */
     private val words = listOf(
-        "banca|banco|bank|banking|bac|bcr|bncr|sinpe|finanzas|finance|dinero|money|pagos" to "circle-dollar-sign",
+        "banca|banco|bank|banking|cooperativa|coopealianza|coopenae|coopeande|bac|bcr|bncr|sinpe|finanzas|finance|dinero|money|pagos" to "circle-dollar-sign",
         "camara|camera" to "camera",
         "calendario|calendar|agenda" to "calendar",
         "configuracion|ajustes|settings|preferencias" to "settings",
@@ -39,17 +42,17 @@ internal object LineIconMap {
         "mensajes|messages|messaging|sms|mensajeria" to "message-square",
         "chat|messenger" to "message-circle",
         "contactos|contacts|personas" to "contact",
-        "calculadora|calculator" to "calculator",
+        "calculadora|calculator|calces" to "calculator",
         "reloj|clock|alarma|alarm|cronometro|timer" to "clock",
         "archivos|files|file|gestor|explorador|documentos" to "folder",
         "notas|notes|note|keep|notion|block" to "notebook-pen",
         "clima|weather|tiempo" to "cloud-sun",
         "correo|mail|email|gmail" to "mail",
-        "musica|music|reproductor" to "music",
+        "musica|music|reproductor|beatstar" to "music",
         "podcast|podcasts|audiolibros|soundcore|anker|auriculares|earbuds|buds" to "headphones",
         "radio" to "radio",
         "grabadora|recorder|voz|voice" to "mic",
-        "tdmax|peliculas|movies|cine|cinema|series|hbo|max|vix" to "film",
+        "tdmax|tubi|peliculas|movies|cine|cinema|series|hbo|max|vix" to "film",
         "tv|television|cable|stream" to "tv",
         "video|videos|vlc" to "square-play",
         "navegador|browser|internet|web" to "globe",
@@ -80,6 +83,11 @@ internal object LineIconMap {
         "paquetes|envios|correos|delivery" to "package",
         "temas|themes|fondos|wallpaper|wallpapers" to "palette",
         "dibujo|draw|sketch|paint|editor|design" to "pen-tool",
+        "teclado|keyboard" to "keyboard",
+        "impresora|printer|print|imprimir" to "printer",
+        "parqueo|parking|estacionamiento|epark" to "square-parking",
+        "transcribir|transcripcion|transkriptor|transcribe|transcriber" to "audio-lines",
+        "readera" to "book-open",
         "trabajo|work|office|empleo|teams" to "briefcase",
         "herramientas|tools|utilidades|manager|optimizador" to "wrench",
         "ia|ai|copilot|gemini|gpt|asistente|assistant" to "sparkles",
@@ -109,7 +117,6 @@ internal object LineIconMap {
         ApplicationInfo.CATEGORY_SOCIAL -> "users"
         ApplicationInfo.CATEGORY_NEWS -> "newspaper"
         ApplicationInfo.CATEGORY_MAPS -> "map-pin"
-        ApplicationInfo.CATEGORY_PRODUCTIVITY -> "briefcase"
         else -> null
     }
 }

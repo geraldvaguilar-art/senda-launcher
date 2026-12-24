@@ -142,4 +142,6 @@
     <string name="sample_music">Music</string>
     <string name="sample_maps">Maps</string>
     <string name="sample_notes">Notes</string>
+    <string name="rotate">Rotate the screen</string>
+    <string name="rotate_hint">Senda turns when you turn your phone, if auto-rotate is on</string>
 </resources>

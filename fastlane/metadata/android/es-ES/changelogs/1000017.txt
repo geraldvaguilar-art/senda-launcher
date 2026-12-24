@@ -1,0 +1,3 @@
+* El giro de pantalla ahora es opcional y viene apagado (Ajustes, Comportamiento)
+* Dibujos propios para Word, Excel, PowerPoint, Teams, teclados, impresoras, lectores y más
+* Iconos de línea más limpios, sin manchas grises ni puntitos

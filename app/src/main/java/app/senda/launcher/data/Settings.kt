@@ -101,6 +101,7 @@ data class Settings(
     val showMusic: Boolean = true,
     val leftHanded: Boolean = false,
     val sortByUse: Boolean = true,
+    val rotate: Boolean = false,
 ) {
     val showIcons: Boolean get() = iconStyle != IconStyle.None
 }
@@ -138,6 +139,7 @@ class SettingsStore(context: Context) {
             showMusic = prefs.getBoolean("show_music", d.showMusic),
             leftHanded = prefs.getBoolean("left_handed", d.leftHanded),
             sortByUse = prefs.getBoolean("sort_by_use", d.sortByUse),
+            rotate = prefs.getBoolean("rotate", d.rotate),
         )
     }
 
@@ -166,6 +168,7 @@ class SettingsStore(context: Context) {
             .putBoolean("show_music", s.showMusic)
             .putBoolean("left_handed", s.leftHanded)
             .putBoolean("sort_by_use", s.sortByUse)
+            .putBoolean("rotate", s.rotate)
             .apply()
     }
 }

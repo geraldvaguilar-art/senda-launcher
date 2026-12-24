@@ -141,4 +141,6 @@
     <string name="sample_music">Música</string>
     <string name="sample_maps">Mapas</string>
     <string name="sample_notes">Notas</string>
+    <string name="rotate">Girar la pantalla</string>
+    <string name="rotate_hint">Senda gira al girar el teléfono, si tienes activado el giro automático</string>
 </resources>

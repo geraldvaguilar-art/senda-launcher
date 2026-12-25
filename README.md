@@ -2,9 +2,9 @@
 
 **Español** · [English](README.en.md)
 
-Un launcher para Android minimalista y pensado para usarse con una sola mano. Todo se basa en listas verticales en lugar de cuadrículas de iconos: tus apps favoritas están abajo, al alcance del pulgar, y el resto queda a un deslizamiento de distancia en una lista alfabética.
+Senda cambia la pantalla de inicio de tu teléfono Android por una más sencilla, hecha para usarse con una sola mano. En lugar de llenar la pantalla de iconos, muestra tus apps favoritas en una lista, abajo, donde llega el pulgar. Las demás apps están en otra lista, en orden alfabético, que se abre al deslizar hacia arriba.
 
-Es software libre bajo la licencia GPL‑3.0. Está escrito en Kotlin con Jetpack Compose y no tiene anuncios, rastreadores ni permisos de internet.
+Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recoge tus datos y no usa internet.
 
 <p align="center">
   <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Descargar-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Descargar Senda"></a>
@@ -60,7 +60,7 @@ Requiere Android 8.0 o superior.
 
 ## Cómo se hizo
 
-Senda está pensada y probada por la persona que la publica, y su código se escribió con ayuda de IA. El código es público, así que cualquiera puede revisarlo. Los errores y las ideas son bienvenidos en [Issues](../../issues).
+La idea es de [@geraldvaguilar-art](https://github.com/geraldvaguilar-art), que decide las funciones y el diseño y prueba cada versión en su teléfono. El código lo escribe Claude, una IA de Anthropic, a partir de lo que pide. El código es público, así que cualquiera puede revisarlo. Los errores y las ideas son bienvenidos en [Issues](../../issues).
 
 ## Compilar
 

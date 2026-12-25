@@ -55,7 +55,7 @@ Senda has no internet permission, so your data does not leave the phone. Details
 
 ## How it was made
 
-Senda is designed and tested by its author, and its code was written with the help of AI. The source is public, so anyone can review it. Bug reports and ideas are welcome in [Issues](../../issues), in English or Spanish.
+The idea is by [@geraldvaguilar-art](https://github.com/geraldvaguilar-art), who decides the features and the design and tests every version on their phone. The code is written by Claude, an AI by Anthropic, from what they ask for. It is public, so anyone can review it. Bug reports and ideas are welcome in [Issues](../../issues).
 
 ## Build
 

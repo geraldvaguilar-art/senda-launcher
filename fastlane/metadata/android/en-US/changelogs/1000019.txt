@@ -1,0 +1,2 @@
+* Fixed: the clock could show an old time after the phone had been idle for a long while, mostly in airplane mode
+* The age of notifications is fixed in the same way

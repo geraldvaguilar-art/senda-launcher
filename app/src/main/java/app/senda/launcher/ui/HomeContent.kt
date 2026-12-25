@@ -29,8 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +44,9 @@ import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.CalendarEvent
 import app.senda.launcher.notifications.AppNotification
 import app.senda.launcher.notifications.MediaInfo
-import kotlinx.coroutines.delay
+import java.time.Instant
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 @Composable
 fun HomeContent(
@@ -67,14 +66,9 @@ fun HomeContent(
 ) {
     val haptics = LocalHaptics.current
     val content = LocalContentColor.current
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalDateTime.now()
-            viewModel.refreshCalendar()
-            delay(60_000L - System.currentTimeMillis() % 60_000L + 50L)
-        }
-    }
+    val time by rememberCurrentTime()
+    val now = LocalDateTime.ofInstant(Instant.ofEpochMilli(time), ZoneId.systemDefault())
+    LaunchedEffect(time) { viewModel.refreshCalendar() }
 
     BoxWithConstraints(
         Modifier

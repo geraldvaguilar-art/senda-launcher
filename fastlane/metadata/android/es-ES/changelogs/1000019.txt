@@ -1,0 +1,2 @@
+* Corregido: el reloj podía mostrar una hora atrasada después de que el teléfono pasara mucho rato en reposo, sobre todo en modo avión
+* El tiempo de las notificaciones se corrige de la misma forma

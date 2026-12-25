@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,7 +38,6 @@ import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.notifications.AppNotification
-import kotlinx.coroutines.delay
 
 /** Where a row is shown: favorites get reorder actions, the A–Z list gets "pin". */
 sealed interface RowPlace {
@@ -140,12 +138,8 @@ fun AppRow(
 /** How long ago a notification arrived, refreshed every minute: "now", "5m", "2h", "3d". */
 @Composable
 private fun notificationAge(postTime: Long): String {
-    val minutes by produceState((System.currentTimeMillis() - postTime) / 60_000L, postTime) {
-        while (true) {
-            value = (System.currentTimeMillis() - postTime) / 60_000L
-            delay(60_000L)
-        }
-    }
+    val time by rememberCurrentTime()
+    val minutes = (time - postTime) / 60_000L
     return when {
         minutes < 1 -> stringResource(R.string.notification_now)
         minutes < 60 -> "${minutes}m"

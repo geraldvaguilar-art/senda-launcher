@@ -27,7 +27,7 @@
 <nav><a class="marca" href="./"><img src="img/icono.png" alt="" width="36" height="36">Senda Launcher</a><a href="#relojes">Relojes</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a><a href="en/" lang="en" hreflang="en">English</a></nav>
 <div class="dentro">
 <div class="texto"><h1>Senda Launcher pone tus apps en una lista</h1><p>Es una pantalla de inicio para Android hecha para usarse con una sola mano. Tus favoritas quedan abajo, donde llega el pulgar, y las demás están a un deslizamiento.</p>
-<div class="botones"><a class="boton" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest">Descargar Senda</a><a class="boton otro" href="https://github.com/geraldvaguilar-art/senda-launcher">Ver el código</a></div>
+<div class="botones"><a class="boton descarga" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/download/v1.0.21/senda-launcher-1.0.21-release.apk">Descargar Senda</a><a class="boton otro" href="https://github.com/geraldvaguilar-art/senda-launcher">Ver el código</a></div>
 <p class="nota">Gratis y de código abierto. Para Android 8 o superior.</p></div>
 <div class="telefono"><img src="img/inicio.webp" width="720" height="1600" alt="Pantalla de inicio de Senda con el reloj, las apps favoritas en lista y la barra de letras"></div>
 </div>
@@ -52,7 +52,7 @@
 </div></section>
 <section class="banda instalar" id="instalar"><div class="dentro">
 <h2>Instala Senda</h2>
-<div><h3>Descargándola aquí</h3><ol><li>Descarga el archivo que termina en <b>.apk</b>.</li><li>Ábrelo y permite la instalación si Android lo pide.</li><li>Abre Senda y toca <b>Elegir</b> para hacerla tu pantalla de inicio.</li></ol><a class="boton" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest">Descargar Senda</a></div>
+<div><h3>Descargándola aquí</h3><ol><li>Toca el botón verde. Si el navegador pregunta, acepta la descarga.</li><li>Abre el archivo desde la notificación o desde <b>Descargas</b>, y permite la instalación si Android lo pide.</li><li>Abre Senda y toca <b>Elegir</b> para hacerla tu pantalla de inicio.</li></ol><a class="boton descarga" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/download/v1.0.21/senda-launcher-1.0.21-release.apk">Descargar Senda</a></div>
 <div><h3>Con Obtainium, para recibir actualizaciones</h3><p><a href="https://github.com/ImranR98/Obtainium">Obtainium</a> avisa cuando hay una versión nueva. Toca <b>Añadir app</b> y pega esta dirección:</p><code>https://github.com/geraldvaguilar-art/senda-launcher</code></div>
 </div></section>
 <section class="banda dudas"><div class="dentro"><h2>Preguntas frecuentes</h2><div class="puntos"><div><h3>¿Está en Google Play?</h3><p>No. Por ahora se descarga desde GitHub.</p></div><div><h3>¿Se parece a Niagara Launcher?</h3><p>Está inspirada en ese tipo de launcher de lista, pero es un proyecto independiente, con su propio código, y no tiene relación con Niagara.</p></div><div><h3>¿Cuánto cuesta?</h3><p>Nada. Todas las funciones son gratis y no hay anuncios.</p></div><div><h3>¿Puedo volver a mi inicio anterior?</h3><p>Sí. Cámbialo en los ajustes de Android, en Aplicaciones predeterminadas, o desinstala Senda.</p></div></div></div></section>
@@ -67,6 +67,20 @@
   };
   poner();
   setInterval(poner, 1000);
+
+  // Los botones ya llevan a una versión que funciona; esto los cambia por la más nueva.
+  const botones = document.querySelectorAll('.descarga');
+  fetch('https://api.github.com/repos/geraldvaguilar-art/senda-launcher/releases/latest')
+    .then(r => r.ok ? r.json() : null)
+    .then(v => {
+      const apk = v && v.assets.find(a => a.name.endsWith('.apk'));
+      if (apk) botones.forEach(b => { b.href = apk.browser_download_url; });
+    })
+    .catch(() => {});
+  // Mientras se descarga, muestra los pasos para instalarla.
+  botones.forEach(b => b.addEventListener('click', () => {
+    setTimeout(() => document.getElementById('instalar').scrollIntoView(), 600);
+  }));
 }
 </script>
 </body>

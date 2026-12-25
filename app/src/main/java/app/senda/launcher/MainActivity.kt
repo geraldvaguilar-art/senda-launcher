@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.senda.launcher.ui.LauncherScreen
 import app.senda.launcher.ui.LauncherViewModel
 import app.senda.launcher.ui.SendaTheme
+import app.senda.launcher.ui.SimpleLauncher
 
 class MainActivity : ComponentActivity() {
     private val viewModel: LauncherViewModel by viewModels()
@@ -29,8 +30,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             LaunchedEffect(settings.rotate) { applyRotation(settings.rotate) }
-            SendaTheme(settings) {
-                LauncherScreen(viewModel)
+            val simple by viewModel.simple.collectAsStateWithLifecycle()
+            if (simple.enabled) {
+                SimpleLauncher(viewModel, settings)
+            } else {
+                SendaTheme(settings) {
+                    LauncherScreen(viewModel)
+                }
             }
         }
     }

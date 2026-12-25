@@ -72,14 +72,52 @@ class SystemActions(
     val openSystemSettings: () -> Unit,
 )
 
-enum class Page { Home, AllApps, Settings, EditFavorites, HiddenApps, AddWidget }
+@Composable
+fun rememberSystemActions(viewModel: LauncherViewModel): SystemActions {
+    val context = LocalContext.current
+    val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        viewModel.refreshSystemState()
+    }
+    return remember(context) {
+        SystemActions(
+            openAlarms = { context.tryStart(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
+            openHomeSettings = { context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) },
+            requestDefaultLauncher = {
+                val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    context.getSystemService(RoleManager::class.java)
+                } else null
+                if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME) &&
+                    !roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+                ) {
+                    runCatching { roleRequest.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)) }
+                        .onFailure { context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) }
+                } else {
+                    context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS))
+                }
+            },
+            openNotificationAccess = {
+                val component = ComponentName(context, SendaNotificationListener::class.java)
+                val opened = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && context.tryStart(
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
+                )
+                if (!opened) context.tryStart(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            },
+            pickWallpaper = {
+                context.tryStart(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
+            },
+            openSystemSettings = { context.tryStart(Intent(Settings.ACTION_SETTINGS)) },
+        )
+    }
+}
+
+enum class Page { Home, AllApps, Settings, EditFavorites, HiddenApps, SimpleMode, AddWidget }
 
 const val FAVORITES_MARK = '☆'
 
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
     val settings = LocalSettings.current
-    val context = LocalContext.current
     val apps by viewModel.apps.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val favoriteKeys by viewModel.favoriteKeys.collectAsStateWithLifecycle()
@@ -88,6 +126,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     val isDefaultLauncher by viewModel.isDefaultLauncher.collectAsStateWithLifecycle()
     val hideNotificationBanner by viewModel.hideNotificationBanner.collectAsStateWithLifecycle()
     val hideDefaultBanner by viewModel.hideDefaultBanner.collectAsStateWithLifecycle()
+    val offerSimple by viewModel.offerSimple.collectAsStateWithLifecycle()
     val homePresses by viewModel.homePresses.collectAsStateWithLifecycle()
     val media by viewModel.media.collectAsStateWithLifecycle()
     val nextEvent by viewModel.nextEvent.collectAsStateWithLifecycle()
@@ -133,45 +172,12 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         }
         page = when {
             page == Page.HiddenApps -> Page.Settings
-            page == Page.EditFavorites && previousPageWasSettings -> Page.Settings
+            (page == Page.EditFavorites || page == Page.SimpleMode) && previousPageWasSettings -> Page.Settings
             else -> Page.Home
         }
     }
 
-    val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.refreshSystemState()
-    }
-    val actions = remember(context) {
-        SystemActions(
-            openAlarms = { context.tryStart(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
-            openHomeSettings = { context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) },
-            requestDefaultLauncher = {
-                val roleManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    context.getSystemService(RoleManager::class.java)
-                } else null
-                if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME) &&
-                    !roleManager.isRoleHeld(RoleManager.ROLE_HOME)
-                ) {
-                    runCatching { roleRequest.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)) }
-                        .onFailure { context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) }
-                } else {
-                    context.tryStart(Intent(Settings.ACTION_HOME_SETTINGS))
-                }
-            },
-            openNotificationAccess = {
-                val component = ComponentName(context, SendaNotificationListener::class.java)
-                val opened = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && context.tryStart(
-                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
-                )
-                if (!opened) context.tryStart(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            },
-            pickWallpaper = {
-                context.tryStart(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
-            },
-            openSystemSettings = { context.tryStart(Intent(Settings.ACTION_SETTINGS)) },
-        )
-    }
+    val actions = rememberSystemActions(viewModel)
 
     val scrim by animateFloatAsState(
         when (page) {
@@ -268,12 +274,17 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             media = media,
                             viewModel = viewModel,
                             showDefaultBanner = !isDefaultLauncher && !hideDefaultBanner,
-                            showNotificationBanner = !hasNotificationAccess && !hideNotificationBanner,
+                            showNotificationBanner = !hasNotificationAccess && !hideNotificationBanner && !offerSimple,
+                            showSimpleBanner = offerSimple,
                             customizing = customizing,
                             homePresses = homePresses,
                             actions = actions,
                             onOpenAllApps = { if (!customizing) page = Page.AllApps },
                             onCustomize = { customizing = true },
+                            onSimpleMode = {
+                                previousPageWasSettings = false
+                                page = Page.SimpleMode
+                            },
                             onEditFavorites = {
                                 previousPageWasSettings = false
                                 page = Page.EditFavorites
@@ -289,8 +300,15 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             page = Page.EditFavorites
                         },
                         onHiddenApps = { page = Page.HiddenApps },
+                        onSimpleMode = {
+                            previousPageWasSettings = true
+                            page = Page.SimpleMode
+                        },
                         onClose = { page = Page.Home },
                     ) }
+                    Page.SimpleMode -> Box(Modifier.navigationBarsPadding()) {
+                        SimpleModeScreen(viewModel, onClose = { page = if (previousPageWasSettings) Page.Settings else Page.Home })
+                    }
                     Page.AddWidget -> Box(Modifier.navigationBarsPadding()) {
                         WidgetPicker(viewModel, apps, onClose = { page = Page.Home })
                     }

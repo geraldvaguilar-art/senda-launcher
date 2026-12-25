@@ -11,6 +11,7 @@ Senda is a minimal home screen made for one-handed use. Instead of icon grids it
 * Change the name and icon of each app, or hide the ones you do not want to see
 * Backup to a file
 * Widgets from your other apps
+* Simple mode with big text and a few apps, for older people
 * Battery, next calendar event and music controls
 * Left-handed mode
 

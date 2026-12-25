@@ -74,6 +74,7 @@ fun SettingsScreen(
     actions: SystemActions,
     onEditFavorites: () -> Unit,
     onHiddenApps: () -> Unit,
+    onSimpleMode: () -> Unit,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -124,6 +125,7 @@ fun SettingsScreen(
             ClickRow(stringResource(R.string.edit_favorites), stringResource(R.string.edit_favorites_hint), onEditFavorites)
         }
         item { ClickRow(stringResource(R.string.hidden_apps), stringResource(R.string.hidden_apps_hint), onHiddenApps) }
+        item { ClickRow(stringResource(R.string.simple_mode), stringResource(R.string.simple_mode_hint), onSimpleMode) }
 
         item { SectionTitle(stringResource(R.string.section_behaviour)) }
         item { Label(stringResource(R.string.dimming)) }
@@ -240,7 +242,7 @@ private fun Label(text: String) {
 }
 
 @Composable
-private fun ClickRow(title: String, subtitle: String?, onClick: () -> Unit) {
+fun ClickRow(title: String, subtitle: String?, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -254,7 +256,7 @@ private fun ClickRow(title: String, subtitle: String?, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

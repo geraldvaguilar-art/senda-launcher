@@ -68,10 +68,14 @@ class FavoritesStore(private val context: Context) {
         write(seeded)
     }
 
-    private companion object {
-        const val FAVORITES = "favorites"
-        const val SEEDED = "favorites_seeded"
-        const val HIDE_NOTIF_BANNER = "hide_notification_banner"
-        const val HIDE_DEFAULT_BANNER = "hide_default_banner"
+    companion object {
+        /** True until the first favorites are saved, which happens the first time Senda opens. */
+        fun isNewInstall(context: Context) =
+            !context.getSharedPreferences("senda", Context.MODE_PRIVATE).getBoolean(SEEDED, false)
+
+        private const val FAVORITES = "favorites"
+        private const val SEEDED = "favorites_seeded"
+        private const val HIDE_NOTIF_BANNER = "hide_notification_banner"
+        private const val HIDE_DEFAULT_BANNER = "hide_default_banner"
     }
 }

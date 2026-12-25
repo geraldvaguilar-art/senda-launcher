@@ -1,0 +1,3 @@
+* Modo sencillo: una pantalla de inicio con letra e iconos grandes y hasta seis apps, pensada para personas mayores
+* Se activa en Ajustes, Modo sencillo, y al apagarlo vuelve tu inicio tal como lo tenías
+* Puedes bloquear los cambios, elegir fondo oscuro o claro y quitar el botón «Todas las apps»

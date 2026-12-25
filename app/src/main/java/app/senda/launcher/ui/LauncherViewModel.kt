@@ -34,6 +34,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SettingsStore
+import app.senda.launcher.data.SimpleMode
+import app.senda.launcher.data.SimpleStore
 import app.senda.launcher.data.UsageStore
 import app.senda.launcher.notifications.AppNotification
 import app.senda.launcher.notifications.NotificationStore
@@ -54,10 +56,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val repository = AppRepository(application, editsStore::imageFile)
     private val favoritesStore = FavoritesStore(application)
     private val settingsStore = SettingsStore(application)
+    // Before the first favorites are saved: it needs to know if this is a new install.
+    private val simpleStore = SimpleStore(application)
     /** Widgets of other apps. */
     val widgets = WidgetHost(application)
     private val usageStore = UsageStore(application)
-    private val backup = Backup(application, settingsStore, favoritesStore, editsStore)
+    private val backup = Backup(application, settingsStore, favoritesStore, editsStore, simpleStore)
     private val mediaWatcher = MediaWatcher(application)
     private val _nextEvent = MutableStateFlow<CalendarEvent?>(null)
 
@@ -86,6 +90,28 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val byKey = apps.associateBy { it.key }
         keys.mapNotNull { byKey[it] }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // --- Simple mode --------------------------------------------------------------------------
+
+    val simple: StateFlow<SimpleMode> = simpleStore.mode
+    val offerSimple: StateFlow<Boolean> = simpleStore.offer
+
+    /** The apps of the simple home screen: the chosen ones or, before choosing, the first favorites. */
+    val simpleApps: StateFlow<List<AppInfo>> = combine(apps, favorites, simple) { apps, favorites, mode ->
+        val byKey = apps.associateBy { it.key }
+        mode.apps?.mapNotNull { byKey[it] }?.take(SimpleMode.MAX_APPS) ?: favorites.take(4)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun updateSimple(transform: (SimpleMode) -> SimpleMode) = simpleStore.update(transform)
+    fun setSimpleApps(apps: List<AppInfo>) = simpleStore.update { mode -> mode.copy(apps = apps.map { it.key }) }
+
+    /** Turning it on keeps the apps on screen, so later changes to the favorites do not move them. */
+    fun setSimpleEnabled(enabled: Boolean) {
+        val shown = simpleApps.value.map { it.key }
+        simpleStore.update { it.copy(enabled = enabled, apps = it.apps ?: shown.ifEmpty { null }) }
+    }
+
+    fun hideSimpleOffer() = simpleStore.hideOffer()
 
     private val _hasNotificationAccess = MutableStateFlow(false)
     val hasNotificationAccess: StateFlow<Boolean> = _hasNotificationAccess

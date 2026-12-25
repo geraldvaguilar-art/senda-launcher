@@ -57,11 +57,13 @@ fun HomeContent(
     viewModel: LauncherViewModel,
     showDefaultBanner: Boolean,
     showNotificationBanner: Boolean,
+    showSimpleBanner: Boolean,
     customizing: Boolean,
     homePresses: Int,
     actions: SystemActions,
     onOpenAllApps: () -> Unit,
     onCustomize: () -> Unit,
+    onSimpleMode: () -> Unit,
     onEditFavorites: () -> Unit,
 ) {
     val haptics = LocalHaptics.current
@@ -115,6 +117,14 @@ fun HomeContent(
 
                 // Bottom, within reach of the thumb: banners, favorites and the way to all apps.
                 Column(Modifier.padding(top = 20.dp, bottom = 12.dp).navigationBarsPadding()) {
+                    if (showSimpleBanner && !customizing) {
+                        Banner(
+                            title = stringResource(R.string.banner_simple_title),
+                            action = stringResource(R.string.banner_simple_action),
+                            onAction = onSimpleMode,
+                            onLater = viewModel::hideSimpleOffer,
+                        )
+                    }
                     if (showDefaultBanner && !customizing) {
                         Banner(
                             title = stringResource(R.string.banner_default_title),

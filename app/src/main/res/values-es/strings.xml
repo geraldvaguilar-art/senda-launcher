@@ -203,4 +203,24 @@
     <string name="theme_comic">Cómic</string>
     <string name="theme_mint">Menta</string>
     <string name="theme_ember">Brasa</string>
+    <string name="simple_mode">Modo sencillo</string>
+    <string name="simple_mode_hint">Letra grande y pocas apps, ideal para personas mayores</string>
+    <string name="simple_enabled">Activar el modo sencillo</string>
+    <string name="simple_enabled_hint">Tu inicio de siempre queda guardado y vuelve al apagarlo</string>
+    <string name="simple_default_hint">Para que se abra al tocar el botón de inicio</string>
+    <string name="simple_locked">Bloquear cambios</string>
+    <string name="simple_locked_hint">Quita el botón de ajustes. Para volver aquí, mantén presionada la hora 5 segundos</string>
+    <string name="simple_all_apps">Botón «Todas las apps»</string>
+    <string name="simple_all_apps_hint">Si lo apagas, solo se ven las apps elegidas</string>
+    <string name="simple_light">Fondo claro</string>
+    <string name="simple_light_hint">Letra oscura sobre fondo claro</string>
+    <string name="simple_apps">Apps en el inicio (%1$d de %2$d)</string>
+    <string name="simple_apps_full">Caben %1$d apps. Quita una para agregar otra</string>
+    <string name="simple_move_up">Subir %1$s</string>
+    <string name="simple_remove">Quitar %1$s</string>
+    <string name="simple_go_home">Volver al inicio</string>
+    <string name="simple_keep_holding">Sigue presionando…</string>
+    <string name="simple_has_news">Tiene avisos nuevos</string>
+    <string name="banner_simple_title">¿Es para una persona mayor? Prueba el modo sencillo, con letra grande y pocas apps</string>
+    <string name="banner_simple_action">Ver</string>
 </resources>

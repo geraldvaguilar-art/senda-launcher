@@ -1,0 +1,3 @@
+* Simple mode: a home screen with big text and icons and up to six apps, made for older people
+* Turn it on in Settings, Simple mode; turn it off and your home screen comes back as it was
+* You can lock changes, choose a dark or light background and remove the "All apps" button

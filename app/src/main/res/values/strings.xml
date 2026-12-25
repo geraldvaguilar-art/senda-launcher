@@ -203,4 +203,24 @@
     <string name="theme_comic">Comic</string>
     <string name="theme_mint">Mint</string>
     <string name="theme_ember">Ember</string>
+    <string name="simple_mode">Simple mode</string>
+    <string name="simple_mode_hint">Big text and a few apps, ideal for older people</string>
+    <string name="simple_enabled">Use the simple mode</string>
+    <string name="simple_enabled_hint">Your usual home screen is kept and returns when you turn this off</string>
+    <string name="simple_default_hint">So it opens with the Home button</string>
+    <string name="simple_locked">Lock changes</string>
+    <string name="simple_locked_hint">Removes the settings button. To come back here, hold the clock for 5 seconds</string>
+    <string name="simple_all_apps">“All apps” button</string>
+    <string name="simple_all_apps_hint">When off, only the chosen apps can be seen</string>
+    <string name="simple_light">Light background</string>
+    <string name="simple_light_hint">Dark text on a light background</string>
+    <string name="simple_apps">Apps on the home screen (%1$d of %2$d)</string>
+    <string name="simple_apps_full">%1$d apps fit. Remove one to add another</string>
+    <string name="simple_move_up">Move %1$s up</string>
+    <string name="simple_remove">Remove %1$s</string>
+    <string name="simple_go_home">Back to home</string>
+    <string name="simple_keep_holding">Keep holding…</string>
+    <string name="simple_has_news">Has new notifications</string>
+    <string name="banner_simple_title">Is this for an older person? Try the simple mode, with big text and a few apps</string>
+    <string name="banner_simple_action">See it</string>
 </resources>

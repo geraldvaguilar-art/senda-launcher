@@ -31,6 +31,7 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
 - **Every app your way.** Long-press an app to change its name and icon (a Senda drawing, the original or your own picture), or to hide it from the list, the search and the home screen.
 - **Backup.** Save your settings, favorites, names, icons, font and hidden apps to a file and restore them on another phone.
 - **Widgets.** Date, battery, next calendar event and music controls, plus the widgets of your other apps. Long-press one to move it, resize it or remove it.
+- **Simple mode.** A home screen with a big clock, big text and icons, and up to six apps, made for older people. Changes are locked: hold the clock for 5 seconds to reach its settings. Turn it off and your own home screen returns as it was.
 - **Languages.** English and Spanish, following the language of your phone. On Android 13 or later you can choose one just for Senda.
 
 ## Install

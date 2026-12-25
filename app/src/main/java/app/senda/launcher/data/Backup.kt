@@ -16,6 +16,7 @@ class Backup(
     private val settings: SettingsStore,
     private val favorites: FavoritesStore,
     private val edits: AppEditsStore,
+    private val simple: SimpleStore,
 ) {
     fun create(): String {
         val images = JSONObject()
@@ -31,6 +32,7 @@ class Backup(
             .put("favorites", JSONArray(favorites.keys.value))
             .put("apps", AppEditsStore.toJson(edits.edits.value))
             .put("images", images)
+            .put("simple", simple.mode.value.toJson())
             .apply { if (font != null) put("font", encode(font)) }
             .toString(1)
     }
@@ -58,6 +60,8 @@ class Backup(
         settings.import(newSettings, decode(json.opt("font"))?.let(::saveFont))
         favorites.replaceAll((0 until newFavorites.length()).mapNotNull { newFavorites.opt(it) as? String })
         edits.replaceAll(apps)
+        // Copies made before the simple mode existed leave it as it is.
+        json.optJSONObject("simple")?.let { saved -> simple.update { SimpleMode.fromJson(saved) } }
         return true
     }
 

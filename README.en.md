@@ -1,6 +1,6 @@
 # Senda Launcher
 
-[Español](README.md) · **English**
+[Español](README.md) · **English** · [Website](https://geraldvaguilar-art.github.io/senda-launcher/en/)
 
 A minimal Android launcher made for one-handed use. It is built around vertical lists instead of icon grids: your favorite apps sit at the bottom, within reach of your thumb, and the rest are one swipe away in an alphabetical list.
 

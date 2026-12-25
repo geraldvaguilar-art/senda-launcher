@@ -1,0 +1,4 @@
+* Los eventos de todo el día, como los feriados y los cumpleaños, ya aparecen debajo de la fecha durante todo ese día
+* Dibujos de línea: elige el color de cada app o el del tema, tono claro, vívido u oscuro, y el grosor de la línea
+* Nuevo estilo de iconos: dibujos sin círculo, con o sin relleno
+* Siete temas nuevos: Cielo, Trazo, Medianoche, Nube, Cómic, Menta y Brasa

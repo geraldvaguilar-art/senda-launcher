@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -36,8 +37,9 @@ object IconRenderer {
      */
     data class Drawings(val known: String?, val generic: String?, val letter: String, val forced: Boolean = false)
 
-    fun render(icon: Drawable, size: Int, style: IconStyle, colors: Colors, drawings: Drawings): Bitmap = when (style) {
-        IconStyle.Line -> line(icon, size, drawings)
+    fun render(icon: Drawable, size: Int, style: IconStyle, look: IconLook, colors: Colors, drawings: Drawings): Bitmap = when (style) {
+        IconStyle.Line -> line(icon, size, look, colors, drawings)
+        IconStyle.Outline -> outline(icon, size, look, colors.text, drawings)
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
         IconStyle.Glyph -> compose(glyphOrDrawing(icon, size, drawings), size, null, colors.text, fill = 0.78f, squircle = false)
@@ -67,24 +69,65 @@ object IconRenderer {
     private const val INK = 0xFF1B1A17.toInt()
     private const val PAPER = 0xF2FFFFFF.toInt()
 
-    /** A circle in a soft version of the app's own colour with a dark outline drawing on it. */
-    private fun line(icon: Drawable, size: Int, drawings: Drawings): Bitmap {
+    /** Line width of the drawings, which are 24 units wide. */
+    private const val STROKE = 1.9f
+
+    /** A circle with an outline drawing on it, in the app's own colour or in the theme's. */
+    private fun line(icon: Drawable, size: Int, look: IconLook, colors: Colors, drawings: Drawings): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)) }
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-        val own = if (drawings.known == null) glyphMask(icon, size)?.let(::crisp)?.takeIf(::isDrawing)?.takeUnless(::isBusy) else null
-        val drawing = drawings.known ?: drawings.generic
-        when {
-            own != null -> drawOutlined(canvas, own, size)
-            drawing != null -> drawGlyph(canvas, drawing, size, size * 0.54f, INK, PAPER)
-            else -> drawOutlined(canvas, letterMask(drawings.letter, size), size)
+        val theme = look.color == IconColor.Theme
+        val base = if (theme) colors.accent else softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888))
+        val circle: Int
+        val ink: Int
+        val paper: Int
+        when (look.shade) {
+            IconShade.Vivid -> { circle = base; ink = if (theme) shade(base, 0.85f, 0.24f) else INK; paper = PAPER }
+            IconShade.Light -> { circle = shade(base, 0.14f, 1f); ink = shade(base, 0.85f, 0.32f); paper = Color.WHITE }
+            IconShade.Dark -> { circle = shade(base, 0.6f, 0.2f); ink = shade(base, 0.45f, 1f); paper = translucent(ink, 0.22f) }
         }
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = circle })
+        drawing(canvas, icon, size, 0.54f, ink, paper, look.weight, drawings)
         return out
     }
 
+    /** The same drawings in one colour and without a circle. */
+    private fun outline(icon: Drawable, size: Int, look: IconLook, color: Int, drawings: Drawings): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        drawing(Canvas(out), icon, size, 0.74f, color, if (look.filled) translucent(color, 0.38f) else null, look.weight, drawings)
+        return out
+    }
+
+    /** Draws the app's line drawing, or one made from its icon, taking up [part] of the size. */
+    private fun drawing(canvas: Canvas, icon: Drawable, size: Int, part: Float, ink: Int, paper: Int?, weight: IconWeight, drawings: Drawings) {
+        val own = if (drawings.known == null) glyphMask(icon, size)?.let(::crisp)?.takeIf(::isDrawing)?.takeUnless(::isBusy) else null
+        val id = drawings.known ?: drawings.generic
+        val stroke = when (weight) {
+            IconWeight.Thin -> 1.35f
+            IconWeight.Normal -> STROKE
+            IconWeight.Bold -> 2.6f
+        }
+        when {
+            own != null -> drawOutlined(canvas, own, size, size * part, stroke, ink, paper)
+            id != null -> drawGlyph(canvas, id, size, size * part, ink, paper, stroke)
+            else -> drawOutlined(canvas, letterMask(drawings.letter, size), size, size * part, stroke, ink, paper)
+        }
+    }
+
+    /** [color] with another lightness and at most the given saturation, so greys stay grey. */
+    private fun shade(color: Int, saturation: Float, value: Float): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(color, hsv)
+        hsv[1] = if (hsv[1] < 0.08f) hsv[1] else saturation
+        hsv[2] = value
+        return Color.HSVToColor(hsv)
+    }
+
+    private fun translucent(color: Int, alpha: Float) =
+        Color.argb((255 * alpha).toInt(), Color.red(color), Color.green(color), Color.blue(color))
+
     /** Draws a line drawing centred in the icon. Closed shapes are filled with [fill] when given. */
-    private fun drawGlyph(canvas: Canvas, id: String, size: Int, target: Float, ink: Int, fill: Int?) {
+    private fun drawGlyph(canvas: Canvas, id: String, size: Int, target: Float, ink: Int, fill: Int?, stroke: Float = STROKE) {
         val shapes = parse(LineGlyphs.paths.getValue(id))
         val all = RectF()
         val box = RectF()
@@ -97,7 +140,6 @@ object IconRenderer {
                 maxOf(all.right, box.right), maxOf(all.bottom, box.bottom),
             )
         }
-        val stroke = 1.9f
         val scale = target / (maxOf(all.width(), all.height()) + stroke)
         canvas.save()
         canvas.translate(size / 2f, size / 2f)
@@ -152,23 +194,33 @@ object IconRenderer {
         return shapes
     }
 
-    /** Gives a glyph taken from the app's icon the same look: a light shape with a dark contour. */
-    private fun drawOutlined(canvas: Canvas, mask: Bitmap, size: Int) {
+    /** Gives a glyph taken from the app's icon the same look: its contour in [ink] and its inside in [paper]. */
+    private fun drawOutlined(canvas: Canvas, mask: Bitmap, size: Int, target: Float, stroke: Float, ink: Int, paper: Int?) {
         val box = bounds(mask) ?: return
-        val scale = size * 0.46f / maxOf(box.width(), box.height()).coerceAtLeast(1)
+        val scale = target * 0.85f / maxOf(box.width(), box.height()).coerceAtLeast(1)
         val dw = box.width() * scale
         val dh = box.height() * scale
         val dst = RectF((size - dw) / 2f, (size - dh) / 2f, (size + dw) / 2f, (size + dh) / 2f)
+        // Drawn apart, because cutting out the inside must not touch the circle behind.
+        val layer = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val layerCanvas = Canvas(layer)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        paint.colorFilter = PorterDuffColorFilter(INK, PorterDuff.Mode.SRC_IN)
-        val r = size * 0.036f
+        paint.colorFilter = PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN)
+        val r = target * 0.067f * stroke / STROKE
         for (step in 0 until 16) {
             val angle = step * Math.PI / 8
             val moved = RectF(dst).apply { offset((r * cos(angle)).toFloat(), (r * sin(angle)).toFloat()) }
-            canvas.drawBitmap(mask, box, moved, paint)
+            layerCanvas.drawBitmap(mask, box, moved, paint)
         }
-        paint.colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
-        canvas.drawBitmap(mask, box, dst, paint)
+        paint.colorFilter = null
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+        layerCanvas.drawBitmap(mask, box, dst, paint)
+        canvas.drawBitmap(layer, 0f, 0f, null)
+        if (paper != null) {
+            paint.xfermode = null
+            paint.colorFilter = PorterDuffColorFilter(paper, PorterDuff.Mode.SRC_IN)
+            canvas.drawBitmap(mask, box, dst, paint)
+        }
     }
 
     /**

@@ -38,8 +38,8 @@ fun rememberIconConfig(): AppRepository.IconConfig {
         onAccent = MaterialTheme.colorScheme.onPrimary.toArgb(),
         text = LocalContentColor.current.toArgb(),
     )
-    return remember(settings.iconStyle, settings.iconPack, colors) {
-        AppRepository.IconConfig(settings.iconStyle, settings.iconPack, colors)
+    return remember(settings.iconStyle, settings.iconLook, settings.iconPack, colors) {
+        AppRepository.IconConfig(settings.iconStyle, settings.iconLook, settings.iconPack, colors)
     }
 }
 

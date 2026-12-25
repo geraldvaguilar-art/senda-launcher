@@ -27,7 +27,7 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
 - **Notifications in the list.** If you allow it, each app shows its latest notification right under its name.
 - **App drawer.** Apps are grouped by letter and, within each letter, the ones you open most come first. That count stays on your phone and the sorting can be turned off. You can also search by name.
 - **Customization.** Long-press an empty spot to change the look: 36 clocks, several themes, more than twenty fonts (or your own) and accent colors.
-- **Icons.** Original, colored line drawings, themed, none, or any icon pack made for Nova or ADW.
+- **Icons.** Original, line drawings with or without a circle (your choice of color, shade and line width), themed, none, or any icon pack made for Nova or ADW.
 - **Every app your way.** Long-press an app to change its name and icon (a Senda drawing, the original or your own picture), or to hide it from the list, the search and the home screen.
 - **Backup.** Save your settings, favorites, names, icons, font and hidden apps to a file and restore them on another phone.
 - **Widgets.** Date, battery, next calendar event and music controls, plus the widgets of your other apps. Long-press one to move it, resize it or remove it.

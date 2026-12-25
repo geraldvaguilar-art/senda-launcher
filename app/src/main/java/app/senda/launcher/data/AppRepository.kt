@@ -81,8 +81,8 @@ class AppRepository(private val context: Context, private val imageFile: (String
     }
 
     /** How icons are drawn; part of the cache key so a change reloads every icon. */
-    data class IconConfig(val style: IconStyle, val pack: String?, val colors: IconRenderer.Colors) {
-        val id: String = "$style|$pack|$colors"
+    data class IconConfig(val style: IconStyle, val look: IconLook, val pack: String?, val colors: IconRenderer.Colors) {
+        val id: String = "$style|$look|$pack|$colors"
     }
 
     @Volatile
@@ -111,7 +111,7 @@ class AppRepository(private val context: Context, private val imageFile: (String
                         else -> config.style
                     }
                     IconRenderer.render(
-                        plainIcon(app, density), sizePx, style, config.colors,
+                        plainIcon(app, density), sizePx, style, config.look, config.colors,
                         IconRenderer.Drawings(drawing, null, app.label.take(1).uppercase(), forced = true),
                     )
                 } else when (config.style) {
@@ -127,7 +127,7 @@ class AppRepository(private val context: Context, private val imageFile: (String
                     }
 
                     else -> IconRenderer.render(
-                        plainIcon(app, density), sizePx, config.style, config.colors,
+                        plainIcon(app, density), sizePx, config.style, config.look, config.colors,
                         IconRenderer.Drawings(
                             known = LineIconMap.known(app.packageName, app.originalLabel),
                             generic = LineIconMap.generic(app.activityInfo.applicationInfo.category),

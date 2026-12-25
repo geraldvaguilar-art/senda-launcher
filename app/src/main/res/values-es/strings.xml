@@ -181,4 +181,26 @@
         <item quantity="many">%d widgets</item>
         <item quantity="other">%d widgets</item>
     </plurals>
+    <string name="icons_outline">Dibujos sin círculo</string>
+    <string name="icon_color">Color</string>
+    <string name="icon_color_app">De cada app</string>
+    <string name="icon_color_theme">Del tema</string>
+    <string name="icon_shade">Tono</string>
+    <string name="icon_shade_light">Claro</string>
+    <string name="icon_shade_vivid">Vívido</string>
+    <string name="icon_shade_dark">Oscuro</string>
+    <string name="icon_weight">Línea</string>
+    <string name="icon_weight_thin">Fina</string>
+    <string name="icon_weight_normal">Normal</string>
+    <string name="icon_weight_bold">Gruesa</string>
+    <string name="icon_fill">Dibujo</string>
+    <string name="icon_fill_no">Sin relleno</string>
+    <string name="icon_fill_yes">Con relleno</string>
+    <string name="theme_sky">Cielo</string>
+    <string name="theme_stroke">Trazo</string>
+    <string name="theme_midnight">Medianoche</string>
+    <string name="theme_cloud">Nube</string>
+    <string name="theme_comic">Cómic</string>
+    <string name="theme_mint">Menta</string>
+    <string name="theme_ember">Brasa</string>
 </resources>

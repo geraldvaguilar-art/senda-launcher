@@ -83,7 +83,11 @@ import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
 import app.senda.launcher.data.ClockTone
 import app.senda.launcher.data.FontChoice
+import app.senda.launcher.data.IconColor
+import app.senda.launcher.data.IconLook
+import app.senda.launcher.data.IconShade
 import app.senda.launcher.data.IconStyle
+import app.senda.launcher.data.IconWeight
 import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.StandardAccents
@@ -601,6 +605,7 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
     val styles = listOf(
         IconStyle.Default to R.string.icons_default,
         IconStyle.Line to R.string.icons_line,
+        IconStyle.Outline to R.string.icons_outline,
         IconStyle.Themed to R.string.icons_themed,
         IconStyle.Inverted to R.string.icons_inverted,
         IconStyle.Squircle to R.string.icons_squircle,
@@ -610,21 +615,27 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
         IconStyle.None to R.string.icons_none,
     )
     val sample = viewModel.sampleApp()
-    LazyColumn(Modifier.heightIn(max = 640.dp)) {
-        item { SheetTitle(stringResource(R.string.sheet_icons_title)) }
+    SheetTitle(stringResource(R.string.sheet_icons_title))
+    IconStrip(settings, viewModel)
+    LazyColumn(Modifier.heightIn(max = 560.dp)) {
         item {
             Text(
                 stringResource(R.string.icons_adapt_hint),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp),
+                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
             )
         }
         items(styles) { (style, label) ->
-            ChoiceRow(stringResource(label), settings.iconStyle == style, {
-                viewModel.updateSettings { it.copy(iconStyle = style) }
-            }) {
-                IconPreview(sample, style, null, viewModel)
+            Column {
+                ChoiceRow(stringResource(label), settings.iconStyle == style, {
+                    viewModel.updateSettings { it.copy(iconStyle = style) }
+                }) {
+                    IconPreview(sample, style, null, viewModel)
+                }
+                if (settings.iconStyle == style && (style == IconStyle.Line || style == IconStyle.Outline)) {
+                    IconLookOptions(style, settings.iconLook) { look -> viewModel.updateSettings { it.copy(iconLook = look) } }
+                }
             }
         }
         item { SheetSection(stringResource(R.string.icon_size) + " · " + (settings.iconScale * 100).toInt() + "%") }
@@ -653,6 +664,67 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
                 { viewModel.updateSettings { it.copy(iconStyle = IconStyle.Pack, iconPack = pack.packageName) } },
             ) { IconPreview(sample, IconStyle.Pack, pack.packageName, viewModel) }
         }
+    }
+}
+
+/** Some of the user's apps with the current icons, always in view while choosing. */
+@Composable
+private fun IconStrip(settings: Settings, viewModel: LauncherViewModel) {
+    val apps = remember { viewModel.sampleApps(6) }
+    if (!settings.showIcons || apps.isEmpty()) return
+    val dark = settings.textColor == TextColorChoice.Dark
+    CompositionLocalProvider(
+        LocalSettings provides settings.copy(iconScale = 1f),
+        LocalContentColor provides if (dark) Color(0xFF151515) else Color.White,
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(if (dark) Color(0xFFE6E0D6) else Color(0xFF3A4046))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            apps.forEach { AppIcon(it, viewModel, 40.dp) }
+        }
+    }
+}
+
+/** What can be changed in the two line styles. */
+@Composable
+private fun IconLookOptions(style: IconStyle, look: IconLook, onChange: (IconLook) -> Unit) {
+    Column(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
+        if (style == IconStyle.Line) {
+            ClockChips(
+                stringResource(R.string.icon_color),
+                listOf(IconColor.App to R.string.icon_color_app, IconColor.Theme to R.string.icon_color_theme),
+                look.color,
+            ) { onChange(look.copy(color = it)) }
+            ClockChips(
+                stringResource(R.string.icon_shade),
+                listOf(
+                    IconShade.Light to R.string.icon_shade_light,
+                    IconShade.Vivid to R.string.icon_shade_vivid,
+                    IconShade.Dark to R.string.icon_shade_dark,
+                ),
+                look.shade,
+            ) { onChange(look.copy(shade = it)) }
+        } else {
+            ClockChips(
+                stringResource(R.string.icon_fill),
+                listOf(false to R.string.icon_fill_no, true to R.string.icon_fill_yes),
+                look.filled,
+            ) { onChange(look.copy(filled = it)) }
+        }
+        ClockChips(
+            stringResource(R.string.icon_weight),
+            listOf(
+                IconWeight.Thin to R.string.icon_weight_thin,
+                IconWeight.Normal to R.string.icon_weight_normal,
+                IconWeight.Bold to R.string.icon_weight_bold,
+            ),
+            look.weight,
+        ) { onChange(look.copy(weight = it)) }
     }
 }
 

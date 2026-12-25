@@ -1,0 +1,4 @@
+* All-day events, such as holidays and birthdays, now show under the date for the whole day
+* Line drawings: pick each app's colour or the theme's, a light, vivid or dark shade, and the line width
+* New icon style: drawings without a circle, outlined or filled
+* Seven new themes: Sky, Stroke, Midnight, Cloud, Comic, Mint and Ember

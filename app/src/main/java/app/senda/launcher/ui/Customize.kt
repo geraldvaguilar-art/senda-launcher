@@ -162,6 +162,7 @@ fun CustomizeSheetHost(
     hasNotificationAccess: Boolean,
     actions: SystemActions,
     onEditFavorites: () -> Unit,
+    onAddWidget: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -180,9 +181,11 @@ fun CustomizeSheetHost(
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
                 when (sheet) {
                     CustomizeSheet.Themes -> ThemesSheet(settings, viewModel)
-                    CustomizeSheet.Widgets -> WidgetsSheet(settings, viewModel, hasNotificationAccess, actions) {
-                        close(onEditFavorites)
-                    }
+                    CustomizeSheet.Widgets -> WidgetsSheet(
+                        settings, viewModel, hasNotificationAccess, actions,
+                        onEditFavorites = { close(onEditFavorites) },
+                        onAddWidget = { close(onAddWidget) },
+                    )
                     CustomizeSheet.Clock -> ClockSheet(settings, viewModel)
                     CustomizeSheet.Font -> FontSheet(settings, viewModel)
                     CustomizeSheet.Colors -> ColorSheet(settings, viewModel)
@@ -261,6 +264,7 @@ private fun WidgetsSheet(
     hasNotificationAccess: Boolean,
     actions: SystemActions,
     onEditFavorites: () -> Unit,
+    onAddWidget: () -> Unit,
 ) {
     val context = LocalContext.current
     val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -269,6 +273,18 @@ private fun WidgetsSheet(
     }
     LazyColumn(Modifier.heightIn(max = 560.dp)) {
         item { SheetTitle(stringResource(R.string.sheet_widgets_title)) }
+        item {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(onClick = onAddWidget)
+                    .padding(vertical = 10.dp)
+            ) {
+                Text(stringResource(R.string.widget_add), fontSize = 17.sp)
+                Text(stringResource(R.string.widget_add_hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         item {
             ToggleRow(stringResource(R.string.widget_date), null, settings.showDate) { v ->
                 viewModel.updateSettings { it.copy(showDate = v) }

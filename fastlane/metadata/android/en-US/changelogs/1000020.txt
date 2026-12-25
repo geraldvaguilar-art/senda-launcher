@@ -1,0 +1,2 @@
+* Add the widgets of your other apps to the home screen: long-press an empty spot, tap Widgets, then Add a widget from an app
+* Long-press a widget to move it, change its height, open its settings or remove it

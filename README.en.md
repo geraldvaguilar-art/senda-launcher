@@ -30,7 +30,7 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
 - **Icons.** Original, colored line drawings, themed, none, or any icon pack made for Nova or ADW.
 - **Every app your way.** Long-press an app to change its name and icon (a Senda drawing, the original or your own picture), or to hide it from the list, the search and the home screen.
 - **Backup.** Save your settings, favorites, names, icons, font and hidden apps to a file and restore them on another phone.
-- **Widgets.** Date, battery, next calendar event and music controls.
+- **Widgets.** Date, battery, next calendar event and music controls, plus the widgets of your other apps. Long-press one to move it, resize it or remove it.
 - **Languages.** English and Spanish, following the language of your phone. On Android 13 or later you can choose one just for Senda.
 
 ## Install

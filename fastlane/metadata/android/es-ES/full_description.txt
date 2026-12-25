@@ -10,6 +10,7 @@ Senda es una pantalla de inicio minimalista pensada para usarse con una sola man
 * Iconos originales, dibujos de línea a color, temáticos o paquetes de iconos
 * Cambia el nombre y el icono de cada app, u oculta las que no quieras ver
 * Copia de seguridad en un archivo
+* Widgets de tus otras apps
 * Batería, próximo evento del calendario y controles de música
 * Modo zurdo
 

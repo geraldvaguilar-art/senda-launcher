@@ -72,7 +72,7 @@ class SystemActions(
     val openSystemSettings: () -> Unit,
 )
 
-enum class Page { Home, AllApps, Settings, EditFavorites, HiddenApps }
+enum class Page { Home, AllApps, Settings, EditFavorites, HiddenApps, AddWidget }
 
 const val FAVORITES_MARK = '☆'
 
@@ -114,6 +114,8 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         openSheet = null
         viewModel.stopEditing()
     }
+    val widgetsAdded by viewModel.widgets.added.collectAsStateWithLifecycle()
+    LaunchedEffect(widgetsAdded) { if (page == Page.AddWidget) page = Page.Home }
     LaunchedEffect(page) {
         if (page != Page.AllApps) {
             listState.requestScrollToItem(0)
@@ -289,6 +291,9 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                         onHiddenApps = { page = Page.HiddenApps },
                         onClose = { page = Page.Home },
                     ) }
+                    Page.AddWidget -> Box(Modifier.navigationBarsPadding()) {
+                        WidgetPicker(viewModel, apps, onClose = { page = Page.Home })
+                    }
                     Page.HiddenApps -> Box(Modifier.navigationBarsPadding()) {
                         val allApps by viewModel.allApps.collectAsStateWithLifecycle()
                         val hidden by viewModel.hiddenKeys.collectAsStateWithLifecycle()
@@ -361,6 +366,10 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                     customizing = false
                     previousPageWasSettings = false
                     page = Page.EditFavorites
+                },
+                onAddWidget = {
+                    customizing = false
+                    page = Page.AddWidget
                 },
                 onDismiss = { openSheet = null },
             )

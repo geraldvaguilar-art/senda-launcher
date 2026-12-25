@@ -37,6 +37,7 @@ import app.senda.launcher.data.SettingsStore
 import app.senda.launcher.data.UsageStore
 import app.senda.launcher.notifications.AppNotification
 import app.senda.launcher.notifications.NotificationStore
+import app.senda.launcher.widgets.WidgetHost
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +54,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val repository = AppRepository(application, editsStore::imageFile)
     private val favoritesStore = FavoritesStore(application)
     private val settingsStore = SettingsStore(application)
+    /** Widgets of other apps. */
+    val widgets = WidgetHost(application)
     private val usageStore = UsageStore(application)
     private val backup = Backup(application, settingsStore, favoritesStore, editsStore)
     private val mediaWatcher = MediaWatcher(application)

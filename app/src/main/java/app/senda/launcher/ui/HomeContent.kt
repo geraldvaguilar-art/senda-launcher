@@ -111,6 +111,8 @@ fun HomeContent(
                     onLongPress = onCustomize,
                 )
 
+                HomeWidgets(viewModel.widgets, Modifier.padding(top = 16.dp, end = 8.dp))
+
                 // Bottom, within reach of the thumb: banners, favorites and the way to all apps.
                 Column(Modifier.padding(top = 20.dp, bottom = 12.dp).navigationBarsPadding()) {
                     if (showDefaultBanner && !customizing) {

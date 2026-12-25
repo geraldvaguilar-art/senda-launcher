@@ -1,0 +1,2 @@
+* Agrega al inicio los widgets de tus otras apps: mantén presionado un espacio vacío, toca Widgets y luego Agregar un widget de una app
+* Mantén presionado un widget para moverlo, cambiar su alto, configurarlo o quitarlo

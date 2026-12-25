@@ -41,6 +41,24 @@ class MainActivity : ComponentActivity() {
             if (rotate) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.widgets.start()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.widgets.stop()
+    }
+
+    // Widget settings are opened by the system with a request code, so the newer result API cannot be used.
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        viewModel.widgets.onActivityResult(this, requestCode, resultCode)
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.refreshSystemState()

@@ -168,4 +168,17 @@
     <string name="backup_save_failed">No se pudo guardar la copia</string>
     <string name="backup_restored">Copia restaurada</string>
     <string name="backup_invalid">Ese archivo no es una copia de Senda</string>
+    <string name="widget_add">Agregar un widget de una app</string>
+    <string name="widget_add_hint">Calendario, clima, notas… Va debajo del reloj</string>
+    <string name="widget_pick">Elegir widget</string>
+    <string name="widget_none">Ninguna de tus apps tiene widgets</string>
+    <string name="widget_failed">No se pudo agregar ese widget</string>
+    <string name="widget_height">Alto</string>
+    <string name="widget_configure">Ajustes del widget</string>
+    <string name="widget_remove">Quitar widget</string>
+    <plurals name="widget_count">
+        <item quantity="one">%d widget</item>
+        <item quantity="many">%d widgets</item>
+        <item quantity="other">%d widgets</item>
+    </plurals>
 </resources>

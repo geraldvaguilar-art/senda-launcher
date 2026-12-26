@@ -62,6 +62,16 @@ https://github.com/geraldvaguilar-art/senda-launcher
 
 Requiere Android 8.0 o superior.
 
+## Lo que viene
+
+Senda sigue en desarrollo. Esto es lo próximo, sin fechas:
+
+- Modo sencillo: tu fondo de pantalla, tamaño de letra a elegir y alto contraste.
+- Modo sencillo: revisión con TalkBack, el lector de pantalla de Android.
+- Más dibujos propios para los iconos de las apps.
+
+¿Te falta algo o encontraste un error? Cuéntalo en [Issues](https://github.com/geraldvaguilar-art/senda-launcher/issues).
+
 ## Cómo se hizo
 
 La idea es de [@geraldvaguilar-art](https://github.com/geraldvaguilar-art), que decide las funciones y el diseño y prueba cada versión en su teléfono. El código lo escribe Claude, una IA de Anthropic, a partir de lo que pide. El código es público, así que cualquiera puede revisarlo. Los errores y las ideas son bienvenidos en [Issues](../../issues).

@@ -50,6 +50,16 @@ https://github.com/geraldvaguilar-art/senda-launcher
 2. Open it on your phone and allow installing from that source if Android asks.
 3. Open Senda and tap **Choose** to make it your home screen, and **Allow** if you want notifications in the list.
 
+## What's next
+
+Senda is under active development. Coming up, with no set dates:
+
+- Simple mode: your own wallpaper, a choice of text sizes and high contrast.
+- Simple mode: a check with TalkBack, Android's screen reader.
+- More of Senda's own drawings for app icons.
+
+Missing something, or found a bug? Tell us in [Issues](https://github.com/geraldvaguilar-art/senda-launcher/issues).
+
 ## Privacy
 
 Senda has no internet permission, so your data does not leave the phone. Details are in [PRIVACY.md](PRIVACY.md#privacy).

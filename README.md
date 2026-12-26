@@ -32,7 +32,7 @@ Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recog
 
 **Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 36 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, dibujos de línea sobre un círculo (del color de cada app o del tema, en tono claro, vívido u oscuro) o sin él, con el grosor que prefieras, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
-**Modo sencillo.** En **Ajustes** puedes cambiar el inicio por uno con la hora, letra e iconos grandes y hasta seis apps, pensado para personas mayores. Los cambios quedan bloqueados: para volver a sus ajustes, mantén presionada la hora 5 segundos. Al apagarlo, tu inicio vuelve como lo tenías.
+**Modo sencillo.** La mayoría de los launchers se piensan para gente joven y con buena vista. En Senda también pensamos en las personas adultas mayores y en quienes tienen problemas de visión. En **Ajustes** puedes cambiar el inicio por uno con la hora, letra e iconos grandes y hasta seis apps. Eliges entre tres tamaños de letra y cuatro fondos: oscuro, claro, tu propia foto o alto contraste, con letra blanca o amarilla sobre negro. Los cambios quedan bloqueados: para volver a sus ajustes, mantén presionada la hora 5 segundos. Al apagarlo, tu inicio vuelve como lo tenías.
 
 **Widgets de otras apps.** En el modo personalizar, toca **Widgets** y luego **Agregar un widget de una app**. Quedan debajo del reloj y ocupan todo el ancho. Mantén presionado uno para moverlo, cambiar su alto, configurarlo o quitarlo. Los widgets no se incluyen en la copia de seguridad, porque Android los liga a cada teléfono.
 
@@ -66,8 +66,7 @@ Requiere Android 8.0 o superior.
 
 Senda sigue en desarrollo. Esto es lo próximo, sin fechas:
 
-- Modo sencillo: tu fondo de pantalla, tamaño de letra a elegir y alto contraste.
-- Modo sencillo: revisión con TalkBack, el lector de pantalla de Android.
+- Prueba completa del modo sencillo con TalkBack, el lector de pantalla de Android.
 - Más dibujos propios para los iconos de las apps.
 
 ¿Te falta algo o encontraste un error? Cuéntalo en [Issues](https://github.com/geraldvaguilar-art/senda-launcher/issues).

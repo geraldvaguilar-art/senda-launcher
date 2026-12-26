@@ -51,6 +51,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ProvideTextStyle
@@ -71,6 +72,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -392,6 +395,19 @@ private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
         settings.clockTone,
     ) { value -> viewModel.updateSettings { it.copy(clockTone = value) } }
     Spacer(Modifier.height(12.dp))
+    // Samples in the clock's real colours, on a background where they can always be read.
+    val accent = MaterialTheme.colorScheme.primary
+    val textColor = when (settings.textColor) {
+        TextColorChoice.White -> Color.White
+        TextColorChoice.Cream -> Sand
+        TextColorChoice.Accent -> accent
+        TextColorChoice.Dark -> Color(0xFF151515)
+    }
+    val themed = settings.clockColor == ClockColor.Theme
+    val lightCard = (if (themed) accent else textColor).luminance() < 0.12f
+    val ink = if (!themed) textColor else if (lightCard) Color(0xFF151515) else Color.White
+    val card = if (lightCard) listOf(Color(0xFFF1ECE4), Color(0xFFD9D0C3))
+        else listOf(lerp(accent, Color.Black, 0.72f), lerp(accent, Color.Black, 0.88f))
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.heightIn(max = 600.dp),
@@ -404,11 +420,7 @@ private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
                 Modifier
                     .height(120.dp)
                     .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
-                        )
-                    )
+                    .background(Brush.linearGradient(card))
                     .border(
                         BorderStroke(3.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
                         RoundedCornerShape(22.dp),
@@ -420,7 +432,7 @@ private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
                     .padding(14.dp),
                 contentAlignment = Alignment.BottomStart,
             ) {
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
+                CompositionLocalProvider(LocalContentColor provides ink, LocalTextStyle provides LocalTextStyle.current.copy(color = ink)) {
                     if (style == ClockStyle.Hidden) {
                         Text(stringResource(R.string.clock_hidden), fontSize = 18.sp)
                     } else {

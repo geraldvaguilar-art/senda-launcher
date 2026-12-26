@@ -1,0 +1,5 @@
+* Simple mode: use your own wallpaper, choose the text size or turn on high contrast, with white or yellow text
+* Icons and names grow when there is room on the screen
+* Clock and theme samples are easy to see and show the colors you will get
+* Inverted themed icons are now really inverted, and selected buttons match your color
+* Some themed icons were off center and had stray marks

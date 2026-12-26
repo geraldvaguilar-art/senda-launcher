@@ -20,6 +20,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,8 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -232,7 +231,7 @@ fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun Label(text: String) {
+fun Label(text: String) {
     Text(
         text,
         modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 8.dp),
@@ -273,13 +272,14 @@ fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Bool
     }
 }
 
+/** Wraps to more lines when needed, so no option stays hidden. */
 @Composable
-private fun <T> ChipRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
-    LazyRow(
+fun <T> ChipRow(options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
+    FlowRow(
+        Modifier.padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
-        items(options) { (value, label) ->
+        options.forEach { (value, label) ->
             FilterChip(
                 selected = value == selected,
                 onClick = { onSelect(value) },

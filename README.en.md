@@ -31,7 +31,7 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
 - **Every app your way.** Long-press an app to change its name and icon (a Senda drawing, the original or your own picture), or to hide it from the list, the search and the home screen.
 - **Backup.** Save your settings, favorites, names, icons, font and hidden apps to a file and restore them on another phone.
 - **Widgets.** Date, battery, next calendar event and music controls, plus the widgets of your other apps. Long-press one to move it, resize it or remove it.
-- **Simple mode.** A home screen with a big clock, big text and icons, and up to six apps, made for older people. Changes are locked: hold the clock for 5 seconds to reach its settings. Turn it off and your own home screen returns as it was.
+- **Simple mode.** Most launchers are designed for young people with good eyesight. Senda is also made for older people and for those with vision problems: a home screen with a big clock, big text and icons, and up to six apps. Choose one of three text sizes and a dark, light, wallpaper or high contrast background, with white or yellow text on black. Changes are locked: hold the clock for 5 seconds to reach its settings. Turn it off and your own home screen returns as it was.
 - **Languages.** English and Spanish, following the language of your phone. On Android 13 or later you can choose one just for Senda.
 
 ## Install
@@ -54,8 +54,7 @@ https://github.com/geraldvaguilar-art/senda-launcher
 
 Senda is under active development. Coming up, with no set dates:
 
-- Simple mode: your own wallpaper, a choice of text sizes and high contrast.
-- Simple mode: a check with TalkBack, Android's screen reader.
+- A full test of the simple mode with TalkBack, Android's screen reader.
 - More of Senda's own drawings for app icons.
 
 Missing something, or found a bug? Tell us in [Issues](https://github.com/geraldvaguilar-art/senda-launcher/issues).

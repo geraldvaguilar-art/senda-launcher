@@ -86,9 +86,9 @@ val ThemePresets = listOf(
     ThemePreset(R.string.theme_neon, FontChoice.Urbanist, ClockStyle.Neon, 0xFFC5A3FF, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.7f, 0xFF231A3A, 0xFF07050D),
     ThemePreset(R.string.theme_orbit, FontChoice.Sora, ClockStyle.Ring, 0xFF7FE0C9, IconStyle.Themed, TextColorChoice.White, LabelWeight.Normal, 0.45f, 0xFF1B4A45, 0xFF081816),
     ThemePreset(R.string.theme_night, FontChoice.JosefinSans, ClockStyle.DayName, 0xFFF5F5F5, IconStyle.Glyph, TextColorChoice.White, LabelWeight.Light, 0.62f, 0xFF3A3A3A, 0xFF0E0E0E),
-    ThemePreset(R.string.theme_pastel, FontChoice.Quicksand, ClockStyle.Duo, 0xFFF48FB1, IconStyle.Themed, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFFF7C6D9, 0xFF9C6B8E),
+    ThemePreset(R.string.theme_pastel, FontChoice.Quicksand, ClockStyle.Duo, 0xFFF48FB1, IconStyle.Themed, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFF9A5D78, 0xFF5A344E),
     ThemePreset(R.string.theme_forest, FontChoice.Lexend, ClockStyle.Stacked, 0xFF7FE0B5, IconStyle.Squircle, TextColorChoice.Cream, LabelWeight.Normal, 0.4f, 0xFF2F5D45, 0xFF0F2419),
-    ThemePreset(R.string.theme_ocean, FontChoice.Urbanist, ClockStyle.Thin, 0xFF8EC9FF, IconStyle.Inverted, TextColorChoice.White, LabelWeight.Light, 0.35f, 0xFF1F5E8C, 0xFF0A1D2E),
+    ThemePreset(R.string.theme_ocean, FontChoice.Urbanist, ClockStyle.Thin, 0xFF8EC9FF, IconStyle.Themed, TextColorChoice.White, LabelWeight.Light, 0.35f, 0xFF1F5E8C, 0xFF0A1D2E),
     ThemePreset(R.string.theme_retro, FontChoice.JetBrainsMono, ClockStyle.Pill, 0xFFF5E07A, IconStyle.Grayscale, TextColorChoice.Cream, LabelWeight.Medium, 0.5f, 0xFF5A4B2A, 0xFF1E1A10),
     ThemePreset(R.string.theme_editorial, FontChoice.Playfair, ClockStyle.DateFirst, 0xFFF2B880, IconStyle.Default, TextColorChoice.Cream, LabelWeight.Normal, 0.45f, 0xFF4A3426, 0xFF160F0A),
     ThemePreset(R.string.theme_sunset, FontChoice.Comfortaa, ClockStyle.Split, 0xFFFF8A7A, IconStyle.Themed, TextColorChoice.White, LabelWeight.Bold, 0.3f, 0xFFE0785F, 0xFF4A1F2E),
@@ -110,7 +110,7 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(ThemePresets) { preset ->
             val selected = preset.applyTo(settings) == settings
-            ThemeCard(preset, selected, now) {
+            ThemeCard(preset, settings, selected, now) {
                 haptics?.click()
                 viewModel.updateSettings { preset.applyTo(it) }
             }
@@ -119,7 +119,7 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel) {
 }
 
 @Composable
-private fun ThemeCard(preset: ThemePreset, selected: Boolean, now: LocalDateTime, onApply: () -> Unit) {
+private fun ThemeCard(preset: ThemePreset, settings: Settings, selected: Boolean, now: LocalDateTime, onApply: () -> Unit) {
     val family = remember(preset.font) { preset.font.toFontFamily() }
     val accent = preset.accent?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
     val text = when (preset.textColor) {
@@ -145,6 +145,8 @@ private fun ThemeCard(preset: ThemePreset, selected: Boolean, now: LocalDateTime
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = accent, onPrimary = Color(0xFF161616))) {
                 CompositionLocalProvider(
                     LocalContentColor provides text,
+                    // The clock as the theme leaves it, not with the tones in use now.
+                    LocalSettings provides preset.applyTo(settings),
                     LocalTextStyle provides TextStyle(fontFamily = family, color = text),
                 ) {
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
@@ -179,8 +181,10 @@ private fun PresetIcon(style: IconStyle, look: IconLook, accent: Color, text: Co
             Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
         }
         IconStyle.Glyph -> Box(modifier.border(BorderStroke(1.5.dp, text), RoundedCornerShape(5.dp)))
-        IconStyle.Squircle -> Box(modifier.clip(RoundedCornerShape(5.dp)).background(accent.copy(alpha = 0.6f)))
-        IconStyle.Inverted -> Box(modifier.clip(CircleShape).background(accent))
+        IconStyle.Squircle -> Box(modifier.clip(RoundedCornerShape(5.dp)).background(accent))
+        IconStyle.Inverted -> Box(modifier.clip(CircleShape).background(Color(0xFF161616)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).clip(RoundedCornerShape(3.dp)).background(accent))
+        }
         IconStyle.Line -> {
             val circle = when (look.shade) {
                 IconShade.Vivid -> accent
@@ -196,7 +200,7 @@ private fun PresetIcon(style: IconStyle, look: IconLook, accent: Color, text: Co
                 .background(if (look.filled) text.copy(alpha = 0.38f) else Color.Transparent, RoundedCornerShape(4.dp))
                 .border(BorderStroke(if (look.weight == IconWeight.Bold) 2.dp else 1.dp, text), RoundedCornerShape(4.dp))
         )
-        IconStyle.Themed -> Box(modifier.clip(CircleShape).background(accent.copy(alpha = 0.55f)))
+        IconStyle.Themed -> Box(modifier.clip(CircleShape).background(accent))
         IconStyle.Grayscale -> Box(modifier.clip(CircleShape).background(Color(0xFF9E9E9E)))
         IconStyle.None -> Unit
         else -> Box(

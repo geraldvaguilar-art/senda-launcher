@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -71,6 +73,7 @@ import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.FontChoice
 import app.senda.launcher.data.IconStyle
 import app.senda.launcher.data.Settings
+import app.senda.launcher.data.SimpleBackground
 import app.senda.launcher.data.SimpleMode
 import app.senda.launcher.data.TextColorChoice
 import java.time.Instant
@@ -83,6 +86,16 @@ private class SimpleColors(val background: Color, val text: Color, val button: C
 
 private val DarkColors = SimpleColors(Color(0xFF0B1F28), Color.White, Color(0xFFB5EE8E), Color(0xFF0C2420))
 private val LightColors = SimpleColors(Color(0xFFF7F8F0), Color(0xFF101614), Color(0xFF123C3A), Color.White)
+private val Yellow = Color(0xFFFFEB3B)
+
+/** [list]: a page full of names, which needs a darker wallpaper than the home screen. */
+private fun SimpleMode.colors(list: Boolean): SimpleColors = when (background) {
+    SimpleBackground.Dark -> DarkColors
+    SimpleBackground.Light -> LightColors
+    SimpleBackground.Wallpaper ->
+        SimpleColors(Color.Black.copy(alpha = if (list) maxOf(dimming, 0.7f) else dimming), Color.White, DarkColors.button, DarkColors.onButton)
+    SimpleBackground.Contrast -> (if (yellow) Yellow else Color.White).let { SimpleColors(Color.Black, it, it, Color.Black) }
+}
 
 /** How long the clock has to be held to open the settings: too long to happen by accident. */
 private const val HOLD_MS = 5000L
@@ -111,17 +124,20 @@ fun SimpleLauncher(viewModel: LauncherViewModel, settings: Settings) {
     LaunchedEffect(homePresses) { page = SimplePage.Home }
     BackHandler { page = SimplePage.Home }
 
-    val light = mode.light && page != SimplePage.Settings
+    val inSettings = page == SimplePage.Settings
+    val light = mode.background == SimpleBackground.Light && !inSettings
+    val colors = if (inSettings) DarkColors else mode.colors(list = page == SimplePage.AllApps)
     LightSystemBars(light)
     SendaTheme(settings.forSimpleMode(light)) {
-        // Flat colours need no shadow, and very large system text would not fit.
+        // Only the wallpaper needs a shadow under the text, and very large system text would not fit.
         val density = LocalDensity.current
         CompositionLocalProvider(
             LocalDensity provides Density(density.density, density.fontScale.coerceIn(1f, 1.3f)),
-            LocalTextStyle provides
-                LocalTextStyle.current.copy(shadow = null),
+            LocalContentColor provides colors.text,
+            LocalTextStyle provides LocalTextStyle.current.let {
+                if (mode.background == SimpleBackground.Wallpaper && !inSettings) it else it.copy(shadow = null)
+            },
         ) {
-            val colors = if (light) LightColors else DarkColors
             Box(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
                 when (page) {
                     SimplePage.Home -> SimpleHome(
@@ -129,7 +145,7 @@ fun SimpleLauncher(viewModel: LauncherViewModel, settings: Settings) {
                         onAllApps = { page = SimplePage.AllApps },
                         onSettings = { page = SimplePage.Settings },
                     )
-                    SimplePage.AllApps -> SimpleAllApps(colors, viewModel, onHome = { page = SimplePage.Home })
+                    SimplePage.AllApps -> SimpleAllApps(mode, colors, viewModel, onHome = { page = SimplePage.Home })
                     SimplePage.Settings -> SimpleModeScreen(viewModel, onClose = { page = SimplePage.Home })
                 }
             }
@@ -166,17 +182,24 @@ private fun SimpleHome(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)
-            ) {
-                SimpleClock(now, onHold = onSettings)
-                Spacer(Modifier.size(14.dp))
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val big = apps.size <= 4
-                apps.forEach { SimpleRow(it, viewModel, if (big) 68 else 54, if (big) 30 else 26) }
+                val icon = (if (big) 68 else 54) * mode.textSize.factor
+                val text = (if (big) 30 else 26) * mode.textSize.factor
+                // Tall screens and few apps leave room: the rows grow to use part of it.
+                val clock = clockHeight(maxWidth - 40.dp) + with(LocalDensity.current) { 38.sp.toDp() } + 46.dp
+                val room = (maxHeight - clock) / apps.size.coerceAtLeast(1)
+                val grow = (room / (icon + 16f).dp).coerceIn(1f, 1.15f)
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp)
+                ) {
+                    SimpleClock(now, onHold = onSettings)
+                    Spacer(Modifier.size(14.dp))
+                    apps.forEach { SimpleRow(it, viewModel, icon * grow, text * grow) }
+                }
             }
             // Without this button and without apps there would be no way to open anything.
             if (mode.showAllApps || apps.isEmpty()) {
@@ -190,6 +213,11 @@ private fun SimpleHome(
         }
     }
 }
+
+/** Size of the clock's text: a share of the width, whatever the text size of the phone. */
+private fun clockSize(width: Dp) = (width * 0.27f).coerceAtMost(104.dp)
+
+private fun clockHeight(width: Dp) = clockSize(width) * 1.37f
 
 /** True if the finger is still on the screen after that time. */
 private suspend fun AwaitPointerEventScope.held(time: Long): Boolean = withTimeoutOrNull(time) {
@@ -235,10 +263,10 @@ private fun SimpleClock(now: LocalDateTime, onHold: () -> Unit) {
             }
     ) {
         BoxWithConstraints {
-            // A share of the width, whatever the text size of the phone.
-            val size = with(LocalDensity.current) { (maxWidth * 0.27f).coerceAtMost(104.dp).toSp() }
+            val size = with(LocalDensity.current) { clockSize(maxWidth).toSp() }
             val text = LocalContentColor.current
-            Row {
+            // The digits carry some space on their left, which at this size would show next to the date.
+            Row(Modifier.offset(x = clockSize(maxWidth) * -0.05f)) {
                 Text(
                     now.format(clock),
                     modifier = Modifier.alignByBaseline(),
@@ -271,7 +299,7 @@ private fun SimpleClock(now: LocalDateTime, onHold: () -> Unit) {
 }
 
 @Composable
-private fun SimpleRow(app: AppInfo, viewModel: LauncherViewModel, iconSize: Int, textSize: Int) {
+private fun SimpleRow(app: AppInfo, viewModel: LauncherViewModel, iconSize: Float, textSize: Float) {
     val haptics = LocalHaptics.current
     val settings = LocalSettings.current
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
@@ -317,7 +345,7 @@ private fun SimpleRow(app: AppInfo, viewModel: LauncherViewModel, iconSize: Int,
 }
 
 @Composable
-private fun SimpleAllApps(colors: SimpleColors, viewModel: LauncherViewModel, onHome: () -> Unit) {
+private fun SimpleAllApps(mode: SimpleMode, colors: SimpleColors, viewModel: LauncherViewModel, onHome: () -> Unit) {
     val apps by viewModel.apps.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -333,7 +361,7 @@ private fun SimpleAllApps(colors: SimpleColors, viewModel: LauncherViewModel, on
                     fontWeight = FontWeight.Bold,
                 )
             }
-            items(apps, key = { it.key }) { SimpleRow(it, viewModel, 58, 27) }
+            items(apps, key = { it.key }) { SimpleRow(it, viewModel, 58 * mode.textSize.factor, 27 * mode.textSize.factor) }
         }
         BigButton(stringResource(R.string.simple_go_home), colors, onHome)
     }
@@ -356,6 +384,14 @@ private fun BigButton(text: String, colors: SimpleColors, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = colors.onButton, textAlign = TextAlign.Center)
+        Text(
+            text,
+            fontSize = 28.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.onButton,
+            textAlign = TextAlign.Center,
+            style = LocalTextStyle.current.copy(shadow = null),
+        )
     }
 }

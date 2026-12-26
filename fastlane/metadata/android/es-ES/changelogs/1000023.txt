@@ -1,0 +1,5 @@
+* Modo sencillo: usa tu fondo de pantalla, elige el tamaño de la letra o ponlo en alto contraste, con letra blanca o amarilla
+* Los iconos y los nombres crecen cuando sobra espacio en la pantalla
+* Las muestras de relojes y temas se ven bien y enseñan los colores que van a quedar
+* Los iconos temáticos invertidos ahora sí se ven al revés, y los botones elegidos van con tu color
+* Algunos iconos temáticos salían corridos y con rayitas sueltas

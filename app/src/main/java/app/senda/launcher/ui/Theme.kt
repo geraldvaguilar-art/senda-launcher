@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -93,6 +94,9 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
             onPrimary = Color(0xFF161616),
             primaryContainer = accent,
             onPrimaryContainer = Color(0xFF161616),
+            // Selected chips and the empty part of the sliders, in a dark tone of the same colour.
+            secondaryContainer = lerp(accent, Color.Black, 0.55f),
+            onSecondaryContainer = Color.White,
         )
     } ?: base
     val family = remember(settings.font, settings.customFontPath) {

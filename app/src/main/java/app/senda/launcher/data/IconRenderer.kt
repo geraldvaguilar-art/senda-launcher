@@ -43,7 +43,12 @@ object IconRenderer {
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
         IconStyle.Glyph -> compose(glyphOrDrawing(icon, size, drawings), size, null, colors.text, fill = 0.78f, squircle = false)
-        IconStyle.Inverted -> compose(glyphOrDrawing(icon, size, drawings), size, colors.accent, colors.onAccent, fill = 0.56f, squircle = false)
+        IconStyle.Inverted -> {
+            // With a chosen accent the themed circle already has that colour, so the inverse is a dark one.
+            val swap = colors.background == colors.accent
+            val circle = if (swap) colors.onAccent else colors.accent
+            compose(glyphOrDrawing(icon, size, drawings), size, circle, if (swap) colors.accent else colors.onAccent, fill = 0.56f, squircle = false)
+        }
         IconStyle.Squircle -> compose(glyphOrDrawing(icon, size, drawings), size, colors.background, colors.glyph, fill = 0.56f, squircle = true)
         else -> compose(glyphOrDrawing(icon, size, drawings), size, colors.background, colors.glyph, fill = 0.56f, squircle = false)
     }
@@ -361,8 +366,52 @@ object IconRenderer {
                 out[i] = if (useCut) cut[i] else Color.argb(Color.alpha(px[i]), 255, 255, 255)
             }
         }
+        dropStrays(out, w, h)
         return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
     }
+
+    /**
+     * Erases tiny marks that lie outside the drawing itself, such as a slogan under a logo. At this size they
+     * are only a smudge, and they push the drawing off centre. Small parts inside the drawing are kept.
+     */
+    private fun dropStrays(px: IntArray, w: Int, h: Int) {
+        val label = IntArray(w * h)
+        val queue = IntArray(w * h)
+        val areas = mutableListOf(0)
+        val boxes = mutableListOf(Rect())
+        for (start in px.indices) {
+            if (label[start] != 0 || Color.alpha(px[start]) <= 40) continue
+            val id = areas.size
+            val box = Rect(w, h, 0, 0)
+            var count = 1
+            var head = 0
+            queue[0] = start
+            label[start] = id
+            while (head < count) {
+                val i = queue[head++]
+                val x = i % w
+                val y = i / w
+                box.set(minOf(box.left, x), minOf(box.top, y), maxOf(box.right, x + 1), maxOf(box.bottom, y + 1))
+                for (ny in maxOf(0, y - 1)..minOf(h - 1, y + 1)) for (nx in maxOf(0, x - 1)..minOf(w - 1, x + 1)) {
+                    val n = ny * w + nx
+                    if (label[n] == 0 && Color.alpha(px[n]) > 40) { label[n] = id; queue[count++] = n }
+                }
+            }
+            areas += count
+            boxes += box
+        }
+        val largest = areas.max()
+        val main = Rect()
+        for (id in 1 until areas.size) if (areas[id] >= largest * STRAY) main.union(boxes[id])
+        for (i in px.indices) {
+            val id = label[i]
+            // Fainter pixels were not measured: outside the drawing they are leftovers too.
+            if (id == 0 && !main.contains(i % w, i / w) || id != 0 && areas[id] < largest * STRAY && !Rect.intersects(main, boxes[id])) px[i] = 0
+        }
+    }
+
+    /** Below this part of the largest shape, a shape is a small mark. */
+    private const val STRAY = 0.08f
 
     private fun compose(mask: Bitmap, size: Int, background: Int?, glyph: Int, fill: Float, squircle: Boolean): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

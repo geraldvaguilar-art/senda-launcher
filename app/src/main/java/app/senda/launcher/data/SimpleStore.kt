@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** What is behind the simple home screen. Wallpaper: the phone's own, darkened. Contrast: pure black. */
+enum class SimpleBackground { Dark, Light, Wallpaper, Contrast }
+
+enum class SimpleTextSize(val factor: Float) { Big(1f), Bigger(1.2f), Huge(1.4f) }
+
 /** The simple home screen: big text and a few apps. Kept apart so the normal home screen is never touched. */
 data class SimpleMode(
     val enabled: Boolean = false,
@@ -14,17 +19,27 @@ data class SimpleMode(
     /** No settings button on the screen: they open by holding the clock. */
     val locked: Boolean = true,
     val showAllApps: Boolean = true,
-    val light: Boolean = false,
+    val background: SimpleBackground = SimpleBackground.Dark,
+    /** How much the wallpaper is darkened, so the text can be read on it. */
+    val dimming: Float = 0.5f,
+    /** Yellow text instead of white on the high contrast background. */
+    val yellow: Boolean = false,
+    val textSize: SimpleTextSize = SimpleTextSize.Big,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("enabled", enabled)
         .put("locked", locked)
         .put("all_apps", showAllApps)
-        .put("light", light)
+        .put("background", background.name)
+        .put("dimming", dimming.toDouble())
+        .put("yellow", yellow)
+        .put("text_size", textSize.name)
         .apply { if (apps != null) put("apps", JSONArray(apps)) }
 
     companion object {
         const val MAX_APPS = 6
+        const val MIN_DIMMING = 0.2f
+        const val MAX_DIMMING = 0.85f
 
         /** Missing values, or values of the wrong type, get the default. */
         fun fromJson(json: JSONObject): SimpleMode {
@@ -37,7 +52,13 @@ data class SimpleMode(
                 },
                 locked = flag("locked", d.locked),
                 showAllApps = flag("all_apps", d.showAllApps),
-                light = flag("light", d.light),
+                // Up to 1.0.22 there was only a switch for the light background.
+                background = SimpleBackground.entries.find { it.name == json.opt("background") }
+                    ?: if (flag("light", false)) SimpleBackground.Light else d.background,
+                dimming = (json.opt("dimming") as? Number)?.toFloat()?.takeIf { it.isFinite() }
+                    ?.coerceIn(MIN_DIMMING, MAX_DIMMING) ?: d.dimming,
+                yellow = flag("yellow", d.yellow),
+                textSize = SimpleTextSize.entries.find { it.name == json.opt("text_size") } ?: d.textSize,
             )
         }
     }

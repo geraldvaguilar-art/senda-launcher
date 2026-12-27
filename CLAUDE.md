@@ -63,6 +63,6 @@ Para la 1.0.24:
 Por comprobar en un teléfono:
 
 - Modo sencillo con TalkBack.
-- Que el icono de Banca Móvil salga centrado y sin rayitas en los estilos temáticos.
+- Que los iconos con rayitas en el borde salgan limpios y centrados en los estilos temáticos.
 
 Ideas sin fecha: más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.

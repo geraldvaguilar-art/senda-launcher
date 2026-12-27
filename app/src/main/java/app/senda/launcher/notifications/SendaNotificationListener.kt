@@ -57,6 +57,20 @@ object NotificationStore {
     }
 }
 
+/**
+ * Whether this is the controls of a player and not a message. Players only mark theirs as ongoing
+ * while they play, so a paused video would otherwise look like any other notification.
+ */
+internal fun Notification.isMediaPlayer(): Boolean =
+    category == Notification.CATEGORY_TRANSPORT ||
+        extras.containsKey(Notification.EXTRA_MEDIA_SESSION) ||
+        extras.getString(Notification.EXTRA_TEMPLATE) in MEDIA_TEMPLATES
+
+private val MEDIA_TEMPLATES = setOf(
+    Notification.MediaStyle::class.java.name,
+    Notification.DecoratedMediaCustomViewStyle::class.java.name,
+)
+
 class SendaNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
@@ -81,7 +95,7 @@ class SendaNotificationListener : NotificationListenerService() {
     private fun rebuild() {
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         val result = active
-            .filter { !it.isOngoing && it.packageName != packageName }
+            .filter { !it.isOngoing && it.packageName != packageName && !it.notification.isMediaPlayer() }
             .groupBy { AppInfo.notificationKey(it.packageName, it.user) }
             .mapNotNull { (appKey, list) ->
                 val isSummary = { sbn: StatusBarNotification ->

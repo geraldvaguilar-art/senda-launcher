@@ -29,6 +29,7 @@ Todos los APK se firman con la misma clave, guardada en los secretos `KEYSTORE*`
 
 - En español, a nombre de `geraldvaguilar-art` con su correo `noreply` de GitHub, nunca con uno personal.
 - Directo a `main`, sin pull request, salvo que lo pidan.
+- No fusionar un pull request sin revisar antes que el commit no quede con un correo personal.
 - `[skip ci]` sirve para cambios que no tocan la app ni `docs/`. Con `docs/` no lo uses, porque puede frenar la página.
 
 ## Probar
@@ -60,7 +61,7 @@ Para la 1.0.24:
 
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
-Encontrado en la revisión del 27-12-2026, sin hacer (el dueño elige qué va):
+Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24, cuando el dueño diga que empecemos:
 
 - La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).
 - En inglés, la fuente del sistema se llama «Sistema» (`data/Settings.kt`).
@@ -73,7 +74,6 @@ Encontrado en la revisión del 27-12-2026, sin hacer (el dueño elige qué va):
 Para el dueño (fuera del código):
 
 - Verificación de desarrolladores de Android: desde 2027 los teléfonos certificados de todo el mundo la exigirán, también para APK de GitHub (ya rige en Brasil, Indonesia, Singapur y Tailandia). https://developer.android.com/developer-verification
-- El commit de la fusión del PR #1 quedó con un correo personal, visible en el repositorio público. Activar en GitHub «Keep my email addresses private».
 
 Por comprobar en un teléfono:
 

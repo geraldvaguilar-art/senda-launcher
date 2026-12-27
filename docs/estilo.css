@@ -48,7 +48,7 @@ nav .marca{font-weight:700;margin-right:auto;font-size:18px}nav .marca img{width
 .iconos img{width:100%;margin-top:40px}
 .sencillo{background:#f5c9a4;color:var(--tinta)}
 .sencillo .dentro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
-.sencillo h2+p{margin-top:16px;font-size:19px}.sencillo .puntos p{color:#3d3a30}.sencillo .como{margin-top:30px;padding-top:22px;border-top:2px solid #0c242033}
+.sencillo h2~p:not(.como){margin-top:16px;font-size:19px}.sencillo .puntos p{color:#3d3a30}.sencillo .como{margin-top:30px;padding-top:22px;border-top:2px solid #0c242033}
 .pareja{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);align-items:start}
 .pareja .telefono{width:100%;max-width:290px;border-radius:34px;padding:7px;box-shadow:inset 0 0 0 2px #38505c}.pareja img{border-radius:27px}.pareja .telefono+.telefono{margin-top:44px}
 .extras{background:var(--fondo)}

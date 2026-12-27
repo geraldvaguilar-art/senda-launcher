@@ -10,8 +10,8 @@ Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recog
   <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Descargar-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Descargar Senda"></a>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/github/downloads/geraldvaguilar-art/senda-launcher/total?label=descargas&color=123C3A" alt="Descargas totales">
-  <img src="https://img.shields.io/github/v/release/geraldvaguilar-art/senda-launcher?label=versi%C3%B3n&color=123C3A" alt="Última versión">
+  <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/descargas-es.svg" alt="Descargas totales">
+  <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/version-es.svg" alt="Última versión">
 </p>
 
 <p align="center">

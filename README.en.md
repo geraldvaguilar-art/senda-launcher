@@ -10,8 +10,8 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
   <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Download-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Download Senda"></a>
 </p>
 <p align="center">
-  <img src="https://img.shields.io/github/downloads/geraldvaguilar-art/senda-launcher/total?label=downloads&color=123C3A" alt="Total downloads">
-  <img src="https://img.shields.io/github/v/release/geraldvaguilar-art/senda-launcher?label=version&color=123C3A" alt="Latest version">
+  <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/descargas-en.svg" alt="Total downloads">
+  <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/version-en.svg" alt="Latest version">
 </p>
 
 <p align="center">

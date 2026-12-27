@@ -25,6 +25,10 @@ Un push a `main` publica si no existe un release `v<versionName>`. Con la misma 
 
 Todos los APK se firman con la misma clave, guardada en los secretos `KEYSTORE*` de Actions. No la cambies ni la regeneres: las actualizaciones dejarían de instalarse.
 
+## Contador del README
+
+`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones.
+
 ## Commits
 
 - En español, a nombre de `geraldvaguilar-art` con su correo `noreply` de GitHub, nunca con uno personal.

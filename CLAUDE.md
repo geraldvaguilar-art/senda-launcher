@@ -60,6 +60,21 @@ Para la 1.0.24:
 
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
+Encontrado en la revisión del 27-12-2026, sin hacer (el dueño elige qué va):
+
+- La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).
+- En inglés, la fuente del sistema se llama «Sistema» (`data/Settings.kt`).
+- Al cambiar el idioma del teléfono, los nombres de las apps seguirían en el anterior hasta que Senda se reinicie. Visto en el código (`data/AppRepository.kt`), sin probar.
+- Kotlin 2.3.21 tiene un fallo grave al compilar, CVE-2026-53914 (caché de compilación manipulada). Riesgo bajo aquí; subir a 2.4.20 o más.
+- Dependencias atrasadas: AGP 8.13.2 (hay 9.5), Gradle 9.4.0 (9.9.4), Compose BOM 2026.02.01 (2026.12.00), core 1.18.0 (1.20.0), activity 1.12.4 (1.13.1), lifecycle 2.10.0 (2.11.1). Subir con pruebas, no justo antes de publicar.
+- Actions avisa que `checkout`, `setup-java`, `upload-artifact` y `setup-gradle` v4 usan Node 20, ya retirado; `setup-java` v4 ya no recibe cambios.
+- Antes de usar `targetSdk` 37: límite de memoria de los widgets, sin bloqueo de giro en tablets y revisar `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`.
+
+Para el dueño (fuera del código):
+
+- Verificación de desarrolladores de Android: desde 2027 los teléfonos certificados de todo el mundo la exigirán, también para APK de GitHub (ya rige en Brasil, Indonesia, Singapur y Tailandia). https://developer.android.com/developer-verification
+- El commit de la fusión del PR #1 quedó con un correo personal, visible en el repositorio público. Activar en GitHub «Keep my email addresses private».
+
 Por comprobar en un teléfono:
 
 - Modo sencillo con TalkBack.

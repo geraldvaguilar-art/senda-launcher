@@ -9,6 +9,14 @@ from pathlib import Path
 # Anchos aproximados en px de Verdana a 11 px. textLength ajusta la diferencia.
 ANCHOS = {".": 4, " ": 4, "i": 3, "l": 3, "1": 7, "r": 5, "s": 6, "v": 7, "c": 6, "w": 9}
 
+# Descargas de los releases viejos que borra el dueño (28-12-2026), para que el total no baje.
+# Solo se suman si el release ya no está publicado.
+BORRADOS = {
+    "v1.0.2": 3, "v1.0.3": 2, "v1.0.4": 2, "v1.0.5": 2, "v1.0.6": 3,
+    "v1.0.7": 2, "v1.0.8": 1, "v1.0.9": 2, "v1.0.10": 3, "v1.0.11": 2,
+    "v1.0.12": 2, "v1.0.13": 2, "v1.0.14": 2, "v1.0.15": 4,
+}
+
 
 def ancho(texto):
     return sum(ANCHOS.get(c, 7) for c in texto)
@@ -37,7 +45,9 @@ def main():
     releases = [r for pagina in json.load(open(sys.argv[1])) for r in pagina if not r["draft"]]
     if not releases:
         sys.exit("Sin releases: se conserva el contador anterior.")
-    total = str(sum(a["download_count"] for r in releases for a in r["assets"]))
+    publicados = {r["tag_name"] for r in releases}
+    descargas = sum(a["download_count"] for r in releases for a in r["assets"])
+    total = str(descargas + sum(n for v, n in BORRADOS.items() if v not in publicados))
     version = next(r["tag_name"] for r in releases if not r["prerelease"])
     carpeta = Path(sys.argv[2])
     carpeta.mkdir(parents=True, exist_ok=True)

@@ -1,9 +1,11 @@
 package app.senda.launcher.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,10 +16,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Icon
@@ -39,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.CalendarEvent
@@ -68,6 +75,7 @@ fun HomeContent(
 ) {
     val haptics = LocalHaptics.current
     val content = LocalContentColor.current
+    val showAddApps by viewModel.showAddApps.collectAsStateWithLifecycle()
     val time by rememberCurrentTime()
     val now = LocalDateTime.ofInstant(Instant.ofEpochMilli(time), ZoneId.systemDefault())
     LaunchedEffect(time) { viewModel.refreshCalendar() }
@@ -163,6 +171,9 @@ fun HomeContent(
                             labelSize = 18.sp,
                         )
                     }
+                    if (showAddApps && favorites.isNotEmpty() && !customizing) {
+                        AddAppsRow(onAdd = { haptics?.tick(); onEditFavorites() }, onClose = viewModel::hideAddApps)
+                    }
 
                     if (!customizing) {
                         Spacer(Modifier.height(8.dp))
@@ -190,6 +201,32 @@ fun HomeContent(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Shows new users how to put more apps here. It goes away once they do, or with the cross. */
+@Composable
+private fun AddAppsRow(onAdd: () -> Unit, onClose: () -> Unit) {
+    val content = LocalContentColor.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onAdd)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(50.dp * LocalSettings.current.iconScale).padding(3.dp)
+                    .border(1.5.dp, content.copy(alpha = 0.6f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Filled.Add, null, tint = content) }
+            Text(stringResource(R.string.add_apps), Modifier.padding(start = 16.dp), fontSize = 18.sp, color = content.copy(alpha = 0.85f))
+        }
+        IconButton(onClick = onClose) {
+            Icon(Icons.Filled.Close, stringResource(R.string.add_apps_close), tint = content.copy(alpha = 0.7f))
         }
     }
 }

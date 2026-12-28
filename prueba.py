@@ -80,7 +80,11 @@ def clockbox():
     global CY
     e=[x for x in nodes() if re.match(r'\d+:\d\d$',x.get('text') or '')]
     a,b,c,d=box(e[0]); CY=(b+d)//2; return e[0]
-def fresh():
+EN.update({'¿Qué fondo de pantalla quieres?':'Which wallpaper do you want?','Mi imagen actual':'My current one','La de Senda':'Senda\'s','Agregar apps':'Add apps','Quitar esta fila':'Hide this row','Senda clara':'Senda light','La del tema':'The one of the theme','Continuar':'Continue','Imagen de fondo':'Wallpaper picture','Dibujos de línea a color':'Colored line drawings','Configuración':'Settings'})
+def fresh(ask=False):
+    fresh0(); time.sleep(2)
+    if not ask and see('Mi imagen actual'): tap('Mi imagen actual')
+def fresh0():
     sh(f'pm clear {P}')
     if int(API)>=33: sh(f'cmd locale set-app-locales {P} --locales es')
     sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
@@ -101,7 +105,58 @@ try:
         if int(API)>=33: sh(f"cmd locale set-app-locales {P} --locales ''")
     def arriba():
         sh(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.25)} 250'); time.sleep(2)
-    if PARTE=='cambios':
+    def ajustes_guardados(): return re.sub(r'\s+',' ',pref('senda_settings'))
+    def favs(): return [x for x in __import__('html').unescape((re.search(r'name="favorites">(.*?)</string>',pref('senda'),re.S) or [0,''])[1]).split('\n') if x]
+    if PARTE=='actualiza':
+        A='adb install -r -d app/build/outputs/apk/debug/*.apk'
+        def limpio(): sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
+        for caso in ('sin tocar nada','con ajustes propios'):
+            print('ARCHIVO',subprocess.run(f'adb uninstall {P}; adb install /tmp/old.apk',shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); fresh(); limpio()
+            for _ in range(3):
+                if see('Ahora no'): tap('Ahora no')
+            if caso!='sin tocar nada':
+                customize(); tap('Temas'); time.sleep(1); tap('Burbuja'); time.sleep(1); sh('input keyevent BACK'); home()
+            home(); a=(ajustes_guardados(),favs()); ta=texts(); shot('antes',True)
+            print('ARCHIVO',subprocess.run(A,shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
+            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.25' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta ni fila',not see('Mi imagen actual') and not see('Agregar apps'),tb)
+            ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
+            q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
+        sh(f'pm clear {P}')
+    elif PARTE=='senda':
+        fresh(True); ok('pregunta el fondo',see('¿Qué fondo de pantalla quieres?'),texts()); shot('pregunta',True)
+        tap('Mi imagen actual'); time.sleep(2); ok('no vuelve a preguntar',not see('Mi imagen actual')); shot('inicio',True); f=favs(); print('ARCHIVO favoritas',f,texts()); ok('trae favoritas',4<=len(f)<=6 and len(set(f))==len(f),f)
+        ok('tema Senda guardado','name="clock_style">Senda' in pref('senda_settings') and 'name="icon_style">Senda' in pref('senda_settings'),pref('senda_settings'))
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        shot('inicio_sin_avisos',True); ok('fila Agregar apps',see('Agregar apps'),texts()); sh(f'am force-stop {P}'); home(); time.sleep(3); ok('sigue tras reiniciar',see('Agregar apps') and not see('Mi imagen actual'),texts())
+        tap('Agregar apps'); time.sleep(1.5); shot('editor'); e=[x for x in nodes() if x.get('checkable')=='true' and x.get('checked')=='false' and box(x)[3]<H*.9]; print('ARCHIVO casillas',len(e))
+        sh(f'input tap {W//2} {int(H*.8)}'); time.sleep(1); home(); ok('se va al editar',(favs()!=f)==(not see('Agregar apps')),(favs(),f)); print('ARCHIVO cambio',favs()!=f)
+        arriba(); shot('todas',True); home()
+        customize(); tap('Iconos'); time.sleep(1.5); shot('iconos',True); tap('Dibujos de línea a color'); time.sleep(1); shot('linea',True); home(); arriba(); shot('linea_todas',True); home()
+        customize(); tap('Reloj'); time.sleep(1.5); shot('relojes',True); home()
+        customize(); tap('Temas'); time.sleep(1.5); shot('temas',True); tap('Senda clara'); time.sleep(1); ok('sección de fondo',see('Imagen de fondo'),texts())
+        for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
+        tap('La del tema'); time.sleep(1); shot('temas_claro',True); w0=sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="'); tap('Continuar'); time.sleep(5); shot('recorte',True); print('ARCHIVO arriba',top(),texts())
+        ok('abre algo del sistema',P+'/' not in top(),top())
+        for t in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
+            if see(t): tap(t); time.sleep(3); break
+        shot('recorte2'); print('ARCHIVO',texts()); 
+        for t in ('Home screen','Pantalla principal','Pantalla de inicio','Home and lock screens','Pantalla principal y de bloqueo'):
+            if see(t): tap(t); time.sleep(4); break
+        home(); time.sleep(3); shot('claro',True); print('ARCHIVO fondo',w0,sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="')); arriba(); shot('claro_todas',True); home(); customize(); shot('claro_personalizar'); tap('Más'); time.sleep(1); shot('claro_ajustes'); home()
+        fresh(True); tap('La de Senda'); time.sleep(5); shot('recorte_oscuro'); ok('abre el del sistema',P+'/' not in top(),top())
+        for t in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
+            if see(t): tap(t); time.sleep(3); break
+        for t in ('Home screen','Pantalla principal','Pantalla de inicio','Home and lock screens','Pantalla principal y de bloqueo'):
+            if see(t): tap(t); time.sleep(4); break
+        home(); time.sleep(2); shot('oscuro_avisos',True)
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        shot('oscuro',True); arriba(); shot('oscuro_todas',True); home()
+        sh('settings put system time_12_24 12; settings put system font_scale 1.3; wm size 720x1280; wm density 320'); time.sleep(3); home(); time.sleep(2); shot('chico',True)
+        fresh(True); shot('chico_pregunta',True); sh('input keyevent BACK'); time.sleep(1); ok('atrás deja la suya',not see('Mi imagen actual')); shot('chico_nuevo',True)
+        sh('wm size reset; wm density reset; settings put system font_scale 1.0'); time.sleep(3); home(); tap('Ver'); tap('Activar el modo sencillo'); time.sleep(1); home(); shot('sencillo',True)
+    elif PARTE=='cambios':
         sh(f'pm grant {P} android.permission.READ_CALENDAR')
         C="content://com.android.calendar"
         print('ARCHIVO',sh(f"content insert --uri '{C}/calendars?caller_is_syncadapter=true&account_name=p&account_type=LOCAL' --bind account_name:s:p --bind account_type:s:LOCAL --bind name:s:p --bind calendar_displayName:s:p --bind visible:i:1 --bind sync_events:i:1 --bind ownerAccount:s:p --bind calendar_access_level:i:700 2>&1"))

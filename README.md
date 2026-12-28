@@ -66,6 +66,7 @@ Requiere Android 8.0 o superior.
 
 Senda sigue en desarrollo. Esto es lo próximo, sin fechas:
 
+- Un tema, un reloj y unos iconos propios de Senda.
 - Prueba completa del modo sencillo con TalkBack, el lector de pantalla de Android.
 - Más dibujos propios para los iconos de las apps.
 

@@ -54,6 +54,7 @@ https://github.com/geraldvaguilar-art/senda-launcher
 
 Senda is under active development. Coming up, with no set dates:
 
+- A theme, a clock and icons of Senda's own.
 - A full test of the simple mode with TalkBack, Android's screen reader.
 - More of Senda's own drawings for app icons.
 

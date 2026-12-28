@@ -234,4 +234,22 @@
     <string name="simple_has_news">Tiene avisos nuevos</string>
     <string name="banner_simple_title">¿Es para una persona mayor? Prueba el modo sencillo, con letra grande y pocas apps</string>
     <string name="banner_simple_action">Ver</string>
+    <string name="theme_original">Original</string>
+    <string name="theme_senda_light">Senda clara</string>
+    <string name="icons_senda">Senda</string>
+    <string name="text_color_green">Verde</string>
+    <string name="theme_wallpaper">Imagen de fondo</string>
+    <string name="theme_wallpaper_keep">Dejar la que tengo</string>
+    <string name="theme_wallpaper_keep_hint">No cambia nada</string>
+    <string name="theme_wallpaper_theme">La del tema</string>
+    <string name="theme_wallpaper_theme_hint">Tu teléfono te pide confirmar antes de ponerla</string>
+    <string name="theme_wallpaper_other">Elegir otra imagen</string>
+    <string name="theme_wallpaper_other_hint">De tu teléfono o su galería</string>
+    <string name="theme_wallpaper_apply">Continuar</string>
+    <string name="first_wallpaper_title">¿Qué fondo de pantalla quieres?</string>
+    <string name="first_wallpaper_mine">Mi imagen actual</string>
+    <string name="first_wallpaper_senda">La de Senda</string>
+    <string name="first_wallpaper_hint">Puedes cambiarlo después en Temas.</string>
+    <string name="add_apps">Agregar apps</string>
+    <string name="add_apps_close">Quitar esta fila</string>
 </resources>

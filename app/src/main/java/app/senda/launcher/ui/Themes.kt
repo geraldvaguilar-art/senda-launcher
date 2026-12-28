@@ -1,5 +1,6 @@
 package app.senda.launcher.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -11,21 +12,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,11 +43,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
+import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
 import app.senda.launcher.data.ClockTone
 import app.senda.launcher.data.FontChoice
@@ -65,15 +77,30 @@ data class ThemePreset(
     val previewBottom: Long,
     val tone: ClockTone = ClockTone.Solid,
     val look: IconLook = IconLook(),
+    /** null leaves the clock colour as it is. */
+    val clockColor: ClockColor? = null,
+    /** The picture that goes with the theme. It is only set when the person asks for it. */
+    @DrawableRes val wallpaper: Int? = null,
 ) {
     fun applyTo(s: Settings) = s.copy(
         font = font, clockStyle = clock, clockTone = tone, accentArgb = accent, iconStyle = icons, iconLook = look,
-        textColor = textColor, labelWeight = weight, dimming = dimming,
+        textColor = textColor, labelWeight = weight, dimming = dimming, clockColor = clockColor ?: s.clockColor,
     )
 }
 
+/** The look of a new install. */
+val SendaPreset = ThemePreset(
+    R.string.theme_senda, FontChoice.Manrope, ClockStyle.Senda, 0xFFF59C62, IconStyle.Senda, TextColorChoice.Cream,
+    LabelWeight.Normal, 0.12f, 0xFF17514A, 0xFF071F1B, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_dark,
+)
+
 val ThemePresets = listOf(
-    ThemePreset(R.string.theme_senda, FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
+    SendaPreset,
+    ThemePreset(
+        R.string.theme_senda_light, FontChoice.Manrope, ClockStyle.Senda, 0xFFB4541A, IconStyle.Senda, TextColorChoice.Green,
+        LabelWeight.Medium, 0f, 0xFFF1E5CF, 0xFF7FA391, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_light,
+    ),
+    ThemePreset(R.string.theme_original, FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
     ThemePreset(R.string.theme_bubble, FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
     ThemePreset(R.string.theme_sky, FontChoice.JosefinSans, ClockStyle.PuffyStacked, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Medium, 0.3f, 0xFF2A7FB8, 0xFF0B2C47, ClockTone.Alternate, look = IconLook(color = IconColor.Theme, weight = IconWeight.Bold)),
     ThemePreset(R.string.theme_stroke, FontChoice.WorkSans, ClockStyle.Feather, 0xFFF5F5F5, IconStyle.Outline, TextColorChoice.White, LabelWeight.Light, 0.5f, 0xFF4A5560, 0xFF12161A, look = IconLook(weight = IconWeight.Thin)),
@@ -97,7 +124,7 @@ val ThemePresets = listOf(
 )
 
 @Composable
-fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel) {
+fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel, actions: SystemActions) {
     val haptics = LocalHaptics.current
     val now = remember { LocalDateTime.now() }
     Text(stringResource(R.string.sheet_themes_title), fontSize = 26.sp, fontWeight = FontWeight.Medium)
@@ -107,14 +134,65 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
     )
+    var tapped by remember { mutableStateOf<ThemePreset?>(null) }
+    val current = tapped ?: ThemePresets.firstOrNull { it.applyTo(settings) == settings }
+    Column(Modifier.verticalScroll(rememberScrollState())) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(ThemePresets) { preset ->
             val selected = preset.applyTo(settings) == settings
             ThemeCard(preset, settings, selected, now) {
                 haptics?.click()
+                tapped = preset
                 viewModel.updateSettings { preset.applyTo(it) }
             }
         }
+    }
+    WallpaperChoice(current?.wallpaper, actions)
+    }
+}
+
+private enum class WallpaperPick { Keep, Theme, Other }
+
+/** The picture behind the home screen, apart from the theme: choosing a theme never changes it. */
+@Composable
+private fun WallpaperChoice(themePicture: Int?, actions: SystemActions) {
+    val haptics = LocalHaptics.current
+    var pick by remember(themePicture) { mutableStateOf(WallpaperPick.Keep) }
+    Text(
+        stringResource(R.string.theme_wallpaper),
+        fontSize = 15.sp,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 20.dp, bottom = 4.dp),
+    )
+    listOfNotNull(
+        Triple(WallpaperPick.Keep, R.string.theme_wallpaper_keep, R.string.theme_wallpaper_keep_hint),
+        themePicture?.let { Triple(WallpaperPick.Theme, R.string.theme_wallpaper_theme, R.string.theme_wallpaper_theme_hint) },
+        Triple(WallpaperPick.Other, R.string.theme_wallpaper_other, R.string.theme_wallpaper_other_hint),
+    ).forEach { (value, title, hint) ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .selectable(pick == value, role = Role.RadioButton) { haptics?.tick(); pick = value }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = pick == value, onClick = null, modifier = Modifier.padding(horizontal = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), fontSize = 17.sp)
+                Text(stringResource(hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    if (pick != WallpaperPick.Keep) {
+        Button(
+            onClick = {
+                haptics?.click()
+                if (pick == WallpaperPick.Theme && themePicture != null) actions.setWallpaper(themePicture) else actions.pickWallpaper()
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) { Text(stringResource(R.string.theme_wallpaper_apply)) }
     }
 }
 
@@ -122,12 +200,7 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel) {
 private fun ThemeCard(preset: ThemePreset, settings: Settings, selected: Boolean, now: LocalDateTime, onApply: () -> Unit) {
     val family = remember(preset.font) { preset.font.toFontFamily() }
     val accent = preset.accent?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
-    val text = when (preset.textColor) {
-        TextColorChoice.White -> Color.White
-        TextColorChoice.Cream -> Sand
-        TextColorChoice.Accent -> accent
-        TextColorChoice.Dark -> Color(0xFF151515)
-    }
+    val text = preset.textColor.color(accent)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
@@ -139,9 +212,10 @@ private fun ThemeCard(preset: ThemePreset, settings: Settings, selected: Boolean
                     BorderStroke(3.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
                     RoundedCornerShape(26.dp),
                 )
-                .clickable(onClick = onApply)
-                .padding(14.dp),
+                .clickable(onClick = onApply),
         ) {
+            preset.wallpaper?.let { WallpaperSample(it, Modifier.fillMaxSize()) }
+            Box(Modifier.fillMaxSize().padding(14.dp)) {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = accent, onPrimary = Color(0xFF161616))) {
                 CompositionLocalProvider(
                     LocalContentColor provides text,
@@ -161,6 +235,7 @@ private fun ThemeCard(preset: ThemePreset, settings: Settings, selected: Boolean
                         }
                     }
                 }
+            }
             }
         }
         Text(
@@ -201,6 +276,10 @@ private fun PresetIcon(style: IconStyle, look: IconLook, accent: Color, text: Co
                 .border(BorderStroke(if (look.weight == IconWeight.Bold) 2.dp else 1.dp, text), RoundedCornerShape(4.dp))
         )
         IconStyle.Themed -> Box(modifier.clip(CircleShape).background(accent))
+        IconStyle.Senda -> Box(modifier.clip(CircleShape).background(Color(0xFF0F3833)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).border(BorderStroke(1.2.dp, Color(0xFFF5EFE2)), RoundedCornerShape(2.5.dp)))
+            Box(Modifier.size(3.dp).clip(CircleShape).background(Color(0xFFF59C62)))
+        }
         IconStyle.Grayscale -> Box(modifier.clip(CircleShape).background(Color(0xFF9E9E9E)))
         IconStyle.None -> Unit
         else -> Box(

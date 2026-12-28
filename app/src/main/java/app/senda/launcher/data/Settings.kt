@@ -55,6 +55,7 @@ enum class HapticLevel { Off, Soft, Medium, Strong }
 
 /** Clock designs of the home screen. */
 enum class ClockStyle {
+    Senda,
     Puffy, PuffyStacked,
     Bubble, BubbleStacked, Classic, Bold, Stacked, Outline, Duo, Airy, DayName, Pill, Thin, DateFirst, Split,
     Neon, Ring, Words, Compact,
@@ -68,14 +69,19 @@ enum class ClockColor { Text, Theme }
 /** One colour, a different colour on every other digit, or a different colour for the hours. */
 enum class ClockTone { Solid, Alternate, Hours }
 
-enum class TextColorChoice { White, Cream, Accent, Dark }
+enum class TextColorChoice {
+    White, Cream, Accent, Dark, Green;
+
+    /** For light wallpapers. */
+    val isDark: Boolean get() = this == Dark || this == Green
+}
 
 /**
  * Default: the app's own icon. Line: outline drawing on a circle in the app's colour. Themed: glyph on a tinted circle. Inverted: dark glyph on an accent
  * circle. Outline: outline drawing in the text colour, without a circle. Glyph: only the glyph in the text colour. Squircle: glyph on a tinted rounded square.
- * Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
+ * Senda: cream drawing with an orange detail on a green circle. Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
  */
-enum class IconStyle { Default, Line, Outline, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
+enum class IconStyle { Default, Senda, Line, Outline, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
 
 /** The circle behind a line drawing: each app's own colour, or the theme's accent for all. */
 enum class IconColor { App, Theme }
@@ -127,6 +133,9 @@ class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("senda_settings", Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(read())
     val settings: StateFlow<Settings> = _settings
+
+    /** True when nothing has ever been saved. */
+    val untouched: Boolean get() = prefs.all.isEmpty()
 
     private inline fun <reified T : Enum<T>> enumPref(key: String, default: T): T =
         prefs.getString(key, null)?.let { name -> enumValues<T>().firstOrNull { it.name == name } } ?: default

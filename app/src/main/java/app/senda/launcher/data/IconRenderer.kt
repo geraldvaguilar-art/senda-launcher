@@ -33,12 +33,13 @@ object IconRenderer {
 
     /**
      * Line drawings for an app: [known] describes it, [generic] stands for its category and [letter] is
-     * the last resort. When [forced], [known] was picked by the user and is used in every style.
+     * the last resort. [app] is its package. When [forced], [known] was picked by the user and is used in every style.
      */
-    data class Drawings(val known: String?, val generic: String?, val letter: String, val forced: Boolean = false)
+    data class Drawings(val known: String?, val generic: String?, val letter: String, val app: String, val forced: Boolean = false)
 
     fun render(icon: Drawable, size: Int, style: IconStyle, look: IconLook, colors: Colors, drawings: Drawings): Bitmap = when (style) {
         IconStyle.Line -> line(icon, size, look, colors, drawings)
+        IconStyle.Senda -> senda(size, colors.text, drawings)
         IconStyle.Outline -> outline(icon, size, look, colors.text, drawings)
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
@@ -69,6 +70,64 @@ object IconRenderer {
         return out
     }
 
+    // ---- Senda style ----
+
+    private const val PINE = 0xFF0F3833.toInt()
+    private const val CREAM = 0xFFF5EFE2.toInt()
+    private const val ORANGE = 0xFFF59C62.toInt()
+
+    /** Senda's own drawings: cream with an orange detail. Apps without one get their initial and a dot. */
+    private fun senda(size: Int, text: Int, drawings: Drawings): Bitmap {
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.scale(size / 48f, size / 48f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = PINE
+        canvas.drawCircle(24f, 24f, 24f, paint)
+        // Light text means a dark wallpaper, where the green circle needs an edge.
+        if (Color.red(text) + Color.green(text) + Color.blue(text) > 3 * 128) {
+            paint.color = translucent(CREAM, 0.28f)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 1.2f
+            canvas.drawCircle(24f, 24f, 23.4f, paint)
+        }
+        val glyph = drawings.known?.let { SendaGlyphs.glyphs[it] }
+        if (glyph == null) {
+            paint.style = Paint.Style.FILL
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textSize = 22f
+            // Wide letters and emoji shrink to leave room for the dot.
+            val width = paint.measureText(drawings.letter)
+            if (width > 19f) paint.textSize = 22f * 19f / width
+            val half = paint.measureText(drawings.letter) / 2
+            paint.color = CREAM
+            canvas.drawText(drawings.letter, 21.8f - half, 24f + 8f * paint.textSize / 22f, paint)
+            paint.color = ORANGE
+            canvas.drawCircle(21.8f + half + 4f, 24f + 8f * paint.textSize / 22f - 2.2f, 2.3f, paint)
+            return out
+        }
+        canvas.translate(11.5f, 11.5f)
+        canvas.scale(1.042f, 1.042f)
+        paint.style = Paint.Style.STROKE
+        paint.strokeJoin = Paint.Join.ROUND
+        fun lines(data: String, color: Int) {
+            if (data.isEmpty()) return
+            paint.color = color
+            parse(data).forEach { (path, _) -> canvas.drawPath(path, paint) }
+        }
+        if (drawings.known == "settings") {
+            paint.strokeWidth = 4f
+            lines(SendaGlyphs.GEAR_TEETH, CREAM)
+        }
+        paint.strokeWidth = 2.3f
+        paint.strokeCap = Paint.Cap.ROUND
+        lines(glyph.line, CREAM)
+        lines(glyph.accent, ORANGE)
+        paint.style = Paint.Style.FILL
+        lines(glyph.fill, ORANGE)
+        return out
+    }
+
     // ---- Line style ----
 
     private const val INK = 0xFF1B1A17.toInt()
@@ -82,7 +141,7 @@ object IconRenderer {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         val theme = look.color == IconColor.Theme
-        val base = if (theme) colors.accent else softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888))
+        val base = if (theme) colors.accent else softColor(icon.toBitmap(size, size, Bitmap.Config.ARGB_8888)) ?: givenColor(drawings)
         val circle: Int
         val ink: Int
         val paper: Int
@@ -271,8 +330,25 @@ object IconRenderer {
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
     }
 
-    /** The most present vivid colour of an icon, softened; white for icons without colour. */
-    private fun softColor(src: Bitmap): Int {
+    /** Soft colours for the apps whose own icon is white, grey or black. */
+    private val givenColors = intArrayOf(
+        0xFF8FC7F2.toInt(), 0xFFF2B880.toInt(), 0xFF9BDDA6.toInt(), 0xFFF29D9D.toInt(), 0xFFC3ACF2.toInt(),
+        0xFFF2D878.toInt(), 0xFF84DCCF.toInt(), 0xFFF2A3C7.toInt(), 0xFFA6B5F2.toInt(), 0xFFC6DD86.toInt(),
+    )
+
+    /** The colour people expect for the most common apps. */
+    private val expectedColors = mapOf(
+        "phone" to 2, "chat-phone" to 2, "message-square" to 0, "settings" to 8, "camera" to 1, "image" to 7,
+        "calendar" to 3, "clock" to 4, "calculator" to 1, "mail" to 3, "contact" to 0, "folder" to 5,
+        "youtube" to 3, "music" to 7, "map-pin" to 2, "notebook-pen" to 5, "globe" to 0, "play" to 6,
+    )
+
+    /** Always the same one for an app, so it does not change from one day to the next. */
+    private fun givenColor(drawings: Drawings): Int =
+        givenColors[expectedColors[drawings.known] ?: Math.floorMod(drawings.app.hashCode(), givenColors.size)]
+
+    /** The most present vivid colour of an icon, softened, or null for icons without colour. */
+    private fun softColor(src: Bitmap): Int? {
         val px = IntArray(src.width * src.height)
         src.getPixels(px, 0, src.width, 0, 0, src.width, src.height)
         val hsv = FloatArray(3)
@@ -292,8 +368,8 @@ object IconRenderer {
             sumSat[bin] += hsv[1]
             sumValue[bin] += hsv[2]
         }
-        val best = weight.indices.maxByOrNull { weight[it] } ?: return Color.WHITE
-        if (visible == 0 || weight[best] < visible * 0.06f) return Color.WHITE
+        val best = weight.indices.maxByOrNull { weight[it] } ?: return null
+        if (visible == 0 || weight[best] < visible * 0.06f) return null
         val saturation = (sumSat[best] / weight[best] * 0.66f).coerceIn(0.3f, 0.58f)
         val value = (0.5f + 0.48f * (sumValue[best] / weight[best])).coerceAtLeast(0.86f)
         return Color.HSVToColor(floatArrayOf(sumHue[best] / weight[best], saturation, value))

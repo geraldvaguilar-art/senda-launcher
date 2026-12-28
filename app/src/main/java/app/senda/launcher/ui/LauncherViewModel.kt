@@ -123,7 +123,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _homePresses = MutableStateFlow(0)
     val homePresses: StateFlow<Int> = _homePresses
 
+    val askWallpaper: StateFlow<Boolean> = favoritesStore.askWallpaper
+    fun wallpaperAnswered() = favoritesStore.wallpaperAnswered()
+    val showAddApps: StateFlow<Boolean> = favoritesStore.showAddApps
+    fun hideAddApps() = favoritesStore.hideAddApps()
+
     init {
+        // Only new installs start with the Senda theme: whoever updates keeps their home as it was,
+        // also if they never changed a setting. So the defaults of Settings must stay as they are.
+        if (FavoritesStore.isNewInstall(application) && settingsStore.untouched) {
+            settingsStore.update { SendaPreset.applyTo(it) }
+            favoritesStore.startFirstRun()
+        }
         viewModelScope.launch {
             favoritesStore.seedIfNeeded(repository.apps.first { it.isNotEmpty() })
         }

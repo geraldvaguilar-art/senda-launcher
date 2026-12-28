@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -31,6 +32,15 @@ import app.senda.launcher.data.Settings
 val Sand = Color(0xFFF3EBDD)
 val Ember = Color(0xFFF2B880)
 val Pine = Color(0xFF123C3A)
+
+/** The colour of the texts on the home screen. */
+fun TextColorChoice.color(accent: Color): Color = when (this) {
+    TextColorChoice.White -> Color.White
+    TextColorChoice.Cream -> Sand
+    TextColorChoice.Accent -> accent
+    TextColorChoice.Dark -> Color(0xFF151515)
+    TextColorChoice.Green -> Color(0xFF0F3833)
+}
 
 val LocalSettings = staticCompositionLocalOf { Settings() }
 
@@ -89,11 +99,13 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
     }
     val colors = settings.accentArgb?.let { argb ->
         val accent = Color(argb)
+        // White on the few accents too dark for black, such as the one of the light Senda theme.
+        val onAccent = if (accent.luminance() < 0.18f) Color.White else Color(0xFF161616)
         base.copy(
             primary = accent,
-            onPrimary = Color(0xFF161616),
+            onPrimary = onAccent,
             primaryContainer = accent,
-            onPrimaryContainer = Color(0xFF161616),
+            onPrimaryContainer = onAccent,
             // Selected chips and the empty part of the sliders, in a dark tone of the same colour.
             secondaryContainer = lerp(accent, Color.Black, 0.55f),
             onSecondaryContainer = Color.White,
@@ -102,13 +114,8 @@ fun SendaTheme(settings: Settings, content: @Composable () -> Unit) {
     val family = remember(settings.font, settings.customFontPath) {
         fontFamilyFor(settings.font, settings.customFontPath)
     }
-    val textColor = when (settings.textColor) {
-        TextColorChoice.White -> Color.White
-        TextColorChoice.Cream -> Sand
-        TextColorChoice.Accent -> colors.primary
-        TextColorChoice.Dark -> Color(0xFF151515)
-    }
-    val shadowColor = if (settings.textColor == TextColorChoice.Dark) {
+    val textColor = settings.textColor.color(colors.primary)
+    val shadowColor = if (settings.textColor.isDark) {
         Color.White.copy(alpha = 0.35f)
     } else {
         Color.Black.copy(alpha = 0.45f)

@@ -25,10 +25,15 @@ Un push a `main` publica si no existe un release `v<versionName>`. Con la misma 
 
 Todos los APK se firman con la misma clave, guardada en los secretos `KEYSTORE*` de Actions. No la cambies ni la regeneres: las actualizaciones dejarían de instalarse.
 
+## Contador del README
+
+`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones.
+
 ## Commits
 
 - En español, a nombre de `geraldvaguilar-art` con su correo `noreply` de GitHub, nunca con uno personal.
 - Directo a `main`, sin pull request, salvo que lo pidan.
+- No fusionar un pull request sin revisar antes que el commit no quede con un correo personal.
 - `[skip ci]` sirve para cambios que no tocan la app ni `docs/`. Con `docs/` no lo uses, porque puede frenar la página.
 
 ## Probar
@@ -56,13 +61,28 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.24:
+Para la 1.0.24 (el dueño dijo que empecemos el 28-12-2026):
 
+- Van los tres primeros de la revisión (abajo), el arreglo del video en pausa y el icono nuevo (rama `icono`, commit 7652e02, con cherry-pick y sin rediseñarlo). Probar el icono en emulador, también con los iconos temáticos de Android, ponerlo en las novedades y borrar la rama `icono` cuando esté en `main`.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
+
+Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
+
+- La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).
+- En inglés, la fuente del sistema se llama «Sistema» (`data/Settings.kt`).
+- Al cambiar el idioma del teléfono, los nombres de las apps seguirían en el anterior hasta que Senda se reinicie. Visto en el código (`data/AppRepository.kt`), sin probar.
+- Kotlin 2.3.21 tiene un fallo grave al compilar, CVE-2026-53914 (caché de compilación manipulada). Riesgo bajo aquí; subir a 2.4.20 o más.
+- Dependencias atrasadas: AGP 8.13.2 (hay 9.5), Gradle 9.4.0 (9.9.4), Compose BOM 2026.02.01 (2026.12.00), core 1.18.0 (1.20.0), activity 1.12.4 (1.13.1), lifecycle 2.10.0 (2.11.1). Subir con pruebas, no justo antes de publicar.
+- Actions avisa que `checkout`, `setup-java`, `upload-artifact` y `setup-gradle` v4 usan Node 20, ya retirado; `setup-java` v4 ya no recibe cambios.
+- Antes de usar `targetSdk` 37: límite de memoria de los widgets, sin bloqueo de giro en tablets y revisar `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`.
+
+Para el dueño (fuera del código):
+
+- Verificación de desarrolladores de Android: desde 2027 los teléfonos certificados de todo el mundo la exigirán, también para APK de GitHub (ya rige en Brasil, Indonesia, Singapur y Tailandia). https://developer.android.com/developer-verification
 
 Por comprobar en un teléfono:
 
 - Modo sencillo con TalkBack.
-- Que el icono de Banca Móvil salga centrado y sin rayitas en los estilos temáticos.
+- Que los iconos con rayitas en el borde salgan limpios y centrados en los estilos temáticos.
 
 Ideas sin fecha: más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.

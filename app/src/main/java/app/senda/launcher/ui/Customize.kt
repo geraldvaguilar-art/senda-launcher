@@ -463,7 +463,11 @@ private fun FontSheet(settings: Settings, viewModel: LauncherViewModel) {
             val family = remember(font, settings.customFontPath) { fontFamilyFor(font, settings.customFontPath) }
             ChoiceRow(
                 titleFont = family,
-                title = if (font == FontChoice.Custom) stringResource(R.string.font_custom) else font.title,
+                title = when (font) {
+                    FontChoice.System -> stringResource(R.string.font_system)
+                    FontChoice.Custom -> stringResource(R.string.font_custom)
+                    else -> font.title
+                },
                 selected = font == settings.font,
                 onClick = { viewModel.updateSettings { it.copy(font = font) } },
             ) {

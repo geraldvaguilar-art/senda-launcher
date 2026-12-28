@@ -1,0 +1,49 @@
+name: Contador
+
+# Draws the download and version badges and keeps them in the "contador" branch,
+# so main gets no automatic commits.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contador
+
+jobs:
+  contador:
+    name: Actualizar contador
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+
+      # If GitHub does not answer, the job stops here and the last badges stay.
+      - name: Dibujar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 .github/scripts/contador.py "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/contador"
+
+      - name: Guardar en la rama contador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/contador"
+          git init -q -b contador
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Contador de descargas"
+          gh auth setup-git
+          git push -qf "https://github.com/$GITHUB_REPOSITORY.git" contador

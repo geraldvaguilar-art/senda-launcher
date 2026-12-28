@@ -15,7 +15,7 @@ enum class FontChoice(
     @param:FontRes val medium: Int?,
     @param:FontRes val bold: Int?,
 ) {
-    System("Sistema", null, null, null, null),
+    System("System", null, null, null, null),
     Custom("Tu fuente", null, null, null, null),
     JosefinSans("Josefin Sans", R.font.josefin_sans_300, R.font.josefin_sans_400, R.font.josefin_sans_500, R.font.josefin_sans_700),
     WorkSans("Work Sans", R.font.work_sans_300, R.font.work_sans_400, R.font.work_sans_500, R.font.work_sans_700),

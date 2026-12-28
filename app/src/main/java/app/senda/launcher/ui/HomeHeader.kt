@@ -95,6 +95,7 @@ fun HomeHeader(
     actions: SystemActions,
     onLongPress: () -> Unit,
 ) {
+    val context = LocalContext.current
     val settings = LocalSettings.current
     val haptics = LocalHaptics.current
     val locale = Locale.getDefault()

@@ -80,6 +80,8 @@ Para la 1.0.25 (hecha en la rama `v25`, en prueba por el dueño; no se publica h
 
 10. Pedido después de cerrar la lista: en «Dibujos de línea a color», las apps con icono gris, blanco o negro salían con el círculo blanco. Ahora reciben un color fijo.
 
+En la app el sol del fondo se movió a la derecha para que no quede detrás del reloj: al publicar, cambiar también los dos fondos de la página.
+
 Al publicar la 1.0.25: poner `versionCode` 1000025 y `versionName` 1.0.25, y hacer el punto 6. Las de prueba llevan el código 1000024.
 
 Para la 1.0.26: nada todavía.

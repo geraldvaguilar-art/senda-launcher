@@ -68,7 +68,7 @@ Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
 - En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
-Para la 1.0.25 (solo anotado, sin empezar). El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
+Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
 
 1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
 2. Tema «Senda» nuevo, en oscuro y claro: iconos Senda y el reloj «Senda» (punto 7). Oscuro: texto #F5EFE2 y acento #F59C62. Claro: texto #0F3833 y acento #B4541A. El tema que hoy se llama «Senda» pasa a llamarse «Original», sin más cambios.
@@ -84,6 +84,8 @@ Para la 1.0.25 (solo anotado, sin empezar). El modelo son las imágenes de `dise
    - Buscar cada una por su función, no por marca, y usar el nombre que le da el teléfono (Ajustes o Configuración). WhatsApp solo si está instalada (`com.whatsapp` o `com.whatsapp.w4b`); si no está, Mensajes en su lugar. Si falta alguna, se salta sin dejar hueco. Sin repetidas ni permisos nuevos.
    - Debajo de la última favorita, una fila «Agregar apps» con un «+» que abre el editor de apps de inicio que ya existe. Solo en instalaciones nuevas; desaparece al editar las favoritas o al cerrarla con la «×». El lápiz se queda. Que se vea entera en pantallas pequeñas.
    - No tocar las favoritas de quien ya usa Senda, ni las del modo sencillo.
+
+Para la 1.0.26: nada todavía.
 
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 

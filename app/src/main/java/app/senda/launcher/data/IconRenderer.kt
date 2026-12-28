@@ -39,7 +39,7 @@ object IconRenderer {
 
     fun render(icon: Drawable, size: Int, style: IconStyle, look: IconLook, colors: Colors, drawings: Drawings): Bitmap = when (style) {
         IconStyle.Line -> line(icon, size, look, colors, drawings)
-        IconStyle.Senda -> senda(size, colors.text, drawings)
+        IconStyle.Senda -> senda(icon, size, colors.text, drawings)
         IconStyle.Outline -> outline(icon, size, look, colors.text, drawings)
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
@@ -76,8 +76,11 @@ object IconRenderer {
     private const val CREAM = 0xFFF5EFE2.toInt()
     private const val ORANGE = 0xFFF59C62.toInt()
 
-    /** Senda's own drawings: cream with an orange detail. Apps without one get their initial and a dot. */
-    private fun senda(size: Int, text: Int, drawings: Drawings): Bitmap {
+    /**
+     * Senda's own drawings: cream with an orange detail. The other apps get the drawing of their own icon
+     * in cream, or their initial when it gives nothing clear, always with an orange dot.
+     */
+    private fun senda(icon: Drawable, size: Int, text: Int, drawings: Drawings): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.scale(size / 48f, size / 48f)
@@ -93,6 +96,11 @@ object IconRenderer {
         }
         val glyph = drawings.known?.let { SendaGlyphs.glyphs[it] }
         if (glyph == null) {
+            glyphMask(icon, size)?.let(::crisp)?.takeIf { isDrawing(it) && !isBusy(it, 2.8f) }?.let {
+                canvas.setMatrix(null)
+                sendaOwn(canvas, it, size)
+                return out
+            }
             paint.style = Paint.Style.FILL
             paint.typeface = Typeface.DEFAULT_BOLD
             paint.textSize = 22f
@@ -126,6 +134,74 @@ object IconRenderer {
         paint.style = Paint.Style.FILL
         lines(glyph.fill, ORANGE)
         return out
+    }
+
+    /**
+     * The drawing of an app's icon, made to look like Senda's: hairlines get thicker, wide shapes are
+     * reduced to their contour and the rest stays solid. The dot sits in the lower right corner.
+     */
+    private fun sendaOwn(canvas: Canvas, mask: Bitmap, size: Int) {
+        val box = bounds(mask) ?: return
+        val stroke = size * 0.05f
+        val target = size * 0.53f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val dst = RectF()
+        fun place(length: Float): Bitmap {
+            val scale = length / maxOf(box.width(), box.height())
+            val dw = box.width() * scale / 2
+            val dh = box.height() * scale / 2
+            dst.set(size / 2f - dw, size / 2f - dh, size / 2f + dw, size / 2f + dh)
+            return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { Canvas(it).drawBitmap(mask, box, dst, paint) }
+        }
+        fun around(radius: Float, action: (Float, Float) -> Unit) {
+            for (step in 0 until 16) {
+                val angle = step * Math.PI / 8
+                action((radius * cos(angle)).toFloat(), (radius * sin(angle)).toFloat())
+            }
+        }
+        val grow = (stroke - thickness(mask) * target) / 2
+        val shape = place(if (grow > 0) target - 2 * grow else target)
+        val layer = shape.copy(Bitmap.Config.ARGB_8888, true)
+        val onLayer = Canvas(layer)
+        if (grow > 0) {
+            around(grow) { x, y -> onLayer.drawBitmap(shape, x, y, paint) }
+            dst.inset(-grow, -grow)
+        } else {
+            // What is left after eating one stroke from every edge.
+            val inside = shape.copy(Bitmap.Config.ARGB_8888, true)
+            val onInside = Canvas(inside)
+            paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
+            around(stroke * 0.95f) { x, y -> onInside.drawBitmap(shape, x, y, paint) }
+            if (covered(inside) > covered(shape) * 0.45f) {
+                paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+                onLayer.drawBitmap(inside, 0f, 0f, paint)
+            }
+        }
+        val dot = size * 2.9f / 48
+        val x = minOf(dst.right - dot * 0.4f, size * 0.78f)
+        val y = minOf(dst.bottom - dot * 0.4f, size * 0.78f)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        onLayer.drawCircle(x, y, dot * 1.75f, paint)
+        paint.xfermode = null
+        paint.colorFilter = PorterDuffColorFilter(CREAM, PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(layer, 0f, 0f, paint)
+        paint.colorFilter = null
+        paint.color = ORANGE
+        canvas.drawCircle(x, y, dot, paint)
+    }
+
+    private fun covered(mask: Bitmap): Int {
+        val px = IntArray(mask.width * mask.height)
+        mask.getPixels(px, 0, mask.width, 0, 0, mask.width, mask.height)
+        return px.count { Color.alpha(it) > 127 }
+    }
+
+    /** How wide the lines of a drawing are on average, compared with its longest side. */
+    private fun thickness(mask: Bitmap): Float {
+        val box = bounds(mask) ?: return 0f
+        val (rows, columns) = strokes(mask, box)
+        val filled = covered(mask).coerceAtLeast(1).toFloat()
+        return 1f / hypot(rows / filled, columns / filled).coerceAtLeast(0.001f) / maxOf(box.width(), box.height())
     }
 
     // ---- Line style ----
@@ -164,7 +240,7 @@ object IconRenderer {
 
     /** Draws the app's line drawing, or one made from its icon, taking up [part] of the size. */
     private fun drawing(canvas: Canvas, icon: Drawable, size: Int, part: Float, ink: Int, paper: Int?, weight: IconWeight, drawings: Drawings) {
-        val own = if (drawings.known == null) glyphMask(icon, size)?.let(::crisp)?.takeIf(::isDrawing)?.takeUnless(::isBusy) else null
+        val own = if (drawings.known == null) glyphMask(icon, size)?.let(::crisp)?.takeIf(::isDrawing)?.takeUnless { isBusy(it) } else null
         val id = drawings.known ?: drawings.generic
         val stroke = when (weight) {
             IconWeight.Thin -> 1.35f
@@ -548,8 +624,14 @@ object IconRenderer {
      * True for glyphs with small print or many loose pieces, which turn into a smudge when they
      * are outlined. Counts how many separate strokes an average row or column crosses.
      */
-    private fun isBusy(mask: Bitmap): Boolean {
+    private fun isBusy(mask: Bitmap, limit: Float = 3.2f): Boolean {
         val box = bounds(mask) ?: return true
+        val (rows, columns) = strokes(mask, box)
+        return rows > box.height() * limit || columns > box.width() * limit
+    }
+
+    /** How many separate strokes all the rows and all the columns cross. */
+    private fun strokes(mask: Bitmap, box: Rect): Pair<Int, Int> {
         val w = box.width()
         val h = box.height()
         val px = IntArray(w * h)
@@ -559,7 +641,7 @@ object IconRenderer {
         for (y in 0 until h) for (x in 0 until w) if (on(x, y) && (x == 0 || !on(x - 1, y))) rows++
         var columns = 0
         for (x in 0 until w) for (y in 0 until h) if (on(x, y) && (y == 0 || !on(x, y - 1))) columns++
-        return rows > h * 3.2f || columns > w * 3.2f
+        return rows to columns
     }
 
     /** False for empty masks and for solid squares, rounded squares or circles, which say nothing. */

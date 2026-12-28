@@ -161,6 +161,19 @@ try:
         sh('settings put system time_12_24 12; settings put system font_scale 1.3; wm size 720x1280; wm density 320'); time.sleep(3); home(); time.sleep(2); shot('chico',True)
         fresh(True); shot('chico_pregunta',True); sh('input keyevent BACK'); time.sleep(1); ok('atrás deja la suya',not see('Mi imagen actual')); shot('chico_nuevo',True)
         sh('wm size reset; wm density reset; settings put system font_scale 1.0'); time.sleep(3); home(); tap('Ver'); tap('Activar el modo sencillo'); time.sleep(1); home(); shot('sencillo',True)
+    elif PARTE=='propios':
+        import glob
+        for a in sorted(glob.glob('/tmp/apps/*.apk')): r=subprocess.run(['adb','install',a],capture_output=True,text=True); print('ARCHIVO app',a.split('/')[-1],(r.stdout+r.stderr).strip().replace('\n',' ')[-90:])
+        fresh(True); tap('Mi imagen actual'); time.sleep(2)
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        def lista(n):
+            arriba()
+            for i in range(5): shot(f'{n}{i}',True); sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.25)} 900'); time.sleep(1.5)
+            home()
+        t0=time.time(); lista('oscuro'); print('ARCHIVO t',time.time()-t0)
+        customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1); home(); lista('claro')
+        customize(); tap('Iconos'); time.sleep(1.5); shot('iconos'); home(); ok('lista abre',True)
     elif PARTE=='cambios':
         sh(f'pm grant {P} android.permission.READ_CALENDAR')
         C="content://com.android.calendar"

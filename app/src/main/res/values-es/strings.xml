@@ -76,6 +76,7 @@
     <string name="font_invalid">Ese archivo no es una fuente válida (usa .ttf u .otf)</string>
     <string name="sheet_font_title">Fuente</string>
     <string name="font_builtin">Incluidas</string>
+    <string name="font_system">Sistema</string>
     <string name="font_custom">Tu fuente</string>
     <string name="font_add">Añadir fuente</string>
     <string name="font_add_hint">Elige un archivo .ttf u .otf de tu teléfono</string>

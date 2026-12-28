@@ -77,6 +77,7 @@
     <string name="font_invalid">That file is not a valid font (use .ttf or .otf)</string>
     <string name="sheet_font_title">Font</string>
     <string name="font_builtin">Included</string>
+    <string name="font_system">System</string>
     <string name="font_custom">Your font</string>
     <string name="font_add">Add font</string>
     <string name="font_add_hint">Pick a .ttf or .otf file from your phone</string>

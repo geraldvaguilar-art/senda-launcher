@@ -82,6 +82,8 @@ fun ClockText(style: ClockStyle, time: LocalDateTime, modifier: Modifier = Modif
     CompositionLocalProvider(LocalContentColor provides color) {
     Box(modifier.shrinkToFit()) {
     when (style) {
+        ClockStyle.Senda -> SendaClock(time, hours, minutes, color, second, scale)
+
         ClockStyle.Puffy -> PuffyText(listOf(hours.padStart(2, '0') + minutes), settings.clockTone, accent, color, 98, scale)
 
         ClockStyle.PuffyStacked -> PuffyText(listOf(hours.padStart(2, '0'), minutes), settings.clockTone, accent, color, 112, scale)

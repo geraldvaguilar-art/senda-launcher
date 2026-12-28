@@ -1,0 +1,6 @@
+• Tema «Senda» nuevo, oscuro y claro, con su reloj, sus iconos y su fondo de pantalla. El de antes ahora se llama «Original».
+• En Temas puedes elegir también la imagen de fondo.
+• Reloj «Senda»: un punto recorre el camino del día.
+• Los dibujos de línea ya no salen en blanco: cada app tiene su color.
+• En instalaciones nuevas, tus apps básicas ya vienen puestas.
+Si ya usas Senda, tu inicio se queda como está.

@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.senda.launcher.R
 import app.senda.launcher.notifications.SendaNotificationListener
 
 /** Things the screen can ask the system to open. */
@@ -69,6 +71,8 @@ class SystemActions(
     val requestDefaultLauncher: () -> Unit,
     val openNotificationAccess: () -> Unit,
     val pickWallpaper: () -> Unit,
+    /** Offers one of Senda's pictures as the wallpaper; the system asks for confirmation. */
+    val setWallpaper: (Int) -> Unit,
     val openSystemSettings: () -> Unit,
 )
 
@@ -105,6 +109,11 @@ fun rememberSystemActions(viewModel: LauncherViewModel): SystemActions {
             },
             pickWallpaper = {
                 context.tryStart(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
+            },
+            setWallpaper = { picture ->
+                if (!context.offerWallpaper(picture)) {
+                    context.tryStart(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
+                }
             },
             openSystemSettings = { context.tryStart(Intent(Settings.ACTION_SETTINGS)) },
         )
@@ -179,6 +188,19 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
 
     val actions = rememberSystemActions(viewModel)
 
+    val askWallpaper by viewModel.askWallpaper.collectAsStateWithLifecycle()
+    if (askWallpaper) {
+        BackHandler { viewModel.wallpaperAnswered() }
+        WallpaperQuestion(
+            onKeep = viewModel::wallpaperAnswered,
+            onSenda = {
+                viewModel.wallpaperAnswered()
+                actions.setWallpaper(R.drawable.wallpaper_senda_dark)
+            },
+        )
+        return
+    }
+
     val scrim by animateFloatAsState(
         when (page) {
             Page.Home -> settings.dimming
@@ -187,6 +209,9 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         },
         label = "scrim",
     )
+    // Dark letters need a light layer behind the list.
+    val lightLayer = settings.textColor.isDark && page == Page.AllApps
+    val scrimColor by animateColorAsState(if (lightLayer) Color(0xFFF1ECE4) else Color.Black, label = "scrimColor")
     val showRail = (page == Page.Home || page == Page.AllApps) && !customizing && !searching
     val homeScale by animateFloatAsState(if (customizing && page == Page.Home) 0.84f else 1f, label = "homeScale")
     val rail: @Composable () -> Unit = {
@@ -213,7 +238,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = scrim))
+            .background(scrimColor.copy(alpha = scrim))
     ) {
         Row(
             Modifier

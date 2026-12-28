@@ -110,7 +110,11 @@ fun Settings.forSimpleMode(light: Boolean) = copy(
     textColor = if (light) TextColorChoice.Dark else TextColorChoice.White,
     textScale = 1f,
     iconScale = 1f,
-    iconStyle = if (iconStyle == IconStyle.None || iconStyle == IconStyle.Dot) IconStyle.Default else iconStyle,
+    // Senda's own icons are the default of the normal home; here each app keeps the one people know.
+    iconStyle = when (iconStyle) {
+        IconStyle.None, IconStyle.Dot, IconStyle.Senda -> IconStyle.Default
+        else -> iconStyle
+    },
 )
 
 private enum class SimplePage { Home, AllApps, Settings }

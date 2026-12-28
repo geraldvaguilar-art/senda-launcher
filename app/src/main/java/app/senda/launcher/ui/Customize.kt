@@ -187,7 +187,7 @@ fun CustomizeSheetHost(
         ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
                 when (sheet) {
-                    CustomizeSheet.Themes -> ThemesSheet(settings, viewModel)
+                    CustomizeSheet.Themes -> ThemesSheet(settings, viewModel, actions)
                     CustomizeSheet.Widgets -> WidgetsSheet(
                         settings, viewModel, hasNotificationAccess, actions,
                         onEditFavorites = { close(onEditFavorites) },
@@ -397,12 +397,7 @@ private fun ClockSheet(settings: Settings, viewModel: LauncherViewModel) {
     Spacer(Modifier.height(12.dp))
     // Samples in the clock's real colours, on a background where they can always be read.
     val accent = MaterialTheme.colorScheme.primary
-    val textColor = when (settings.textColor) {
-        TextColorChoice.White -> Color.White
-        TextColorChoice.Cream -> Sand
-        TextColorChoice.Accent -> accent
-        TextColorChoice.Dark -> Color(0xFF151515)
-    }
+    val textColor = settings.textColor.color(accent)
     val themed = settings.clockColor == ClockColor.Theme
     val lightCard = (if (themed) accent else textColor).luminance() < 0.12f
     val ink = if (!themed) textColor else if (lightCard) Color(0xFF151515) else Color.White
@@ -555,6 +550,7 @@ private fun FontSheet(settings: Settings, viewModel: LauncherViewModel) {
                                         TextColorChoice.Cream -> R.string.text_color_cream
                                         TextColorChoice.Accent -> R.string.text_color_accent
                                         TextColorChoice.Dark -> R.string.text_color_dark
+                                        TextColorChoice.Green -> R.string.text_color_green
                                     }
                                 )
                             )
@@ -620,6 +616,7 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
     val packs = remember { viewModel.iconPacks() }
     val styles = listOf(
         IconStyle.Default to R.string.icons_default,
+        IconStyle.Senda to R.string.icons_senda,
         IconStyle.Line to R.string.icons_line,
         IconStyle.Outline to R.string.icons_outline,
         IconStyle.Themed to R.string.icons_themed,
@@ -688,7 +685,7 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
 private fun IconStrip(settings: Settings, viewModel: LauncherViewModel) {
     val apps = remember { viewModel.sampleApps(6) }
     if (!settings.showIcons || apps.isEmpty()) return
-    val dark = settings.textColor == TextColorChoice.Dark
+    val dark = settings.textColor.isDark
     CompositionLocalProvider(
         LocalSettings provides settings.copy(iconScale = 1f),
         LocalContentColor provides if (dark) Color(0xFF151515) else Color.White,

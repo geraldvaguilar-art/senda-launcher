@@ -61,7 +61,7 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
+Para la 1.0.25 (hecha en la rama `v25`, en prueba por el dueño; no se publica hasta que lo diga). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
 
 1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
 2. Tema «Senda» nuevo, en oscuro y claro: iconos Senda y el reloj «Senda» (punto 7). Oscuro: texto #F5EFE2 y acento #F59C62. Claro: texto #0F3833 y acento #B4541A. El tema que hoy se llama «Senda» pasa a llamarse «Original», sin más cambios.
@@ -77,6 +77,10 @@ Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12
    - Buscar cada una por su función, no por marca, y usar el nombre que le da el teléfono (Ajustes o Configuración). WhatsApp solo si está instalada (`com.whatsapp` o `com.whatsapp.w4b`); si no está, Mensajes en su lugar. Si falta alguna, se salta sin dejar hueco. Sin repetidas ni permisos nuevos.
    - Debajo de la última favorita, una fila «Agregar apps» con un «+» que abre el editor de apps de inicio que ya existe. Solo en instalaciones nuevas; desaparece al editar las favoritas o al cerrarla con la «×». El lápiz se queda. Que se vea entera en pantallas pequeñas.
    - No tocar las favoritas de quien ya usa Senda, ni las del modo sencillo.
+
+10. Pedido después de cerrar la lista: en «Dibujos de línea a color», las apps con icono gris, blanco o negro salían con el círculo blanco. Ahora reciben un color fijo.
+
+Al publicar la 1.0.25: poner `versionCode` 1000025 y `versionName` 1.0.25, y hacer el punto 6. Las de prueba llevan el código 1000024.
 
 Para la 1.0.26: nada todavía.
 

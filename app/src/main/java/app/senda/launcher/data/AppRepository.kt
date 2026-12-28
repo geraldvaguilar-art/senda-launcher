@@ -112,7 +112,7 @@ class AppRepository(private val context: Context, private val imageFile: (String
                     }
                     IconRenderer.render(
                         plainIcon(app, density), sizePx, style, config.look, config.colors,
-                        IconRenderer.Drawings(drawing, null, app.label.take(1).uppercase(), forced = true),
+                        IconRenderer.Drawings(drawing, null, app.label.take(1).uppercase(), app.packageName, forced = true),
                     )
                 } else when (config.style) {
                     IconStyle.Default, IconStyle.None ->
@@ -132,6 +132,7 @@ class AppRepository(private val context: Context, private val imageFile: (String
                             known = LineIconMap.known(app.packageName, app.originalLabel),
                             generic = LineIconMap.generic(app.activityInfo.applicationInfo.category),
                             letter = app.label.take(1).uppercase(),
+                            app = app.packageName,
                         ),
                     )
                 }

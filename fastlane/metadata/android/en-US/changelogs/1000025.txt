@@ -1,0 +1,6 @@
+• New "Senda" theme, dark and light, with its own clock, icons and wallpaper. The old one is now called "Original".
+• Themes also lets you choose the wallpaper picture.
+• "Senda" clock: a dot walks along the path of the day.
+• Line drawings are no longer white: every app has its color.
+• New installs start with your basic apps in place.
+If you already use Senda, your home stays as it is.

@@ -234,4 +234,22 @@
     <string name="simple_has_news">Has new notifications</string>
     <string name="banner_simple_title">Is this for an older person? Try the simple mode, with big text and a few apps</string>
     <string name="banner_simple_action">See it</string>
+    <string name="theme_original">Original</string>
+    <string name="theme_senda_light">Senda light</string>
+    <string name="icons_senda">Senda</string>
+    <string name="text_color_green">Green</string>
+    <string name="theme_wallpaper">Wallpaper picture</string>
+    <string name="theme_wallpaper_keep">Keep mine</string>
+    <string name="theme_wallpaper_keep_hint">Nothing changes</string>
+    <string name="theme_wallpaper_theme">The one of the theme</string>
+    <string name="theme_wallpaper_theme_hint">Your phone asks before setting it</string>
+    <string name="theme_wallpaper_other">Choose another picture</string>
+    <string name="theme_wallpaper_other_hint">From your phone or its gallery</string>
+    <string name="theme_wallpaper_apply">Continue</string>
+    <string name="first_wallpaper_title">Which wallpaper do you want?</string>
+    <string name="first_wallpaper_mine">My current one</string>
+    <string name="first_wallpaper_senda">Senda\'s</string>
+    <string name="first_wallpaper_hint">You can change it later in Themes.</string>
+    <string name="add_apps">Add apps</string>
+    <string name="add_apps_close">Hide this row</string>
 </resources>

@@ -1,6 +1,9 @@
 package app.senda.launcher.data
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.LauncherApps
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -12,6 +15,7 @@ import android.os.UserHandle
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +53,13 @@ class AppRepository(private val context: Context, private val imageFile: (String
 
     init {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
+        // The names come in the phone's language, and changing it does not count as a package change.
+        val languageChanged = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = refresh()
+        }
+        ContextCompat.registerReceiver(
+            context, languageChanged, IntentFilter(Intent.ACTION_LOCALE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         refresh()
     }
 

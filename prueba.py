@@ -178,7 +178,7 @@ try:
         print('ARCHIVO',sh('logcat -d | grep -i -E "talkback.*(speak|text=|utter)" | tail -25'))
         sh(f'input tap {W//2} {int(H*.5)}; input tap {W//2} {int(H*.5)}'); time.sleep(3); shot('tb_doble'); print('ARCHIVO arriba',top())
     elif sys.argv[2]=='uso':
-        ok('aviso en instalación nueva',see('persona mayor',False),texts()); shot('bienvenida')
+        [time.sleep(1) for _ in range(20) if not see('persona mayor',False)]; ok('aviso en instalación nueva',see('persona mayor',False),texts()); shot('bienvenida')
         antes_f=pref('senda'); customize(); tap('Reloj' if int(API)>=33 else 'Clock'); time.sleep(1); shot('relojes'); sh('input keyevent BACK'); home()
         antes=pref('senda_settings')
         tap('Ver'); shot('ajustes'); t=texts(); ok('favoritas ya elegidas',any(re.search(r'\([234] (de|of) 6\)',x,re.I) for x in t) or see('Apps en el inicio (3',False) or see('Apps en el inicio (2',False),t)

@@ -174,6 +174,31 @@ try:
         t0=time.time(); lista('oscuro'); print('ARCHIVO t',time.time()-t0)
         customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1); home(); lista('claro')
         customize(); tap('Iconos'); time.sleep(1.5); shot('iconos'); home(); ok('lista abre',True)
+    elif PARTE=='pagina':
+        import glob
+        for a in sorted(glob.glob('/tmp/apps/*.apk')): print('ARCHIVO app',a.split('/')[-1],subprocess.run(['adb','install',a],capture_output=True,text=True).stdout.strip()[-20:])
+        preparar_idioma(); sh('settings put global auto_time 0; settings put global sysui_demo_allowed 1')
+        def foto(n):
+            t=(int(time.time())//86400)*86400+10*3600+24*60+5
+            sh(f'date -u @{t}; am broadcast -a android.intent.action.TIME_SET; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1024; am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false; am broadcast -a com.android.systemui.demo -e command notifications -e visible false; am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile hide'); time.sleep(3); shot(n,True)
+        def confirmar():
+            for t in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
+                if see(t): tap(t); time.sleep(3); break
+            for t in ('Home screen','Pantalla principal','Pantalla de inicio'):
+                if see(t): tap(t); time.sleep(4); break
+        def idi(x):
+            idioma_sistema('es-ES' if x=='es' else 'en-US'); sh(f'cmd locale set-app-locales {P} --locales {x}'); time.sleep(2); home(); time.sleep(3)
+        idioma_sistema('es-ES'); fresh(True); tap('La de Senda'); time.sleep(5); confirmar(); home(); time.sleep(2)
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        tap('Quitar esta fila')
+        for x in ('es','en'):
+            idi(x); foto('oscuro_'+x); arriba(); foto('lista0_'+x); sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.45)} 900'); time.sleep(1.5); foto('lista1_'+x); home()
+        idi('es'); customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1)
+        for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
+        tap('La del tema'); tap('Continuar'); time.sleep(5); confirmar(); home(); time.sleep(3)
+        for x in ('es','en'): idi(x); foto('claro_'+x)
+        ok('fin',True)
     elif PARTE=='cambios':
         sh(f'pm grant {P} android.permission.READ_CALENDAR')
         C="content://com.android.calendar"

@@ -92,10 +92,15 @@ private fun typographyFor(family: FontFamily): Typography {
 /** Inside, a dark accent is lighter: the panels and the settings are dark whatever the theme. */
 @Composable
 fun OnDarkPanel(content: @Composable () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    if (colors.primary.luminance() >= 0.18f) return content()
-    val accent = lerp(colors.primary, Color.White, 0.38f)
-    MaterialTheme(colorScheme = colors.copy(primary = accent, onPrimary = Color(0xFF161616)), typography = MaterialTheme.typography, content = content)
+    val base = MaterialTheme.colorScheme
+    val style = LocalTextStyle.current
+    val colors = if (base.primary.luminance() >= 0.18f) base else {
+        base.copy(primary = lerp(base.primary, Color.White, 0.38f), onPrimary = Color(0xFF161616))
+    }
+    // Always wrapped, even with the same colours: otherwise changing the theme would restart the content.
+    MaterialTheme(colorScheme = colors, typography = MaterialTheme.typography) {
+        CompositionLocalProvider(LocalTextStyle provides style, content = content)
+    }
 }
 
 @Composable

@@ -4,10 +4,10 @@ API=sys.argv[1]; P='app.senda.launcher'
 def sh(c,b=False):
     r=subprocess.run(['adb','shell',c],capture_output=True); return r.stdout if b else r.stdout.decode(errors='replace')
 n=0
-def shot(name):
+def shot(name,big=False):
     global n; n+=1; time.sleep(1.2)
     d=subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout
-    im=Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((400,900)); o=io.BytesIO(); im.save(o,'JPEG',quality=75)
+    im=Image.open(io.BytesIO(d)).convert('RGB'); im.thumbnail((1080,2340) if big else (400,900)); o=io.BytesIO(); im.save(o,'JPEG',quality=75)
     print(f'IMG a{API}{sys.argv[2]}_{n:02d}_{name}.jpg '+base64.b64encode(o.getvalue()).decode(),flush=True)
 def nodes():
     for _ in range(4):
@@ -88,7 +88,63 @@ try:
     subprocess.run('adb root; sleep 3; adb wait-for-device; adb install -r app/build/outputs/apk/debug/*.apk',shell=True,capture_output=True)
     sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put system time_12_24 24'); sh('logcat -c')
     fresh()
-    if sys.argv[2]=='nuevo':
+    PARTE=sys.argv[2]
+    def idioma_sistema(tag):
+        print('ARCHIVO locale',sh(f'CLASSPATH=/data/local/tmp/classes.dex app_process / SetLocale {tag} 2>&1')); time.sleep(8)
+    def preparar_idioma():
+        import os,glob
+        os.makedirs('/tmp/loc/out',exist_ok=True)
+        open('/tmp/loc/SetLocale.java','w').write('import android.os.LocaleList;public class SetLocale{public static void main(String[] a)throws Exception{Class.forName("com.android.internal.app.LocalePicker").getMethod("updateLocales",LocaleList.class).invoke(null,LocaleList.forLanguageTags(a[0]));System.out.println("ok "+a[0]);}}')
+        h=os.environ['ANDROID_HOME']; jar=sorted(glob.glob(h+'/platforms/*/android.jar'))[-1]; d8=sorted(glob.glob(h+'/build-tools/*/d8'))[-1]
+        r=subprocess.run(f'cd /tmp/loc && javac -source 8 -target 8 -cp {jar} -d out SetLocale.java && {d8} --output . out/SetLocale.class && adb push classes.dex /data/local/tmp/classes.dex',shell=True,capture_output=True,text=True); print('ARCHIVO dex',r.returncode,r.stderr[-800:])
+    def sin_idioma_propio():
+        if int(API)>=33: sh(f"cmd locale set-app-locales {P} --locales ''")
+    def arriba():
+        sh(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.25)} 250'); time.sleep(2)
+    if PARTE=='cambios':
+        sh(f'pm grant {P} android.permission.READ_CALENDAR')
+        C="content://com.android.calendar"
+        print('ARCHIVO',sh(f"content insert --uri '{C}/calendars?caller_is_syncadapter=true&account_name=p&account_type=LOCAL' --bind account_name:s:p --bind account_type:s:LOCAL --bind name:s:p --bind calendar_displayName:s:p --bind visible:i:1 --bind sync_events:i:1 --bind ownerAccount:s:p --bind calendar_access_level:i:700 2>&1"))
+        cid=re.search(r'_id=(\d+)',sh(f"content query --uri {C}/calendars --projection _id:name --where \"name='p'\""))[1]
+        sh('settings put system time_12_24 12')
+        now=int(sh('date +%s').strip())*1000
+        print('ARCHIVO',sh(f"content insert --uri {C}/events --bind calendar_id:i:{cid} --bind title:s:Cita --bind dtstart:l:{now+7200000} --bind dtend:l:{now+10800000} --bind eventTimezone:s:UTC 2>&1"))
+        customize(); tap('Widgets'); tap('Próximo evento del calendario'); time.sleep(2); sh('input keyevent BACK'); home()
+        def cita(): return [t for t in texts() if t.startswith('Cita')]
+        def volver(): sh('am start -a android.settings.SETTINGS'); time.sleep(3); home(); time.sleep(3)
+        volver(); c=cita(); shot('evento12'); print('ARCHIVO cita12',c); ok('evento en 12 h',bool(c) and re.search(r'· .*\d{1,2}:\d\d\s*[ap]',c[0].lower().replace('\u202f',' ')) is not None,c)
+        sh('settings put system time_12_24 24'); volver(); c=cita(); shot('evento24'); print('ARCHIVO cita24',c); ok('evento en 24 h',bool(c) and re.search(r'\d\d:\d\d$',c[0]) is not None,c)
+        preparar_idioma(); sin_idioma_propio()
+        idioma_sistema('en-US'); home(); customize(); tap('Font'); time.sleep(2); t=texts(); shot('fuente_en'); ok('fuente en inglés dice System','System' in t and 'Sistema' not in t,t); sh('input keyevent BACK'); home()
+        idioma_sistema('es-ES'); home(); customize(); tap('Fuente',tries=3) if int(API)>=33 else f0('Fuente')
+        if int(API)<33:
+            e=f0('Fuente'); a,b,c,d=box(e); sh(f'input tap {(a+c)//2} {(b+d)//2}')
+        time.sleep(2); t=texts(); shot('fuente_es'); ok('fuente en español dice Sistema','Sistema' in t,t)
+    elif PARTE.startswith('idioma'):
+        preparar_idioma(); sin_idioma_propio()
+        idioma_sistema('es-ES'); home(); time.sleep(3); arriba(); t=texts(); shot('apps_es'); print('ARCHIVO es',t); pid=sh(f'pidof {P}').strip()
+        ok('nombres en español antes','Reloj' in t and 'Clock' not in t,t)
+        idioma_sistema('en-US'); home(); time.sleep(3); arriba(); t=texts(); shot('apps_en'); print('ARCHIVO en',t); p2=sh(f'pidof {P}').strip()
+        ok('Senda no se reinició',pid==p2,(pid,p2)); ok('nombres en inglés sin reiniciar','Clock' in t and 'Reloj' not in t,t)
+    elif PARTE=='icono':
+        sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{P}'); time.sleep(4); shot('info_app',True)
+        print('ARCHIVO launchers',sh('cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'))
+        L='com.google.android.apps.nexuslauncher'
+        print('ARCHIVO',sh(f'cmd package set-home-activity {L}/.NexusLauncherActivity 2>&1')); home(); time.sleep(5); shot('pixel_inicio')
+        sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.15)} 300'); time.sleep(3); shot('cajon',True)
+        e=None
+        for _ in range(6):
+            e=find('Senda',False)
+            if e is not None: break
+            sh(f'input swipe {W//2} {int(H*.75)} {W//2} {int(H*.4)} 500'); time.sleep(1)
+        print('ARCHIVO senda',None if e is None else (e.get('text'),e.get('bounds')),texts())
+        if e is not None:
+            a,b,c,d=box(e); sh(f'input draganddrop {(a+c)//2} {(b+d)//2} {W//2} {int(H*.4)} 3000'); time.sleep(3)
+        home(); time.sleep(2); shot('en_inicio',True)
+        if int(API)>=33:
+            print('ARCHIVO temas',sh(f'content update --uri content://{L}.grid_control/set_icon_themed --bind boolean_value:b:true 2>&1')); time.sleep(5); home(); time.sleep(3); shot('tematico',True)
+            sh('cmd uimode night yes'); time.sleep(5); home(); time.sleep(3); shot('tematico_oscuro',True)
+    elif sys.argv[2]=='nuevo':
         def modo(): return __import__('json').loads(__import__('html').unescape(re.search(r'name="mode">(.*?)</string>',pref('senda_simple'))[1]))
         customize(); tap('Reloj'); time.sleep(1); shot('relojes'); tap('Del tema'); tap('Alternos'); time.sleep(1); shot('relojes_tema'); sh('input keyevent BACK'); home()
         customize(); tap('Temas'); time.sleep(1); shot('temas')

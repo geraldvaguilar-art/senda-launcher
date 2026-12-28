@@ -68,6 +68,10 @@ Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
 - En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
+Para la 1.0.25 (solo anotado, sin empezar):
+
+- Estilo de iconos «Senda» para las apps: fondo verde #0F3833, dibujo crema #F5EFE2 de línea gruesa y redondeada, y un solo detalle naranja #F59C62 por icono. Es una opción más, sin quitar los estilos que ya hay. Las apps sin dibujo propio deben verse bien junto a las demás. Antes de programarlo, enseñar al dueño una muestra con 12 apps.
+
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 
 - La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).

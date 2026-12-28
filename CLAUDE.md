@@ -61,11 +61,14 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.24:
+Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
 
+- Van los tres primeros de la revisión (abajo), el arreglo del video en pausa y el icono nuevo.
+- Icono: ya está hecho en la rama `icono` (un solo commit, 7652e02). Traerlo con cherry-pick, sin rediseñarlo, junto con el cambio de versión; reemplaza al 6ad5abd, que tenía otro color. Ver en el emulador cómo queda, también con los iconos temáticos de Android, añadirlo a las novedades y, cuando esté en `main`, borrar la rama `icono`.
+- En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
-Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24, cuando el dueño diga que empecemos:
+Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 
 - La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).
 - En inglés, la fuente del sistema se llama «Sistema» (`data/Settings.kt`).

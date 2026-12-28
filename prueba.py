@@ -123,9 +123,9 @@ try:
     elif PARTE.startswith('idioma'):
         preparar_idioma(); sin_idioma_propio()
         idioma_sistema('es-ES'); home(); time.sleep(3); arriba(); t=texts(); shot('apps_es'); print('ARCHIVO es',t); pid=sh(f'pidof {P}').strip()
-        ok('nombres en español antes','Reloj' in t and 'Clock' not in t,t)
+        ok('nombres en español antes','Contactos' in t and 'Contacts' not in t,t)
         idioma_sistema('en-US'); home(); time.sleep(3); arriba(); t=texts(); shot('apps_en'); print('ARCHIVO en',t); p2=sh(f'pidof {P}').strip()
-        ok('Senda no se reinició',pid==p2,(pid,p2)); ok('nombres en inglés sin reiniciar','Clock' in t and 'Reloj' not in t,t)
+        ok('Senda no se reinició',pid==p2,(pid,p2)); ok('nombres en inglés sin reiniciar','Contacts' in t and 'Contactos' not in t,t)
     elif PARTE=='icono':
         sh(f'am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:{P}'); time.sleep(4); shot('info_app',True)
         print('ARCHIVO launchers',sh('cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'))

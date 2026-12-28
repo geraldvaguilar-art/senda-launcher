@@ -96,7 +96,8 @@ fun HomeContent(
     ) {
         val minHeight = maxHeight
         // Open space above the clock. A long list of favorites scrolls instead of taking it.
-        val topSpace = (maxHeight * 0.14f).coerceAtLeast(48.dp)
+        // The "Add apps" row is there for a while only: it takes its place from this space.
+        val topSpace = if (showAddApps) 24.dp else (maxHeight * 0.14f).coerceAtLeast(48.dp)
         val scroll = rememberScrollState()
         LaunchedEffect(homePresses) { scroll.animateScrollTo(0) }
         Column(
@@ -223,7 +224,7 @@ private fun AddAppsRow(onAdd: () -> Unit, onClose: () -> Unit) {
                     .border(1.5.dp, content.copy(alpha = 0.6f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.Add, null, tint = content) }
-            Text(stringResource(R.string.add_apps), Modifier.padding(start = 16.dp), fontSize = 18.sp, color = content.copy(alpha = 0.85f))
+            Text(stringResource(R.string.add_apps), Modifier.padding(start = 22.dp), fontSize = 18.sp, color = content.copy(alpha = 0.85f))
         }
         IconButton(onClick = onClose) {
             Icon(Icons.Filled.Close, stringResource(R.string.add_apps_close), tint = content.copy(alpha = 0.7f))

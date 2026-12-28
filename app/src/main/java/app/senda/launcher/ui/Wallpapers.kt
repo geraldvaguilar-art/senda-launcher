@@ -96,7 +96,7 @@ fun WallpaperQuestion(onKeep: () -> Unit, onSenda: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(R.string.first_wallpaper_title), fontSize = 27.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, color = Color.White)
+        Text(stringResource(R.string.first_wallpaper_title), fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, color = Color.White)
         Spacer(Modifier.height(28.dp))
         Row(Modifier.widthIn(max = 420.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             val radius = 26.dp

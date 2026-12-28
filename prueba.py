@@ -34,6 +34,10 @@ def tap(t,exact=True,tries=6):
             a,b,c,d=box(e); sh(f'input tap {(a+c)//2} {(b+d)//2}'); time.sleep(1.2); return True
         time.sleep(1)
     print('NO ENCONTRADO',t,[ (e.get('text') or e.get('content-desc')) for e in nodes() if e.get('text') or e.get('content-desc')]); return False
+def tema(t):
+    e=find(t)
+    if e is None: print('NO ENCONTRADO tema',t,texts()); return
+    a,b,c,d=box(e); sh(f'input tap {(a+c)//2} {b-300}'); time.sleep(1.5)
 def press(x,y): sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(1.2)
 def state(m): print('ESTADO',m,sh(f'run-as {P} cat shared_prefs/senda_widgets.xml').replace('\n',' '),flush=True)
 def top(): return sh('dumpsys activity activities | grep -m2 -i resumed').strip()
@@ -115,14 +119,15 @@ try:
             for _ in range(3):
                 if see('Ahora no'): tap('Ahora no')
             if caso!='sin tocar nada':
-                customize(); tap('Temas'); time.sleep(1); tap('Burbuja'); time.sleep(1); sh('input keyevent BACK'); home()
-            home(); a=(ajustes_guardados(),favs()); ta=texts(); shot('antes',True)
+                customize(); tap('Temas'); time.sleep(1); [sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.5)} {int(H*.6)} 600') for _ in range(1)]; time.sleep(1); tema('Cielo') if see('Cielo') else tema('Burbuja'); time.sleep(1); sh('input keyevent BACK'); home()
+            home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',(a[0]!='')==(caso!='sin tocar nada'),a); ta=texts(); shot('antes',True)
             print('ARCHIVO',subprocess.run(A,shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
             tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.25' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta ni fila',not see('Mi imagen actual') and not see('Agregar apps'),tb)
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
     elif PARTE=='senda':
+        print('ARCHIVO gris',subprocess.run('adb install /tmp/gris.apk',shell=True,capture_output=True,text=True).stdout.replace('\n',' '))
         fresh(True); ok('pregunta el fondo',see('¿Qué fondo de pantalla quieres?'),texts()); shot('pregunta',True)
         tap('Mi imagen actual'); time.sleep(2); ok('no vuelve a preguntar',not see('Mi imagen actual')); shot('inicio',True); f=favs(); print('ARCHIVO favoritas',f,texts()); ok('trae favoritas',4<=len(f)<=6 and len(set(f))==len(f),f)
         ok('tema Senda guardado','name="clock_style">Senda' in pref('senda_settings') and 'name="icon_style">Senda' in pref('senda_settings'),pref('senda_settings'))
@@ -134,7 +139,7 @@ try:
         arriba(); shot('todas',True); home()
         customize(); tap('Iconos'); time.sleep(1.5); shot('iconos',True); tap('Dibujos de línea a color'); time.sleep(1); shot('linea',True); home(); arriba(); shot('linea_todas',True); home()
         customize(); tap('Reloj'); time.sleep(1.5); shot('relojes',True); home()
-        customize(); tap('Temas'); time.sleep(1.5); shot('temas',True); tap('Senda clara'); time.sleep(1); ok('sección de fondo',see('Imagen de fondo'),texts())
+        customize(); tap('Temas'); time.sleep(1.5); shot('temas',True); tema('Senda clara'); time.sleep(1); ok('sección de fondo',see('Imagen de fondo'),texts())
         for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
         tap('La del tema'); time.sleep(1); shot('temas_claro',True); w0=sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="'); tap('Continuar'); time.sleep(5); shot('recorte',True); print('ARCHIVO arriba',top(),texts())
         ok('abre algo del sistema',P+'/' not in top(),top())

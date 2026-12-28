@@ -159,7 +159,7 @@ fun SimpleLauncher(viewModel: LauncherViewModel, settings: Settings) {
 
 /** Dark clock and battery at the top of the screen while the background is light. */
 @Composable
-private fun LightSystemBars(light: Boolean) {
+fun LightSystemBars(light: Boolean) {
     val window = LocalActivity.current?.window ?: return
     DisposableEffect(window, light) {
         val bars = WindowCompat.getInsetsController(window, window.decorView)

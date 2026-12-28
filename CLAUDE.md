@@ -68,9 +68,13 @@ Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
 - En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
 
-Para la 1.0.25 (solo anotado, sin empezar):
+Para la 1.0.25 (solo anotado, sin empezar). El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
 
-- Estilo de iconos «Senda» para las apps: fondo verde #0F3833, dibujo crema #F5EFE2 de línea gruesa y redondeada, y un solo detalle naranja #F59C62 por icono. Es una opción más, sin quitar los estilos que ya hay. Las apps sin dibujo propio deben verse bien junto a las demás. Antes de programarlo, enseñar al dueño una muestra con 12 apps.
+1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
+2. Tema «Senda» nuevo, en oscuro y claro: iconos Senda y reloj de dos líneas con los minutos en el color de acento. Oscuro: texto #F5EFE2 y acento #F59C62. Claro: texto #0F3833 y acento #B4541A. El tema que hoy se llama «Senda» pasa a llamarse «Original», sin más cambios.
+3. En Temas, sección «Imagen de fondo» para cualquier tema: «Dejar la que tengo» (marcada por defecto), «La del tema» (solo si trae una) y «Elegir otra imagen». Nunca cambiar el fondo sin que la persona lo confirme. En la muestra sale marcada «La del tema», pero vale este texto.
+4. Sin permisos nuevos: usar `WallpaperManager.getCropAndSetWallpaperIntent` y, si el teléfono no lo admite, el selector de fondos que ya existe.
+5. Los fondos van dentro de la app, comprimidos para que pesen poco.
 
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 

@@ -1,0 +1,3 @@
+* Icono nuevo
+* Un video o una canción en pausa ya no sale como notificación
+* La hora del próximo evento respeta el formato de 12 o 24 horas de tu teléfono

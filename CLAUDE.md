@@ -16,7 +16,7 @@ Launcher de lista para Android, minimalista y de código abierto (GPL-3.0). Kotl
 
 Un push a `main` publica si no existe un release `v<versionName>`. Con la misma versión solo compila.
 
-1. Sube `versionCode` y `versionName` en `app/build.gradle.kts` (1.0.23 es 1000023).
+1. Sube `versionCode` y `versionName` en `app/build.gradle.kts` (1.0.24 es 1000024).
 2. Escribe `fastlane/metadata/android/{es-ES,en-US}/changelogs/<versionCode>.txt`, de menos de 500 caracteres. Es el texto del release.
 3. Pon al día README.md y README.en.md, incluido «Lo que viene».
 4. Prueba en emuladores (abajo) y haz push a `main`.
@@ -61,13 +61,6 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
-
-- Van los tres primeros de la revisión (abajo), el arreglo del video en pausa y el icono nuevo.
-- Icono: ya está hecho en la rama `icono` (un solo commit, 7652e02). Traerlo con cherry-pick, sin rediseñarlo, junto con el cambio de versión; reemplaza al 6ad5abd, que tenía otro color. Ver en el emulador cómo queda, también con los iconos temáticos de Android, añadirlo a las novedades y, cuando esté en `main`, borrar la rama `icono`.
-- En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
-- Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
-
 Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
 
 1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
@@ -87,11 +80,8 @@ Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12
 
 Para la 1.0.26: nada todavía.
 
-Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
+Encontrado en la revisión del 27-12-2026, sin hacer:
 
-- La hora del próximo evento sale en 24 h aunque el teléfono use 12 h (`ui/HomeHeader.kt`).
-- En inglés, la fuente del sistema se llama «Sistema» (`data/Settings.kt`).
-- Al cambiar el idioma del teléfono, los nombres de las apps seguirían en el anterior hasta que Senda se reinicie. Visto en el código (`data/AppRepository.kt`), sin probar.
 - Kotlin 2.3.21 tiene un fallo grave al compilar, CVE-2026-53914 (caché de compilación manipulada). Riesgo bajo aquí; subir a 2.4.20 o más.
 - Dependencias atrasadas: AGP 8.13.2 (hay 9.5), Gradle 9.4.0 (9.9.4), Compose BOM 2026.02.01 (2026.12.00), core 1.18.0 (1.20.0), activity 1.12.4 (1.13.1), lifecycle 2.10.0 (2.11.1). Subir con pruebas, no justo antes de publicar.
 - Actions avisa que `checkout`, `setup-java`, `upload-artifact` y `setup-gradle` v4 usan Node 20, ya retirado; `setup-java` v4 ya no recibe cambios.
@@ -103,6 +93,7 @@ Para el dueño (fuera del código):
 
 Por comprobar en un teléfono:
 
+- Que Firefox en pausa ya no salga como notificación (1.0.24).
 - Modo sencillo con TalkBack.
 - Que los iconos con rayitas en el borde salgan limpios y centrados en los estilos temáticos.
 

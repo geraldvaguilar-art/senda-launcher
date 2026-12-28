@@ -95,6 +95,7 @@ fun HomeHeader(
     actions: SystemActions,
     onLongPress: () -> Unit,
 ) {
+    val context = LocalContext.current
     val settings = LocalSettings.current
     val haptics = LocalHaptics.current
     val locale = Locale.getDefault()
@@ -152,7 +153,7 @@ fun HomeHeader(
                 Icon(Icons.Filled.Event, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    event.title + " · " + eventTime(event, locale),
+                    event.title + " · " + eventTime(event, locale, DateFormat.is24HourFormat(context)),
                     fontSize = 14.sp,
                     color = dim,
                     maxLines = 1,
@@ -167,7 +168,7 @@ fun HomeHeader(
     }
 }
 
-private fun eventTime(event: CalendarEvent, locale: Locale): String {
+private fun eventTime(event: CalendarEvent, locale: Locale, is24h: Boolean): String {
     val zone = ZoneId.systemDefault()
     val start = LocalDateTime.ofInstant(Instant.ofEpochMilli(event.begin), zone)
     val today = LocalDate.now(zone)
@@ -177,7 +178,7 @@ private fun eventTime(event: CalendarEvent, locale: Locale): String {
         else -> start.format(DateTimeFormatter.ofPattern("EEE ", locale))
     }
     return if (event.allDay) day.trim().ifEmpty { if (locale.language == "es") "hoy" else "today" }
-    else day + start.format(DateTimeFormatter.ofPattern("HH:mm", locale))
+    else day + start.format(DateTimeFormatter.ofPattern(if (is24h) "HH:mm" else "h:mm a", locale))
 }
 
 @Composable

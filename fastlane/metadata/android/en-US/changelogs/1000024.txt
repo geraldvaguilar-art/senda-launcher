@@ -1,0 +1,4 @@
+* New icon
+* A paused video or song no longer shows up as a notification
+* The next event's time follows your phone's 12 or 24 hour format
+* The system font is no longer called "Sistema" in English

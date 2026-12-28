@@ -61,10 +61,31 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.24 (el dueño dijo que empecemos el 28-12-2026):
+Para la 1.0.24 (en pausa: no empezar ni publicar hasta que el dueño avise):
 
-- Van los tres primeros de la revisión (abajo), el arreglo del video en pausa y el icono nuevo (rama `icono`, commit 7652e02, con cherry-pick y sin rediseñarlo). Probar el icono en emulador, también con los iconos temáticos de Android, ponerlo en las novedades y borrar la rama `icono` cuando esté en `main`.
+- Van los tres primeros de la revisión (abajo), el arreglo del video en pausa y el icono nuevo.
+- Icono: ya está hecho en la rama `icono` (un solo commit, 7652e02). Traerlo con cherry-pick, sin rediseñarlo, junto con el cambio de versión; reemplaza al 6ad5abd, que tenía otro color. Ver en el emulador cómo queda, también con los iconos temáticos de Android, añadirlo a las novedades y, cuando esté en `main`, borrar la rama `icono`.
+- En la rama `prueba` hay un adelanto de los cambios y sus pruebas, sin probar.
 - Ya en `main`, sin publicar: los reproductores en pausa ya no salen como notificación. Falta confirmarlo con Firefox en un teléfono.
+
+Para la 1.0.25 (solo anotado, sin empezar). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
+
+1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
+2. Tema «Senda» nuevo, en oscuro y claro: iconos Senda y el reloj «Senda» (punto 7). Oscuro: texto #F5EFE2 y acento #F59C62. Claro: texto #0F3833 y acento #B4541A. El tema que hoy se llama «Senda» pasa a llamarse «Original», sin más cambios.
+3. En Temas, sección «Imagen de fondo» para cualquier tema: «Dejar la que tengo» (marcada por defecto), «La del tema» (solo si trae una) y «Elegir otra imagen». Nunca cambiar el fondo sin que la persona lo confirme.
+4. Sin permisos nuevos: usar `WallpaperManager.getCropAndSetWallpaperIntent` y, si el teléfono no lo admite, el selector de fondos que ya existe.
+5. Los fondos van dentro de la app, comprimidos para que pesen poco.
+6. Al publicarla, actualizar la página (es/en), los README (es/en), la portada para compartir y las capturas de fastlane con el tema «Senda». Capturas reales del emulador, con apps de ejemplo y sin datos personales, nunca la maqueta. Los dos fondos ya están para descargar en la página (sección `#fondos`). No quitar la etiqueta `google-site-verification` ni cambiar la dirección. El dueño quiere hacer este punto desde su chat de consultas: preguntarle antes de empezarlo. En la página, además: cambiar los azules por verde, crema y naranja, subir el reloj en la imagen de la portada y sumar los nuevos a «36 relojes» y «21 temas» (también en README y fastlane). La lista de apps ya se cambió por una de ejemplo.
+7. Reloj «Senda», el camino del día (`muestra-reloj.png`): cifras propias de una sola línea redondeada, la hora en el color del texto y los minutos en el de acento. Debajo, un sendero con un punto de acento que avanza de medianoche a medianoche; lo ya recorrido va lleno y el resto, tenue. Es un reloj más, que se puede usar con cualquier tema, y respeta 12 o 24 h y el tamaño elegido.
+8. El tema «Senda» (oscuro) viene por defecto en las instalaciones nuevas, con sus iconos y su reloj. El modo sencillo no cambia. Al abrir Senda por primera vez se pregunta qué fondo usar, con una vista previa de cada uno: «Mi imagen actual» o «La de Senda». Sin marcar ninguna de antemano; si la persona no contesta, se queda la suya. Se puede cambiar después en Temas.
+   - Quien ya usa Senda no debe notar ningún cambio al actualizar. Ojo: a quien nunca tocó los ajustes no se le ha guardado nada en `senda_settings`, así que cambiar los valores de `Settings()` le cambiaría el inicio. Dejar esos valores como están y aplicar el tema solo si `FavoritesStore.isNewInstall` es verdadero, antes de guardar las primeras favoritas.
+   - Probar en el emulador: instalación nueva; actualización desde la 1.0.23 sin haber tocado nada; actualización con ajustes propios; y restaurar una copia vieja.
+9. Favoritas iniciales, solo en instalaciones nuevas: Teléfono, WhatsApp, Cámara, Galería, navegador y Ajustes del sistema, en ese orden. Hoy `FavoritesStore.seedIfNeeded` pone teléfono, mensajes, cámara y navegador.
+   - Buscar cada una por su función, no por marca, y usar el nombre que le da el teléfono (Ajustes o Configuración). WhatsApp solo si está instalada (`com.whatsapp` o `com.whatsapp.w4b`); si no está, Mensajes en su lugar. Si falta alguna, se salta sin dejar hueco. Sin repetidas ni permisos nuevos.
+   - Debajo de la última favorita, una fila «Agregar apps» con un «+» que abre el editor de apps de inicio que ya existe. Solo en instalaciones nuevas; desaparece al editar las favoritas o al cerrarla con la «×». El lápiz se queda. Que se vea entera en pantallas pequeñas.
+   - No tocar las favoritas de quien ya usa Senda, ni las del modo sencillo.
+
+Para la 1.0.26: nada todavía.
 
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 

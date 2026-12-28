@@ -80,6 +80,10 @@ Para la 1.0.25 (solo anotado, sin empezar). El modelo son las imágenes de `dise
 8. El tema «Senda» (oscuro) viene por defecto en las instalaciones nuevas, con sus iconos y su reloj. El modo sencillo no cambia. Al abrir Senda por primera vez se pregunta qué fondo usar, con una vista previa de cada uno: «Mi imagen actual» o «La de Senda». Sin marcar ninguna de antemano; si la persona no contesta, se queda la suya. Se puede cambiar después en Temas.
    - Quien ya usa Senda no debe notar ningún cambio al actualizar. Ojo: a quien nunca tocó los ajustes no se le ha guardado nada en `senda_settings`, así que cambiar los valores de `Settings()` le cambiaría el inicio. Dejar esos valores como están y aplicar el tema solo si `FavoritesStore.isNewInstall` es verdadero, antes de guardar las primeras favoritas.
    - Probar en el emulador: instalación nueva; actualización desde la 1.0.23 sin haber tocado nada; actualización con ajustes propios; y restaurar una copia vieja.
+9. Favoritas iniciales, solo en instalaciones nuevas: Teléfono, WhatsApp, Cámara, Galería, navegador y Ajustes del sistema, en ese orden. Hoy `FavoritesStore.seedIfNeeded` pone teléfono, mensajes, cámara y navegador.
+   - Buscar cada una por su función, no por marca, y usar el nombre que le da el teléfono (Ajustes o Configuración). WhatsApp solo si está instalada (`com.whatsapp` o `com.whatsapp.w4b`); si no está, Mensajes en su lugar. Si falta alguna, se salta sin dejar hueco. Sin repetidas ni permisos nuevos.
+   - Debajo de la última favorita, una fila «Agregar apps» con un «+» que abre el editor de apps de inicio que ya existe. Solo en instalaciones nuevas; desaparece al editar las favoritas o al cerrarla con la «×». El lápiz se queda. Que se vea entera en pantallas pequeñas.
+   - No tocar las favoritas de quien ya usa Senda, ni las del modo sencillo.
 
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 

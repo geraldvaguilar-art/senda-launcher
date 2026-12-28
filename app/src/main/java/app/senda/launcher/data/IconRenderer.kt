@@ -96,7 +96,7 @@ object IconRenderer {
         }
         val glyph = drawings.known?.let { SendaGlyphs.glyphs[it] }
         if (glyph == null) {
-            glyphMask(icon, size)?.let(::crisp)?.takeIf { isDrawing(it) && !isBusy(it, 2.8f) }?.let {
+            glyphMask(icon, size)?.let(::crisp)?.takeIf { isDrawing(it) && !isBusy(it, 3.8f) }?.let {
                 canvas.setMatrix(null)
                 sendaOwn(canvas, it, size)
                 return out
@@ -159,14 +159,16 @@ object IconRenderer {
                 action((radius * cos(angle)).toFloat(), (radius * sin(angle)).toFloat())
             }
         }
-        val grow = (stroke - thickness(mask) * target) / 2
+        // Drawings with a lot of detail have little room between their lines.
+        val detailed = isBusy(mask, 2.8f)
+        val grow = (stroke - thickness(mask) * target) / 2 * (if (detailed) 0.45f else 1f)
         val shape = place(if (grow > 0) target - 2 * grow else target)
         val layer = shape.copy(Bitmap.Config.ARGB_8888, true)
         val onLayer = Canvas(layer)
         if (grow > 0) {
             around(grow) { x, y -> onLayer.drawBitmap(shape, x, y, paint) }
             dst.inset(-grow, -grow)
-        } else {
+        } else if (!detailed) {
             // What is left after eating one stroke from every edge.
             val inside = shape.copy(Bitmap.Config.ARGB_8888, true)
             val onInside = Canvas(inside)

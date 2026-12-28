@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: senda}, {api: 35, parte: uso}, {api: 35, parte: propios}]
+        include: [{api: 35, parte: senda}, {api: 35, parte: propios}]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -35,7 +35,7 @@ jobs:
       - if: matrix.parte == 'propios'
         run: |
           mkdir -p /tmp/apps && cd /tmp/apps
-          for p in com.beemdevelopment.aegis com.github.libretube com.nononsenseapps.feeder me.hackerchick.catima org.breezyweather com.futsch1.medtimer com.keylesspalace.tusky org.schabi.newpipe de.danoeh.antennapod org.isoron.uhabits com.aurora.store com.machiav3lli.fdroid org.fossify.gallery org.tasks com.looker.droidify helium314.keyboard; do
+          for p in com.beemdevelopment.aegis com.github.libretube com.nononsenseapps.feeder me.hackerchick.catima org.breezyweather com.futsch1.medtimer com.keylesspalace.tusky org.schabi.newpipe de.danoeh.antennapod org.isoron.uhabits com.aurora.store com.machiav3lli.fdroid org.fossify.gallery org.tasks com.looker.droidify com.junkfood.seal org.thoughtcrime.securesms moe.shizuku.privileged.api com.kunzisoft.keepass.libre org.videolan.vlc com.nutomic.syncthingandroid net.osmand.plus org.telegram.messenger im.vector.app eu.siacs.conversations org.mozilla.fennec_fdroid com.termux org.fossify.notes helium314.keyboard; do
             ( v=$(curl -sfm 20 https://f-droid.org/api/v1/packages/$p | grep -o '"suggestedVersionCode":[0-9]*' | cut -d: -f2); curl -sfLm 90 -o $p.apk https://f-droid.org/repo/${p}_$v.apk || { rm -f $p.apk; echo sin $p; } ) &
           done; wait; ls -la
       - if: matrix.parte == 'actualiza'

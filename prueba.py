@@ -169,7 +169,7 @@ try:
             if see('Ahora no'): tap('Ahora no')
         def lista(n):
             arriba()
-            for i in range(5): shot(f'{n}{i}',True); sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.25)} 900'); time.sleep(1.5)
+            for i in range(7): shot(f'{n}{i}',True); sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.25)} 900'); time.sleep(1.5)
             home()
         t0=time.time(); lista('oscuro'); print('ARCHIVO t',time.time()-t0)
         customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1); home(); lista('claro')

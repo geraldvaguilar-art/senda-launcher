@@ -63,7 +63,7 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 Para la 1.0.25 (hecha en la rama `v25`, en prueba por el dueño; no se publica hasta que lo diga). Lista cerrada por el dueño el 28-12-2026: son estos nueve puntos, y las ideas nuevas van a la 1.0.26. El modelo son las imágenes de `diseno/tema-senda/`, en la rama `tema-senda`:
 
-1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, e inicial con punto naranja en las apps sin dibujo propio. Es una opción más, y no va por defecto en el modo sencillo.
+1. Iconos «Senda»: como en la muestra. Borde crema muy fino sobre fondo oscuro, y en las apps sin dibujo propio, el de su icono en crema con punto naranja (`sendaOwn`); la inicial queda solo para los iconos que no dan un dibujo claro. Es una opción más, y no va por defecto en el modo sencillo.
 2. Tema «Senda» nuevo, en oscuro y claro: iconos Senda y el reloj «Senda» (punto 7). Oscuro: texto #F5EFE2 y acento #F59C62. Claro: texto #0F3833 y acento #B4541A. El tema que hoy se llama «Senda» pasa a llamarse «Original», sin más cambios.
 3. En Temas, sección «Imagen de fondo» para cualquier tema: «Dejar la que tengo» (marcada por defecto), «La del tema» (solo si trae una) y «Elegir otra imagen». Nunca cambiar el fondo sin que la persona lo confirme.
 4. Sin permisos nuevos: usar `WallpaperManager.getCropAndSetWallpaperIntent` y, si el teléfono no lo admite, el selector de fondos que ya existe.

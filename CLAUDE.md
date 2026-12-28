@@ -27,7 +27,7 @@ Todos los APK se firman con la misma clave, guardada en los secretos `KEYSTORE*`
 
 ## Contador del README
 
-`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones. Los releases 1.0.2 a 1.0.15 se borraron el 28-12-2026 (sus etiquetas siguen); sus 32 descargas están en `BORRADOS`, dentro de `contador.py`. Si se borra otro release, agrégalo ahí antes.
+`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones. El dueño va a borrar a mano los releases 1.0.2 a 1.0.15, dejando sus etiquetas; sus 32 descargas ya están en `BORRADOS`, dentro de `contador.py`. Si se borra otro release, agrégalo ahí antes.
 
 ## Commits
 

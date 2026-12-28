@@ -9,7 +9,7 @@ from pathlib import Path
 # Anchos aproximados en px de Verdana a 11 px. textLength ajusta la diferencia.
 ANCHOS = {".": 4, " ": 4, "i": 3, "l": 3, "1": 7, "r": 5, "s": 6, "v": 7, "c": 6, "w": 9}
 
-# Descargas de los releases que se borraron el 28-12-2026, para que el total no baje.
+# Descargas de los releases viejos que borra el dueño (28-12-2026), para que el total no baje.
 # Solo se suman si el release ya no está publicado.
 BORRADOS = {
     "v1.0.2": 3, "v1.0.3": 2, "v1.0.4": 2, "v1.0.5": 2, "v1.0.6": 3,

@@ -75,7 +75,7 @@ Para la 1.0.25 (solo anotado, sin empezar). El modelo son las imágenes de `dise
 3. En Temas, sección «Imagen de fondo» para cualquier tema: «Dejar la que tengo» (marcada por defecto), «La del tema» (solo si trae una) y «Elegir otra imagen». Nunca cambiar el fondo sin que la persona lo confirme. En la muestra sale marcada «La del tema», pero vale este texto.
 4. Sin permisos nuevos: usar `WallpaperManager.getCropAndSetWallpaperIntent` y, si el teléfono no lo admite, el selector de fondos que ya existe.
 5. Los fondos van dentro de la app, comprimidos para que pesen poco.
-6. Al publicarla, actualizar la página (es/en), los README (es/en), la portada para compartir y las capturas de fastlane con el tema «Senda». Capturas reales del emulador, con apps de ejemplo y sin datos personales, nunca la maqueta. Poner los dos fondos para descargar en la página. No quitar la etiqueta `google-site-verification` ni cambiar la dirección. El dueño quiere hacer este punto desde su chat de consultas: preguntarle antes de empezarlo.
+6. Al publicarla, actualizar la página (es/en), los README (es/en), la portada para compartir y las capturas de fastlane con el tema «Senda». Capturas reales del emulador, con apps de ejemplo y sin datos personales, nunca la maqueta. Los dos fondos ya están para descargar en la página (sección `#fondos`). No quitar la etiqueta `google-site-verification` ni cambiar la dirección. El dueño quiere hacer este punto desde su chat de consultas: preguntarle antes de empezarlo.
 
 Encontrado en la revisión del 27-12-2026, sin hacer. Los tres primeros van en la 1.0.24:
 

@@ -79,6 +79,8 @@ Para la 1.0.25 (hecha en la rama `v25`, en prueba por el dueño; no se publica h
    - No tocar las favoritas de quien ya usa Senda, ni las del modo sencillo.
 
 10. Pedido después de cerrar la lista: en «Dibujos de línea a color», las apps con icono gris, blanco o negro salían con el círculo blanco. Ahora reciben un color fijo.
+11. Antes de publicarla: eBay con carrito en los iconos «Senda»; Shizuku relleno y no en contorno; y volver a leer los nombres de las apps cuando se cambia el idioma solo a Senda (hoy siguen en el anterior hasta reiniciarla).
+12. Al publicarla, quitar de la página (es/en) la sección «Lo que viene» (`#viene`) y pasar sus capturas a la portada.
 
 En la app el sol del fondo se movió a la derecha para que no quede detrás del reloj: al publicar, cambiar también los dos fondos de la página.
 

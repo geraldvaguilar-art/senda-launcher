@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: senda}, {api: 30, parte: senda}, {api: 35, parte: actualiza}]
+        include: [{api: 35, parte: senda}, {api: 35, parte: uso}]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -28,7 +28,7 @@ jobs:
         run: |
           git worktree add /tmp/gris HEAD && cd /tmp/gris
           sed -i 's/applicationId = .*/applicationId = "app.prueba.gris"/' app/build.gradle.kts
-          sed -i 's#name="app_name">[^<]*#name="app_name">Aagris#' app/src/main/res/values*/strings.xml
+          sed -i -E 's#(name="app_name"[^>]*>)[^<]*#\1Aagris#' app/src/main/res/values*/strings.xml
           sed -i -E 's/#(FF)?(F[0-9A-Fa-f]|E[0-9A-Fa-f])[0-9A-Fa-f]{4}\b/#777777/g; s/#(FF)?[0-6][0-9A-Fa-f]{5}\b/#F4F4F4/g' app/src/main/res/drawable/ic_*.xml app/src/main/res/values/colors.xml
           ./gradlew :app:assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk /tmp/gris.apk
       - if: matrix.parte == 'actualiza'

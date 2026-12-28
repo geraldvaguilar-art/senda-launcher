@@ -235,6 +235,8 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
         }
     }
 
+    LightSystemBars(settings.textColor.isDark && (page == Page.Home || page == Page.AllApps) && openSheet == null)
+
     Box(
         Modifier
             .fillMaxSize()
@@ -316,7 +318,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             },
                         )
                     }
-                    Page.Settings -> Box(Modifier.navigationBarsPadding()) { SettingsScreen(
+                    Page.Settings -> Box(Modifier.navigationBarsPadding()) { OnDarkPanel { SettingsScreen(
                         settings = settings,
                         viewModel = viewModel,
                         actions = actions,
@@ -330,7 +332,7 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                             page = Page.SimpleMode
                         },
                         onClose = { page = Page.Home },
-                    ) }
+                    ) } }
                     Page.SimpleMode -> Box(Modifier.navigationBarsPadding()) {
                         SimpleModeScreen(viewModel, onClose = { page = if (previousPageWasSettings) Page.Settings else Page.Home })
                     }
@@ -342,13 +344,13 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                         val hidden by viewModel.hiddenKeys.collectAsStateWithLifecycle()
                         HiddenAppsScreen(viewModel, allApps, hidden, onClose = { page = Page.Settings })
                     }
-                    Page.EditFavorites -> Box(Modifier.navigationBarsPadding()) { FavoritesEditor(
+                    Page.EditFavorites -> Box(Modifier.navigationBarsPadding()) { OnDarkPanel { FavoritesEditor(
                         apps = apps,
                         favorites = favorites,
                         favoriteKeys = favoriteKeySet,
                         viewModel = viewModel,
                         onClose = { page = if (previousPageWasSettings) Page.Settings else Page.Home },
-                    ) }
+                    ) } }
                     }
                 }
 

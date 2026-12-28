@@ -3,6 +3,7 @@ package app.senda.launcher.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -136,7 +138,8 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel, actions: Syste
     )
     var tapped by remember { mutableStateOf<ThemePreset?>(null) }
     val current = tapped ?: ThemePresets.firstOrNull { it.applyTo(settings) == settings }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    Column(Modifier.verticalScroll(scroll)) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(ThemePresets) { preset ->
             val selected = preset.applyTo(settings) == settings
@@ -147,7 +150,7 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel, actions: Syste
             }
         }
     }
-    WallpaperChoice(current?.wallpaper, actions)
+    WallpaperChoice(current?.wallpaper, actions, scroll)
     }
 }
 
@@ -155,9 +158,11 @@ private enum class WallpaperPick { Keep, Theme, Other }
 
 /** The picture behind the home screen, apart from the theme: choosing a theme never changes it. */
 @Composable
-private fun WallpaperChoice(themePicture: Int?, actions: SystemActions) {
+private fun WallpaperChoice(themePicture: Int?, actions: SystemActions, scroll: ScrollState) {
     val haptics = LocalHaptics.current
     var pick by remember(themePicture) { mutableStateOf(WallpaperPick.Keep) }
+    // The button that appears can be below the edge of a small screen.
+    LaunchedEffect(scroll.maxValue) { if (pick != WallpaperPick.Keep) scroll.animateScrollTo(scroll.maxValue) }
     Text(
         stringResource(R.string.theme_wallpaper),
         fontSize = 15.sp,

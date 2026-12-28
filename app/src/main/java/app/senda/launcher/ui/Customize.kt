@@ -187,15 +187,15 @@ fun CustomizeSheetHost(
         ProvideTextStyle(MaterialTheme.typography.bodyLarge) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
                 when (sheet) {
-                    CustomizeSheet.Themes -> ThemesSheet(settings, viewModel, actions)
+                    CustomizeSheet.Themes -> OnDarkPanel { Column { ThemesSheet(settings, viewModel, actions) } }
                     CustomizeSheet.Widgets -> WidgetsSheet(
                         settings, viewModel, hasNotificationAccess, actions,
                         onEditFavorites = { close(onEditFavorites) },
                         onAddWidget = { close(onAddWidget) },
                     )
                     CustomizeSheet.Clock -> ClockSheet(settings, viewModel)
-                    CustomizeSheet.Font -> FontSheet(settings, viewModel)
-                    CustomizeSheet.Colors -> ColorSheet(settings, viewModel)
+                    CustomizeSheet.Font -> OnDarkPanel { Column { FontSheet(settings, viewModel) } }
+                    CustomizeSheet.Colors -> OnDarkPanel { Column { ColorSheet(settings, viewModel) } }
                     CustomizeSheet.Icons -> IconSheet(settings, viewModel)
                 }
             }

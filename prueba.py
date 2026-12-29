@@ -84,7 +84,7 @@ def clockbox():
     global CY
     e=[x for x in nodes() if re.match(r'\d+:\d\d$',x.get('text') or '')]
     a,b,c,d=box(e[0]); CY=(b+d)//2; return e[0]
-EN.update({'¿Qué fondo de pantalla quieres?':'Which wallpaper do you want?','Mi imagen actual':'My current one','La de Senda':'Senda\'s','Agregar apps':'Add apps','Quitar esta fila':'Hide this row','Senda clara':'Senda light','La del tema':'The one of the theme','Continuar':'Continue','Imagen de fondo':'Wallpaper picture','Dibujos de línea a color':'Colored line drawings','Configuración':'Settings'})
+EN.update({'Burbuja':'Bubble','¿Qué fondo de pantalla quieres?':'Which wallpaper do you want?','Mi imagen actual':'My current one','La de Senda':'Senda\'s','Agregar apps':'Add apps','Quitar esta fila':'Hide this row','Senda clara':'Senda light','La del tema':'The one of the theme','Continuar':'Continue','Imagen de fondo':'Wallpaper picture','Dibujos de línea a color':'Colored line drawings','Configuración':'Settings'})
 def fresh(ask=False):
     fresh0(); time.sleep(2)
     if not ask and see('Mi imagen actual'): tap('Mi imagen actual')

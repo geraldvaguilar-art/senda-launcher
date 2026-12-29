@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: pagina}]
+        include: [{api: 35, parte: tres}, {api: 35, parte: propios}, {api: 35, parte: uso}, {api: 30, parte: uso}]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -31,6 +31,15 @@ jobs:
           sed -i -E 's#(name="app_name"[^>]*>)[^<]*#\1Aagris#' app/src/main/res/values*/strings.xml
           sed -i -E 's/#(FF)?(F[0-9A-Fa-f]|E[0-9A-Fa-f])[0-9A-Fa-f]{4}\b/#777777/g; s/#(FF)?[0-6][0-9A-Fa-f]{5}\b/#F4F4F4/g' app/src/main/res/drawable/ic_*.xml app/src/main/res/values/colors.xml
           ./gradlew :app:assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk /tmp/gris.apk
+      # Una app con el nombre y el paquete de eBay, y Shizuku de verdad.
+      - if: matrix.parte == 'tres'
+        run: |
+          git worktree add /tmp/gris HEAD && cd /tmp/gris
+          sed -i 's/applicationId = .*/applicationId = "com.ebay.mobile"/' app/build.gradle.kts
+          sed -i -E 's#(name="app_name"[^>]*>)[^<]*#\1eBay#' app/src/main/res/values*/strings.xml
+          ./gradlew :app:assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/*.apk /tmp/ebay.apk
+          u=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^"]*\.apk' | head -1)
+          curl -sfLo /tmp/shizuku.apk "$u"; ls -la /tmp/*.apk
       # Apps libres reales, para ver los dibujos sacados de su icono.
       - if: matrix.parte == 'propios' || matrix.parte == 'pagina'
         run: |

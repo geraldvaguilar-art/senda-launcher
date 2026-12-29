@@ -161,6 +161,16 @@ try:
         sh('settings put system time_12_24 12; settings put system font_scale 1.3; wm size 720x1280; wm density 320'); time.sleep(3); home(); time.sleep(2); shot('chico',True)
         fresh(True); shot('chico_pregunta',True); sh('input keyevent BACK'); time.sleep(1); ok('atrás deja la suya',not see('Mi imagen actual')); shot('chico_nuevo',True)
         sh('wm size reset; wm density reset; settings put system font_scale 1.0'); time.sleep(3); home(); tap('Ver'); tap('Activar el modo sencillo'); time.sleep(1); home(); shot('sencillo',True)
+    elif PARTE=='tres':
+        for a in ('ebay','shizuku'): print('ARCHIVO app',a,subprocess.run(['adb','install',f'/tmp/{a}.apk'],capture_output=True,text=True).stdout.replace('\n',' '))
+        fresh(True); tap('Mi imagen actual'); time.sleep(2)
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        arriba(); t=texts(); shot('es',True); pid=sh(f'pidof {P}').strip(); ok('nombres en español','Contactos' in t and 'Contacts' not in t,t)
+        for i in range(4): sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.3)} 900'); time.sleep(1.5); shot(f'lista{i}',True)
+        home(); sh(f'cmd locale set-app-locales {P} --locales en'); time.sleep(3); arriba(); t=texts(); shot('en',True)
+        ok('no se reinició',pid==sh(f'pidof {P}').strip()); ok('nombres en inglés','Contacts' in t and 'Contactos' not in t,t); home()
+        sh('am start -a android.settings.SETTINGS'); time.sleep(3); sh(f'cmd locale set-app-locales {P} --locales es'); time.sleep(3); home(); arriba(); t=texts(); ok('de vuelta en español desde otra app','Contactos' in t and 'Contacts' not in t,t); ok('sigue sin reiniciarse',pid==sh(f'pidof {P}').strip()); home()
     elif PARTE=='propios':
         import glob
         for a in sorted(glob.glob('/tmp/apps/*.apk')): r=subprocess.run(['adb','install',a],capture_output=True,text=True); print('ARCHIVO app',a.split('/')[-1],(r.stdout+r.stderr).strip().replace('\n',' ')[-90:])

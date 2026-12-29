@@ -150,6 +150,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
         if (_hasNotificationAccess.value) mediaWatcher.start() else mediaWatcher.stop()
         refreshCalendar()
+        repository.refreshIfLanguageChanged()
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         _isDefaultLauncher.value = context.packageManager
             .resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName

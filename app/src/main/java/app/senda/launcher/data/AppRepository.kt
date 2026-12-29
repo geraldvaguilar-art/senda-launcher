@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
@@ -36,6 +37,9 @@ class AppRepository(private val context: Context, private val imageFile: (String
 
     private var refreshJob: Job? = null
 
+    /** Languages the names were last read in. */
+    private var locales = LocaleList.getDefault()
+
     private val callback = object : LauncherApps.Callback() {
         override fun onPackageRemoved(packageName: String, user: UserHandle) = changed(packageName)
         override fun onPackageAdded(packageName: String, user: UserHandle) = changed(packageName)
@@ -56,6 +60,14 @@ class AppRepository(private val context: Context, private val imageFile: (String
         val prefixes = packageNames.toSet()
         iconCache.snapshot().keys.filter { key -> prefixes.any { key.startsWith("$it/") } }
             .forEach { iconCache.remove(it) }
+        refresh()
+    }
+
+    /** Reads the names again when the language changed, which for one app alone sends no other notice. */
+    fun refreshIfLanguageChanged() {
+        val now = LocaleList.getDefault()
+        if (now == locales) return
+        locales = now
         refresh()
     }
 

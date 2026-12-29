@@ -28,7 +28,7 @@ internal object LineIconMap {
         "microsoft.office.word" to "file-text", "microsoft.office.excel" to "table", "microsoft.office.powerpoint" to "presentation",
         "microsoft.teams" to "users", "cn.wps" to "file-text", "touchtype.swiftkey" to "keyboard", "inputmethod" to "keyboard",
         "org.readera" to "book-open", "com.epson" to "printer", "bitfire.davdroid" to "refresh-cw", "com.dreamgames" to "crown",
-        "com.termux" to "terminal", "com.canva" to "palette", "revanced" to "wrench", "repatch" to "wrench",
+        "com.termux" to "terminal", "com.canva" to "palette", "com.ebay" to "shopping-cart", "revanced" to "wrench", "repatch" to "wrench",
     )
 
     /** Words in the visible name, without accents, in Spanish and English. */

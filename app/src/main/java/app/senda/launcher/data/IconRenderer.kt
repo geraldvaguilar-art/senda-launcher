@@ -96,9 +96,10 @@ object IconRenderer {
         }
         val glyph = drawings.known?.let { SendaGlyphs.glyphs[it] }
         if (glyph == null) {
-            glyphMask(icon, size)?.let(::crisp)?.takeIf { isDrawing(it) && !isBusy(it, 3.8f) }?.let {
+            val eyes = mutableListOf<Hole>()
+            glyphMask(icon, size)?.let { crisp(if (icon is AdaptiveIconDrawable) inCircle(it) else it, eyes) }?.takeIf { isDrawing(it) && !isBusy(it, 3.8f) }?.let {
                 canvas.setMatrix(null)
-                sendaOwn(canvas, it, size)
+                sendaOwn(canvas, it, size, eyes)
                 return out
             }
             paint.style = Paint.Style.FILL
@@ -139,8 +140,9 @@ object IconRenderer {
     /**
      * The drawing of an app's icon, made to look like Senda's: hairlines get thicker, wide shapes are
      * reduced to their contour and the rest stays solid. The dot sits in the lower right corner.
+     * Shapes with [eyes] also stay solid, because without them a face is only a stain.
      */
-    private fun sendaOwn(canvas: Canvas, mask: Bitmap, size: Int) {
+    private fun sendaOwn(canvas: Canvas, mask: Bitmap, size: Int, eyes: List<Hole>) {
         val box = bounds(mask) ?: return
         val stroke = size * 0.05f
         val target = size * 0.53f
@@ -168,6 +170,14 @@ object IconRenderer {
         if (grow > 0) {
             around(grow) { x, y -> onLayer.drawBitmap(shape, x, y, paint) }
             dst.inset(-grow, -grow)
+        } else if (eyes.size in 1..4) {
+            val scale = dst.width() / box.width()
+            paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+            for (eye in eyes) {
+                val x = dst.left + (eye.x - box.left) * scale
+                val y = dst.top + (eye.y - box.top) * scale
+                onLayer.drawCircle(x, y, maxOf(eye.radius * scale, size * 0.024f), paint)
+            }
         } else if (!detailed) {
             // What is left after eating one stroke from every edge.
             val inside = shape.copy(Bitmap.Config.ARGB_8888, true)
@@ -190,6 +200,20 @@ object IconRenderer {
         paint.colorFilter = null
         paint.color = ORANGE
         canvas.drawCircle(x, y, dot, paint)
+    }
+
+    /** A small round hole in a drawing. */
+    private class Hole(val x: Float, val y: Float, val radius: Float)
+
+    /** [mask] without its corners, so that drawings reaching the edge follow the circle they sit on. */
+    private fun inCircle(mask: Bitmap): Bitmap {
+        val out = Bitmap.createBitmap(mask.width, mask.height, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val canvas = Canvas(out)
+        canvas.drawCircle(mask.width / 2f, mask.height / 2f, mask.width / 2f, paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(mask, 0f, 0f, paint)
+        return out
     }
 
     private fun covered(mask: Bitmap): Int {
@@ -369,7 +393,7 @@ object IconRenderer {
      * Drops what the outline would turn into a grey smudge: faint halos, half-transparent shades
      * and loose specks. Tiny holes are filled for the same reason.
      */
-    private fun crisp(mask: Bitmap): Bitmap {
+    private fun crisp(mask: Bitmap, holes: MutableList<Hole>? = null): Bitmap {
         val w = mask.width
         val h = mask.height
         val px = IntArray(w * h)
@@ -395,6 +419,12 @@ object IconRenderer {
                 if (x < w - 1 && !seen[i + 1] && on[i + 1] == value) { seen[i + 1] = true; queue[count++] = i + 1 }
                 if (i >= w && !seen[i - w] && on[i - w] == value) { seen[i - w] = true; queue[count++] = i - w }
                 if (i < w * (h - 1) && !seen[i + w] && on[i + w] == value) { seen[i + w] = true; queue[count++] = i + w }
+            }
+            if (holes != null && !value && count < small && count >= w * h / 1000) {
+                var sumX = 0f
+                var sumY = 0f
+                for (n in 0 until count) { sumX += queue[n] % w; sumY += queue[n] / w }
+                holes += Hole(sumX / count + 0.5f, sumY / count + 0.5f, sqrt(count / Math.PI.toFloat()))
             }
             if (count < small) for (n in 0 until count) alpha[queue[n]] = if (value) 0 else 255
         }

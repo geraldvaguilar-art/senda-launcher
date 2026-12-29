@@ -35,7 +35,7 @@ def insignia(etiqueta, valor):
         f'aria-label="{etiqueta}: {valor}"><title>{etiqueta}: {valor}</title>'
         f'<clipPath id="r"><rect width="{total}" height="20" rx="3"/></clipPath>'
         f'<g clip-path="url(#r)"><rect width="{izq}" height="20" fill="#555"/>'
-        f'<rect x="{izq}" width="{der}" height="20" fill="#123C3A"/></g>'
+        f'<rect x="{izq}" width="{der}" height="20" fill="#0F3833"/></g>'
         f'<g fill="#fff" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11">{letras}</g></svg>\n'
     )
 

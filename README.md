@@ -7,7 +7,7 @@ Senda cambia la pantalla de inicio de tu teléfono Android por una más sencilla
 Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recoge tus datos y no usa internet.
 
 <p align="center">
-  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Descargar-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Descargar Senda"></a>
+  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Descargar-Senda-F59C62?style=for-the-badge&logo=android&logoColor=white&labelColor=0F3833" height="48" alt="Descargar Senda"></a>
 </p>
 <p align="center">
   <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/descargas-es.svg" alt="Descargas totales">
@@ -17,12 +17,13 @@ Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recog
 <p align="center">
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1_inicio.jpg" width="260" alt="Pantalla de inicio con el reloj, las favoritas y la barra de letras">
   <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2_cajon.jpg" width="260" alt="Cajón de apps ordenado por letra">
+  <img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/3_claro.jpg" width="260" alt="Pantalla de inicio con el tema Senda claro">
 </p>
-<p align="center"><sub>Imágenes hechas a partir de capturas reales. El fondo y el mensaje son de ejemplo.</sub></p>
+<p align="center"><sub>Capturas de la app en un emulador, con apps de ejemplo. Son el tema Senda, oscuro y claro.</sub></p>
 
 ## Qué hace
 
-**Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti el teléfono, los mensajes, la cámara y el navegador. Mantén pulsada una favorita para ver sus opciones.
+**Favoritos en lista.** La pantalla de inicio muestra el reloj y la fecha arriba y, en la parte baja de la pantalla, tus apps fijadas en una lista grande y fácil de tocar. En el primer arranque Senda fija por ti las básicas que encuentre: teléfono, WhatsApp o mensajes, cámara, galería, navegador y ajustes. Con **Agregar apps** pones las demás. Mantén pulsada una favorita para ver sus opciones.
 
 **Lista A‑Z con barra lateral.** En el borde derecho hay una barra con el abecedario. Al deslizar el pulgar por ella se abre la lista de todas las apps y salta a la letra que tocas; las letras cercanas al dedo se agrandan y se inclinan hacia ti para que veas siempre en cuál estás, con una pequeña vibración en cada cambio. También puedes deslizar hacia arriba desde el inicio para abrir la lista, y hacia abajo (o el botón Atrás) para volver.
 
@@ -30,7 +31,9 @@ Es gratis y de código abierto (licencia GPL‑3.0). No tiene anuncios, no recog
 
 **Cajón de apps.** Las apps van por letra y, dentro de cada letra, primero las que más abres desde Senda. Ese conteo se guarda solo en tu teléfono y se puede desactivar en Ajustes. El botón de la lupa busca por nombre.
 
-**Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 36 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, dibujos de línea sobre un círculo (del color de cada app o del tema, en tono claro, vívido u oscuro) o sin él, con el grosor que prefieras, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
+**Tema Senda.** Es el que viene puesto en una instalación nueva, en verde oscuro, y también lo hay en claro. Tiene su propio reloj, donde un punto naranja recorre el camino del día, y sus propios iconos, que toman el dibujo de cada app y lo pasan a los mismos colores. En **Temas** hay otros 21, y con cualquiera puedes dejar la imagen de fondo que tienes o elegir otra.
+
+**Modo personalizar.** Mantén pulsado un espacio vacío del inicio (o el reloj, o toca el icono de paleta) y la pantalla se encoge para mostrar una barra abajo con seis apartados. En **Widgets** activas la fecha, el porcentaje de batería, el próximo evento del calendario y un widget de música con portada y controles. En **Reloj** eliges entre 37 diseños propios, con el color del texto o del tema y en uno o dos tonos. En **Fuente** tienes más de veinte tipografías incluidas, puedes importar la tuya (.ttf u .otf) y cambiar el tamaño y el color del texto. En **Color** eliges el acento entre los colores de tu fondo de pantalla o una paleta estándar. En **Iconos** puedes usar los originales, los del tema Senda, dibujos de línea sobre un círculo (del color de cada app o del tema, en tono claro, vívido u oscuro) o sin él, con el grosor que prefieras, iconos temáticos de un solo color, ninguno, o cualquier paquete de iconos compatible con Nova o ADW. **Más** abre el resto de ajustes (vibración, modo zurdo, oscurecer el fondo y sistema).
 
 **Modo sencillo.** La mayoría de los launchers se piensan para gente joven y con buena vista. En Senda también pensamos en las personas adultas mayores y en quienes tienen problemas de visión. En **Ajustes** puedes cambiar el inicio por uno con la hora, letra e iconos grandes y hasta seis apps. Eliges entre tres tamaños de letra y cuatro fondos: oscuro, claro, tu propia foto o alto contraste, con letra blanca o amarilla sobre negro. Los cambios quedan bloqueados: para volver a sus ajustes, mantén presionada la hora 5 segundos. Al apagarlo, tu inicio vuelve como lo tenías.
 
@@ -66,7 +69,6 @@ Requiere Android 8.0 o superior.
 
 Senda sigue en desarrollo. Esto es lo próximo, sin fechas:
 
-- Un tema, un reloj y unos iconos propios de Senda.
 - Prueba completa del modo sencillo con TalkBack, el lector de pantalla de Android.
 - Más dibujos propios para los iconos de las apps.
 

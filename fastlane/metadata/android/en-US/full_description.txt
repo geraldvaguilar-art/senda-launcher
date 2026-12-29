@@ -6,7 +6,8 @@ Senda is a minimal home screen made for one-handed use. Instead of icon grids it
 * Within each letter, the apps you use most come first
 * Search apps by name
 * The latest notification of each app, right under its name
-* 36 clocks, several themes and more than twenty fonts, or your own
+* 37 clocks, 23 themes and more than twenty fonts, or your own
+* Senda theme, dark and light, with its own clock, icons and wallpaper
 * Original icons, line drawings in several colours, shades and widths, themed icons or icon packs
 * Change the name and icon of each app, or hide the ones you do not want to see
 * Backup to a file

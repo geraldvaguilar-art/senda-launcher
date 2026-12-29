@@ -7,7 +7,7 @@ A minimal Android launcher made for one-handed use. It is built around vertical 
 It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack Compose. It has no ads, no trackers and no internet permission.
 
 <p align="center">
-  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Download-Senda-B5EE8E?style=for-the-badge&logo=android&logoColor=white&labelColor=123C3A" height="48" alt="Download Senda"></a>
+  <a href="https://github.com/geraldvaguilar-art/senda-launcher/releases/latest"><img src="https://img.shields.io/badge/Download-Senda-F59C62?style=for-the-badge&logo=android&logoColor=white&labelColor=0F3833" height="48" alt="Download Senda"></a>
 </p>
 <p align="center">
   <img src="https://raw.githubusercontent.com/geraldvaguilar-art/senda-launcher/contador/descargas-en.svg" alt="Total downloads">
@@ -17,17 +17,19 @@ It is free software under the GPL‑3.0 license, written in Kotlin with Jetpack 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_inicio.jpg" width="260" alt="Home screen with the clock, favorites and alphabet bar">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_cajon.jpg" width="260" alt="App drawer sorted by letter">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_claro.jpg" width="260" alt="Home screen with the light Senda theme">
 </p>
-<p align="center"><sub>Images made from real screenshots of a phone set to Spanish. The wallpaper and the message are examples.</sub></p>
+<p align="center"><sub>Screenshots of the app in an emulator, with sample apps. They show the Senda theme, dark and light.</sub></p>
 
 ## Features
 
-- **Favorites in a list.** Large, easy to tap, and reordered by dragging.
+- **Favorites in a list.** Large, easy to tap, and reordered by dragging. A new install starts with your basic apps in place.
 - **Alphabet bar.** Slide your thumb along the edge to jump to any letter, with a light vibration on each one. There is a left-handed mode.
 - **Notifications in the list.** If you allow it, each app shows its latest notification right under its name.
 - **App drawer.** Apps are grouped by letter and, within each letter, the ones you open most come first. That count stays on your phone and the sorting can be turned off. You can also search by name.
-- **Customization.** Long-press an empty spot to change the look: 36 clocks, several themes, more than twenty fonts (or your own) and accent colors.
-- **Icons.** Original, line drawings with or without a circle (your choice of color, shade and line width), themed, none, or any icon pack made for Nova or ADW.
+- **Senda theme.** The one a new install starts with, in dark green, and also available in a light version. It has its own clock, where an orange dot travels along the path of the day, and its own icons, which redraw each app in the same colors. There are 21 more themes, and with any of them you can keep your wallpaper or choose another.
+- **Customization.** Long-press an empty spot to change the look: 37 clocks, 23 themes, more than twenty fonts (or your own) and accent colors.
+- **Icons.** Original, the ones of the Senda theme, line drawings with or without a circle (your choice of color, shade and line width), themed, none, or any icon pack made for Nova or ADW.
 - **Every app your way.** Long-press an app to change its name and icon (a Senda drawing, the original or your own picture), or to hide it from the list, the search and the home screen.
 - **Backup.** Save your settings, favorites, names, icons, font and hidden apps to a file and restore them on another phone.
 - **Widgets.** Date, battery, next calendar event and music controls, plus the widgets of your other apps. Long-press one to move it, resize it or remove it.
@@ -54,7 +56,6 @@ https://github.com/geraldvaguilar-art/senda-launcher
 
 Senda is under active development. Coming up, with no set dates:
 
-- A theme, a clock and icons of Senda's own.
 - A full test of the simple mode with TalkBack, Android's screen reader.
 - More of Senda's own drawings for app icons.
 

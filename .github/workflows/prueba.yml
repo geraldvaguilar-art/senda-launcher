@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: tres}, {api: 35, parte: propios}, {api: 35, parte: uso}, {api: 30, parte: uso}]
+        include: [{api: 35, parte: actualiza}, {api: 30, parte: actualiza}, {api: 35, parte: senda}, {api: 35, parte: copia}, {api: 35, parte: tres}, {api: 35, parte: uso}, {api: 35, parte: pagina}]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

@@ -15,8 +15,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Raise both for a new release. F-Droid reads these two lines, so keep them literal.
-        versionCode = 1000024
-        versionName = "1.0.25-beta2"
+        versionCode = 1000025
+        versionName = "1.0.25"
     }
 
     signingConfigs {

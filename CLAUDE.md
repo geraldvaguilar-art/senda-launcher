@@ -16,7 +16,7 @@ Launcher de lista para Android, minimalista y de código abierto (GPL-3.0). Kotl
 
 Un push a `main` publica si no existe un release `v<versionName>`. Con la misma versión solo compila.
 
-1. Sube `versionCode` y `versionName` en `app/build.gradle.kts` (1.0.25 es 1000025).
+1. Sube `versionCode` y `versionName` en `app/build.gradle.kts` (1.0.27 es 1000027).
 2. Escribe `fastlane/metadata/android/{es-ES,en-US}/changelogs/<versionCode>.txt`, de menos de 500 caracteres. Es el texto del release.
 3. Pon al día README.md y README.en.md, incluido «Lo que viene».
 4. Prueba en emuladores (abajo) y haz push a `main`.
@@ -64,11 +64,11 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-De la 1.0.26 (rama `v26`, no se publica sola; va dentro de la 1.0.27): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. Además: la tarjeta de música abre la app que suena (en Android 14 o más nuevo el sistema ignoraba el toque), el modo sencillo trae dibujos a color (quien ya lo usaba conserva sus iconos) y dos temas nuevos, «Senda nocturna» y «Senda costera», con su fondo y el color de los iconos Senda (`SendaTint`). Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
+De la 1.0.26 (no se publicó sola; va dentro de la 1.0.27): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. Además: la tarjeta de música abre la app que suena (en Android 14 o más nuevo el sistema ignoraba el toque), el modo sencillo trae dibujos a color (quien ya lo usaba conserva sus iconos) y dos temas nuevos, «Senda nocturna» y «Senda costera», con su fondo y el color de los iconos Senda (`SendaTint`). Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
 
 En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
-Para la 1.0.27 (rama `v27`, encima de `v26`, sin publicar): tema «Senda al atardecer», accesos directos en el menú de cada app (`AppRepository.shortcuts`, solo si Senda es el inicio predeterminado) y «Claro de día y oscuro de noche» (`autoTheme`). El automático dibuja su propia imagen (`AutoBackground`), porque la letra oscura de Senda clara no se lee sobre un fondo oscuro, y al apagarlo vuelve el aspecto anterior (`rememberLook`, `restoreLook`). Probada en emuladores con Android 8, 11 y 15 (en el 8, solo el tema automático); falta que el dueño la pruebe. El dueño decidió no publicar la 1.0.26: se salta de la 1.0.25 a la 1.0.27 cuando la haya probado y diga que sí. Su texto de novedades ya junta las dos.
+La 1.0.27 (publicada el 1 de enero de 2027): tema «Senda al atardecer», accesos directos en el menú de cada app (`AppRepository.shortcuts`, solo si Senda es el inicio predeterminado) y «Claro de día y oscuro de noche» (`autoTheme`). El automático dibuja su propia imagen (`AutoBackground`), porque la letra oscura de Senda clara no se lee sobre un fondo oscuro, y al apagarlo vuelve el aspecto anterior (`rememberLook`, `restoreLook`). Probada en emuladores con Android 8, 11, 13, 15 y 16 (en el 8, solo el tema automático) y en el teléfono del dueño. La 1.0.26 no se publicó sola: va dentro de esta.
 
 El tema automático va por la hora (claro de 6 a 18) o por el modo oscuro del teléfono, a elección (`AutoBy`); por defecto, la hora, porque hay quien tiene el teléfono siempre en oscuro.
 

@@ -64,7 +64,7 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37 y las acciones de GitHub. No cambia nada a la vista. Kotlin 2.5 va con AGP 9.6, cuando sea estable.
+Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. No cambia nada a la vista. Kotlin 2.5 va con AGP 9.6, cuando sea estable.
 
 Sin hacer:
 

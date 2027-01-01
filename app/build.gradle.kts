@@ -7,7 +7,12 @@ plugins {
 
 android {
     namespace = "app.senda.launcher"
-    compileSdk = 37
+    // Compose needs 37.1. What the app opts in to is targetSdk, below.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.senda.launcher"

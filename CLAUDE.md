@@ -64,7 +64,9 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. No cambia nada a la vista. Kotlin 2.5 va con AGP 9.6, cuando sea estable.
+Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. No cambia nada a la vista. Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
+
+En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
 Sin hacer:
 

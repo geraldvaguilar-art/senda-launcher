@@ -21,6 +21,7 @@ import app.senda.launcher.data.AppIcons
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
 import app.senda.launcher.data.AppShortcut
+import app.senda.launcher.data.AutoBy
 import app.senda.launcher.data.Backup
 import app.senda.launcher.data.CalendarEvent
 import app.senda.launcher.data.CalendarReader
@@ -37,6 +38,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.LocalTime
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SettingsStore
 import app.senda.launcher.data.SimpleMode
@@ -54,6 +56,10 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/** Hours of the light theme when it goes by the hour. */
+private const val DAY_STARTS = 6
+private const val DAY_ENDS = 18
 
 class LauncherViewModel(application: Application) : AndroidViewModel(application) {
     private val context get() = getApplication<Application>()
@@ -84,7 +90,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         if (on == settings.value.autoTheme) return
         if (on) {
             settingsStore.rememberLook()
-            val dark = phoneIsDark()
+            val dark = isNight()
             settingsStore.update { autoPreset(dark).applyTo(it).copy(autoTheme = true, autoDark = dark) }
         } else if (!settingsStore.restoreLook()) {
             // Nothing kept, as after restoring a backup. Light text can be read on most wallpapers.
@@ -92,9 +98,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    /** Changes between the light and the night theme when the phone does. */
-    fun followDarkMode() {
-        val dark = phoneIsDark()
+    /** Changes between the light and the night theme when it is time. */
+    fun followDayAndNight() {
+        val dark = isNight()
         if (settings.value.autoTheme && settings.value.autoDark != dark) {
             settingsStore.update {
                 val untouched = autoPreset(!dark).applyTo(it) == it
@@ -103,8 +109,16 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    private fun phoneIsDark() =
-        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    fun setAutoBy(by: AutoBy) {
+        settingsStore.update { it.copy(autoBy = by) }
+        followDayAndNight()
+    }
+
+    private fun isNight(): Boolean = when (settings.value.autoBy) {
+        AutoBy.Hour -> LocalTime.now().hour !in DAY_STARTS until DAY_ENDS
+        AutoBy.Phone ->
+            context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    }
 
     /** Every app, with the names and icons chosen by the user; [apps] leaves out the hidden ones. */
     val allApps: StateFlow<List<AppInfo>> = combine(repository.apps, editsStore.edits) { apps, edits ->
@@ -358,7 +372,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 }
                 out.toByteArray()
             }
-            backup.restore(bytes.decodeToString()).also { followDarkMode() }
+            backup.restore(bytes.decodeToString()).also { followDayAndNight() }
         }.getOrDefault(false)
     }
 

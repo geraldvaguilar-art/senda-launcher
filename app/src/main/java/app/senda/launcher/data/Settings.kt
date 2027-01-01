@@ -107,6 +107,9 @@ data class IconLook(
     val tint: SendaTint = SendaTint.Forest,
 )
 
+/** What decides between the light and the night theme: the hour, or the dark mode of the phone. */
+enum class AutoBy { Hour, Phone }
+
 enum class LabelWeight { Light, Normal, Medium, Bold }
 
 data class Settings(
@@ -134,8 +137,9 @@ data class Settings(
     val leftHanded: Boolean = false,
     val sortByUse: Boolean = true,
     val rotate: Boolean = false,
-    /** The light or the night Senda theme, following the dark mode of the phone, on a picture drawn by Senda. */
+    /** The light or the night Senda theme, as [autoBy] says, on a picture drawn by Senda. */
     val autoTheme: Boolean = false,
+    val autoBy: AutoBy = AutoBy.Hour,
     /** Which of the two is on now. Only means something with [autoTheme]. */
     val autoDark: Boolean = false,
 ) {
@@ -187,6 +191,7 @@ class SettingsStore(context: Context) {
             sortByUse = prefs.getBoolean("sort_by_use", d.sortByUse),
             rotate = prefs.getBoolean("rotate", d.rotate),
             autoTheme = prefs.getBoolean("auto_theme", d.autoTheme),
+            autoBy = enumPref("auto_by", d.autoBy),
             autoDark = prefs.getBoolean("auto_dark", d.autoDark),
         )
     }
@@ -255,6 +260,7 @@ class SettingsStore(context: Context) {
             .putBoolean("sort_by_use", s.sortByUse)
             .putBoolean("rotate", s.rotate)
             .putBoolean("auto_theme", s.autoTheme)
+            .putString("auto_by", s.autoBy.name)
             .putBoolean("auto_dark", s.autoDark)
             .apply()
     }

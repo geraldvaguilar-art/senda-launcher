@@ -1,6 +1,6 @@
 • Shortcuts: long-press an app to see its actions, such as "New tab".
 • Three themes: Senda night, coast and sunset.
-• Light by day, dark by night: Senda follows the dark mode of your phone (in Themes).
+• Light by day, dark by night: Senda changes by the hour or with the dark mode (in Themes).
 • Tapping the music player opens the app that is playing.
 • Simple mode with colored drawings. If you already used it, nothing changes.
 • Senda icons in four colors.

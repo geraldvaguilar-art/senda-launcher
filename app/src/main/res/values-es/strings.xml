@@ -266,5 +266,7 @@
     <string name="theme_senda_sunset">Senda al atardecer</string>
     <string name="icon_tint_sunset">Morado</string>
     <string name="auto_theme">Claro de día y oscuro de noche</string>
-    <string name="auto_theme_hint">Pone Senda clara o Senda nocturna según el modo oscuro de tu teléfono, con su imagen. Tu fondo de pantalla no cambia</string>
+    <string name="auto_theme_hint">Alterna Senda clara y Senda nocturna, con su imagen. Tu fondo de pantalla no cambia</string>
+    <string name="auto_by_hour">Por hora: de 6 a 18, clara</string>
+    <string name="auto_by_phone">Por el modo oscuro del teléfono</string>
 </resources>

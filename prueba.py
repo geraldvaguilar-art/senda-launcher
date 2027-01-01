@@ -119,7 +119,7 @@ try:
             for _ in range(3):
                 if see('Ahora no'): tap('Ahora no')
             if caso!='sin tocar nada':
-                customize(); tap('Temas'); time.sleep(1); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
+                customize(); tap('Temas'); time.sleep(1); sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.3)} {int(H*.6)} 600'); time.sleep(1.5); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
             home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',('name="icon_style">Senda<' in a[0])==(caso=='sin tocar nada'),a); ta=texts(); shot('antes',True)
             r=subprocess.run(A,shell=True,capture_output=True,text=True); print('ARCHIVO',(r.stdout+r.stderr).replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
             tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.26' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta',not see('Mi imagen actual'),tb)
@@ -257,7 +257,7 @@ try:
         def modo(): return __import__('json').loads(__import__('html').unescape(re.search(r'name="mode">(.*?)</string>',pref('senda_simple'))[1]))
         customize(); tap('Reloj'); time.sleep(1); shot('relojes'); tap('Del tema'); tap('Alternos'); time.sleep(1); shot('relojes_tema'); sh('input keyevent BACK'); home()
         customize(); tap('Temas'); time.sleep(1); shot('temas')
-        for i in range(7): sh(f'input swipe {int(W*.9)} {int(H*.75)} {int(W*.1)} {int(H*.75)} 250'); time.sleep(.5)
+        for i in range(7): sh(f'input swipe {int(W*.9)} {int(H*.6)} {int(W*.1)} {int(H*.6)} 250'); time.sleep(.5)
         shot('temas_fin'); sh('input keyevent BACK'); home()
         # Color celeste escrito a mano, para ver los iconos temáticos y los botones con un color elegido.
         sh(f'am force-stop {P}'); x=pref('senda_settings'); print('ARCHIVO',re.findall(r'name="(\w+)"',x))

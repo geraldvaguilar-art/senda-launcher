@@ -2,6 +2,7 @@ package app.senda.launcher.data
 
 import android.content.Context
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
@@ -23,6 +24,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+
+/** More than these would push the rest of the menu off the screen. */
+private const val MAX_SHORTCUTS = 4
+
+class AppShortcut(val info: ShortcutInfo, val label: String, val icon: ImageBitmap?)
 
 /** Keeps the list of launchable apps up to date through [LauncherApps]. */
 class AppRepository(private val context: Context, private val imageFile: (String) -> File) {
@@ -180,6 +186,28 @@ class AppRepository(private val context: Context, private val imageFile: (String
     fun launch(app: AppInfo) {
         launcherApps.startMainActivity(app.component, app.user, null, null)
     }
+
+    /**
+     * The shortcuts an app publishes, its fixed ones first. Android only gives them to the default home
+     * app; for any other it throws, and the menu stays without them.
+     */
+    fun shortcuts(app: AppInfo): List<AppShortcut> = runCatching {
+        val query = LauncherApps.ShortcutQuery()
+            .setPackage(app.packageName)
+            .setActivity(app.component)
+            .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC)
+        val density = context.resources.displayMetrics.densityDpi
+        launcherApps.getShortcuts(query, app.user).orEmpty()
+            .filter { it.isEnabled && !it.shortLabel.isNullOrBlank() }
+            .sortedWith(compareBy({ !it.isDeclaredInManifest }, { it.rank }))
+            .take(MAX_SHORTCUTS)
+            .map { info ->
+                val icon = runCatching { launcherApps.getShortcutIconDrawable(info, density)?.toBitmap(96, 96)?.asImageBitmap() }
+                AppShortcut(info, info.shortLabel.toString().trim(), icon.getOrNull())
+            }
+    }.getOrDefault(emptyList())
+
+    fun openShortcut(shortcut: ShortcutInfo) = launcherApps.startShortcut(shortcut, null, null)
 
     fun showAppInfo(app: AppInfo) {
         launcherApps.startAppDetailsActivity(app.component, app.user, null, null)

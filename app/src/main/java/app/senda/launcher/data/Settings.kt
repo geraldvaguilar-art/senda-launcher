@@ -95,6 +95,7 @@ enum class SendaTint(val circle: Int, val line: Int, val detail: Int) {
     Forest(0xFF0F3833.toInt(), 0xFFF5EFE2.toInt(), 0xFFF59C62.toInt()),
     Night(0xFF18233F.toInt(), 0xFFEEF0F8.toInt(), 0xFFA9BBF5.toInt()),
     Coast(0xFF0C3247.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFD27A.toInt()),
+    Sunset(0xFF3A1730.toInt(), 0xFFFFF1E0.toInt(), 0xFFFFB877.toInt()),
 }
 
 /** The options of the drawn styles. Color and shade are for Line, filled is for Outline and tint is for Senda. */
@@ -133,6 +134,10 @@ data class Settings(
     val leftHanded: Boolean = false,
     val sortByUse: Boolean = true,
     val rotate: Boolean = false,
+    /** The light or the night Senda theme, following the dark mode of the phone, on a picture drawn by Senda. */
+    val autoTheme: Boolean = false,
+    /** Which of the two is on now. Only means something with [autoTheme]. */
+    val autoDark: Boolean = false,
 ) {
     val showIcons: Boolean get() = iconStyle != IconStyle.None
 }
@@ -181,13 +186,15 @@ class SettingsStore(context: Context) {
             leftHanded = prefs.getBoolean("left_handed", d.leftHanded),
             sortByUse = prefs.getBoolean("sort_by_use", d.sortByUse),
             rotate = prefs.getBoolean("rotate", d.rotate),
+            autoTheme = prefs.getBoolean("auto_theme", d.autoTheme),
+            autoDark = prefs.getBoolean("auto_dark", d.autoDark),
         )
     }
 
     /** Every setting by its name, for a backup. */
     fun export(): JSONObject {
         update { it } // Writes the ones that were never changed too.
-        return JSONObject().apply { prefs.all.forEach { (key, value) -> if (key != CUSTOM_FONT) put(key, value) } }
+        return JSONObject().apply { prefs.all.forEach { (key, value) -> if (key != CUSTOM_FONT && key != BEFORE_AUTO) put(key, value) } }
     }
 
     /** Takes the settings of a backup. Values of the wrong type or unknown names are ignored. */
@@ -206,6 +213,9 @@ class SettingsStore(context: Context) {
                 is String -> if (value is String) editor.putString(key, value)
             }
         }
+        // Copies made before 1.0.27 do not have it: their colours need the wallpaper of the phone.
+        if (!json.has("auto_theme")) editor.putBoolean("auto_theme", false)
+        editor.remove(BEFORE_AUTO)
         editor.putString("icon_pack", json.opt("icon_pack") as? String)
         editor.putString(CUSTOM_FONT, fontPath)
         if (fontPath == null && json.opt("font") == FontChoice.Custom.name) editor.remove("font")
@@ -244,10 +254,44 @@ class SettingsStore(context: Context) {
             .putBoolean("left_handed", s.leftHanded)
             .putBoolean("sort_by_use", s.sortByUse)
             .putBoolean("rotate", s.rotate)
+            .putBoolean("auto_theme", s.autoTheme)
+            .putBoolean("auto_dark", s.autoDark)
             .apply()
     }
 
+    /** Keeps the look in use, for [restoreLook]. */
+    fun rememberLook() {
+        update { it }
+        val look = JSONObject().apply { LOOK.forEach { put(it, prefs.all[it]) } }
+        prefs.edit().putString(BEFORE_AUTO, look.toString()).apply()
+    }
+
+    /** Goes back to the look kept by [rememberLook]; the other settings stay. Returns false if there is none. */
+    fun restoreLook(): Boolean {
+        val look = prefs.getString(BEFORE_AUTO, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return false
+        val editor = prefs.edit().remove(BEFORE_AUTO).putBoolean("auto_theme", false)
+        LOOK.forEach { key ->
+            when (val value = look.opt(key)) {
+                is Boolean -> editor.putBoolean(key, value)
+                is String -> editor.putString(key, value)
+                // JSON does not tell a long from a float.
+                is Number -> if (key == "accent_argb") editor.putLong(key, value.toLong()) else editor.putFloat(key, value.toFloat())
+            }
+        }
+        editor.apply()
+        _settings.value = read()
+        return true
+    }
+
+    fun forgetLook() = prefs.edit().remove(BEFORE_AUTO).apply()
+
     private companion object {
         const val CUSTOM_FONT = "custom_font"
+        const val BEFORE_AUTO = "before_auto"
+        /** What a theme changes. */
+        val LOOK = listOf(
+            "font", "accent_argb", "text_color", "dimming", "icon_style", "icon_color", "icon_shade", "icon_weight",
+            "icon_filled", "icon_tint", "label_weight", "clock_style", "clock_color", "clock_tone",
+        )
     }
 }

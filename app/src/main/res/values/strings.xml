@@ -263,4 +263,8 @@
     <string name="icon_tint_forest">Green</string>
     <string name="icon_tint_night">Night blue</string>
     <string name="icon_tint_coast">Sea blue</string>
+    <string name="theme_senda_sunset">Senda sunset</string>
+    <string name="icon_tint_sunset">Purple</string>
+    <string name="auto_theme">Light by day, dark by night</string>
+    <string name="auto_theme_hint">Uses Senda light or Senda night, following the dark mode of your phone, with their picture. Your wallpaper stays the same</string>
 </resources>

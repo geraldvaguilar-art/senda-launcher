@@ -191,7 +191,7 @@ private fun MusicCard(media: MediaInfo, viewModel: LauncherViewModel) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(Color.Black.copy(alpha = 0.22f))
-            .clickable { viewModel.mediaOpen() }
+            .clickable(onClickLabel = stringResource(R.string.media_open)) { haptics?.click(); viewModel.mediaOpen() }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -220,13 +220,13 @@ private fun MusicCard(media: MediaInfo, viewModel: LauncherViewModel) {
         }
         val tint = LocalContentColor.current
         IconButton(onClick = { haptics?.tick(); viewModel.mediaPrevious() }) {
-            Icon(Icons.Filled.SkipPrevious, null, tint = tint)
+            Icon(Icons.Filled.SkipPrevious, stringResource(R.string.media_previous), tint = tint)
         }
         IconButton(onClick = { haptics?.click(); viewModel.mediaPlayPause() }) {
-            Icon(if (media.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, null, tint = tint)
+            Icon(if (media.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, stringResource(if (media.isPlaying) R.string.media_pause else R.string.media_play), tint = tint)
         }
         IconButton(onClick = { haptics?.tick(); viewModel.mediaNext() }) {
-            Icon(Icons.Filled.SkipNext, null, tint = tint)
+            Icon(Icons.Filled.SkipNext, stringResource(R.string.media_next), tint = tint)
         }
     }
 }

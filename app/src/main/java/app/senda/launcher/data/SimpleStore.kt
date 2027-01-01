@@ -9,6 +9,9 @@ import org.json.JSONObject
 /** What is behind the simple home screen. Wallpaper: the phone's own, darkened. Contrast: pure black. */
 enum class SimpleBackground { Dark, Light, Wallpaper, Contrast }
 
+/** Drawings: line drawings on each app's colour. Original: the app's own icon. Home: like the normal home screen. */
+enum class SimpleIcons { Drawings, Original, Home }
+
 enum class SimpleTextSize(val factor: Float) { Big(1f), Bigger(1.2f), Huge(1.4f) }
 
 /** The simple home screen: big text and a few apps. Kept apart so the normal home screen is never touched. */
@@ -25,6 +28,7 @@ data class SimpleMode(
     /** Yellow text instead of white on the high contrast background. */
     val yellow: Boolean = false,
     val textSize: SimpleTextSize = SimpleTextSize.Big,
+    val icons: SimpleIcons = SimpleIcons.Drawings,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("enabled", enabled)
@@ -34,6 +38,7 @@ data class SimpleMode(
         .put("dimming", dimming.toDouble())
         .put("yellow", yellow)
         .put("text_size", textSize.name)
+        .put("icons", icons.name)
         .apply { if (apps != null) put("apps", JSONArray(apps)) }
 
     companion object {
@@ -59,6 +64,9 @@ data class SimpleMode(
                     ?.coerceIn(MIN_DIMMING, MAX_DIMMING) ?: d.dimming,
                 yellow = flag("yellow", d.yellow),
                 textSize = SimpleTextSize.entries.find { it.name == json.opt("text_size") } ?: d.textSize,
+                // Up to 1.0.25 they were those of the normal home. Who already uses this mode knows them: no changes.
+                icons = SimpleIcons.entries.find { it.name == json.opt("icons") }
+                    ?: if (flag("enabled", false)) SimpleIcons.Home else d.icons,
             )
         }
     }

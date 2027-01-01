@@ -252,4 +252,10 @@
     <string name="first_wallpaper_hint">You can change it later in Themes.</string>
     <string name="add_apps">Add apps</string>
     <string name="add_apps_close">Hide this row</string>
+    <string name="media_open">Open the app that is playing</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_next">Next</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_play">Play</string>
+    <string name="simple_icons_home">Same as your normal home</string>
 </resources>

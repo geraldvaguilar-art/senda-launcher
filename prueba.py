@@ -67,7 +67,7 @@ def first():
 def center(t):
     a,b,c,d=box(find(t)); return (a+c)//2,(b+d)//2
 
-EN.update({'Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
+EN.update({'Originales':'Original','Dibujos de línea a color':'Color line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
 def ok(m,c,extra=''): print('CHECK','BIEN' if c else 'MAL',m,extra if not c else '',flush=True)
 def see(t,exact=True): return find(t,exact) is not None
 def pref(f): return sh(f'sh /data/local/tmp/como {P} cat shared_prefs/{f}.xml')
@@ -126,6 +126,45 @@ try:
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
+    elif PARTE=='musica':
+        import os
+        D='/tmp/mus'; h=os.environ['ANDROID_HOME']
+        r=subprocess.run(f"""set -e; mkdir -p {D}/src {D}/out; cd {D}; bt=$(ls -d {h}/build-tools/* | sort -V | tail -1); jar=$(ls -d {h}/platforms/android-3*/android.jar | sort -V | tail -1)
+[ -f k.jks ] || keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 999 -dname CN=p
+cat > src/Inicio.java <<'X'
+package app.prueba.musica;
+import android.app.*;import android.content.*;import android.media.*;import android.media.session.*;import android.os.*;
+public class Inicio extends Activity{{static MediaSession s;
+protected void onCreate(Bundle b){{super.onCreate(b);android.widget.TextView t=new android.widget.TextView(this);t.setText(getClass().getSimpleName());t.setTextSize(40);t.setPadding(60,300,0,0);setContentView(t);String m=getIntent().getStringExtra("modo");if(m==null)return;
+if(s!=null)s.release();s=new MediaSession(this,"p");s.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Cancion "+m).putString(MediaMetadata.METADATA_KEY_ARTIST,"Prueba").build());
+s.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING,0,1).setActions(PlaybackState.ACTION_PLAY_PAUSE).build());
+if(m.equals("pantalla"))s.setSessionActivity(PendingIntent.getActivity(this,1,new Intent(this,Reproductor.class),PendingIntent.FLAG_IMMUTABLE));
+if(m.equals("aviso"))s.setSessionActivity(PendingIntent.getBroadcast(this,2,new Intent("app.prueba.NADA").setPackage(getPackageName()),PendingIntent.FLAG_IMMUTABLE));
+s.setActive(true);}}}}
+X
+echo 'package app.prueba.musica; public class Reproductor extends Inicio{{}}' > src/Reproductor.java
+cat > AndroidManifest.xml <<'X'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.prueba.musica" android:versionCode="1"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><application android:label="Musica prueba"><activity android:name=".Inicio" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity><activity android:name=".Reproductor"/></application></manifest>
+X
+javac -source 8 -target 8 -cp $jar -d out src/*.java; $bt/d8 --min-api 26 --output . $(find out -name '*.class'); $bt/aapt2 link -o m.apk --manifest AndroidManifest.xml -I $jar; zip -q m.apk classes.dex; $bt/zipalign -f 4 m.apk m2.apk; $bt/apksigner sign --ks k.jks --ks-pass pass:android m2.apk; adb install -r m2.apk""",shell=True,capture_output=True,text=True,executable='/bin/bash'); print('ARCHIVO app',r.returncode,(r.stdout+r.stderr)[-700:])
+        Q='app.prueba.musica'; APK=subprocess.run('ls /tmp/r/25.apk app/build/outputs/apk/release/*.apk',shell=True,capture_output=True,text=True).stdout.split()
+        for v,apk in zip(('25','26'),APK):
+            subprocess.run(f'adb uninstall {P}; adb install {apk}',shell=True,capture_output=True); fresh(); sh(f'cmd notification allow_listener {P}/{P}.notifications.SendaNotificationListener'); time.sleep(2)
+            for m,destino in (('pantalla','Reproductor'),('ninguna','Inicio'),('aviso','Inicio')):
+                sh(f'am force-stop {Q}'); sh(f'am start -n {Q}/.Inicio --es modo {m}'); time.sleep(3); home(); time.sleep(12); veo=see('Cancion '+m)
+                if not veo: ok(f'{v} {m}: sale la tarjeta',False,texts()); continue
+                shot(f'musica_{v}_{m}'); tap('Cancion '+m); time.sleep(3); t=top(); print('ARCHIVO',v,m,t)
+                if v=='26': ok(f'{m} abre {destino}',Q in t and '.'+destino in t,t)
+                home()
+            if v=='26':
+                n=[x.get('content-desc') for x in nodes()]; ok('botones con nombre',any(x in n for x in ('Pausar','Pause')) and any(x in n for x in ('Siguiente','Next')),n)
+        sh(f'am force-stop {Q}')
+        modo=lambda: __import__('json').loads(__import__('html').unescape(re.search(r'name="mode">(.*?)</string>',pref('senda_simple'))[1]))
+        # Quien ya usaba el modo sencillo conserva sus iconos; quien lo activa ahora recibe los dibujos.
+        subprocess.run(f'adb uninstall {P}; adb install /tmp/r/25.apk',shell=True,capture_output=True); fresh(); tap('Ver'); tap('Activar el modo sencillo'); time.sleep(1); home(); time.sleep(2); shot('sencillo_25',True)
+        subprocess.run(f'adb install -r {APK[1]}',shell=True,capture_output=True); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(5); shot('sencillo_actualizado',True); ok('actualizado sigue en sencillo',see('Todas las apps'),texts())
+        fresh(); tap('Ver'); shot('sencillo_ajustes'); tap('Activar el modo sencillo'); time.sleep(1); home(); time.sleep(2); shot('sencillo_nuevo',True); ok('nuevo con dibujos',modo()['icons']=='Drawings',modo()); tap('Todas las apps'); time.sleep(2); shot('sencillo_todas'); home()
+        clockbox(); hold(5700); tap('Originales'); ok('guarda originales',modo()['icons']=='Original',modo()); tap('Claro'); home(); time.sleep(2); shot('sencillo_originales'); clockbox(); hold(5700); tap('Dibujos de línea a color'); home(); time.sleep(2); shot('sencillo_claro'); clockbox(); hold(5700); tap('Alto contraste'); home(); time.sleep(2); shot('sencillo_contraste')
     elif PARTE=='ocho':
         for a,b,limpia in (('25','26',False),('25','26',True),('25','25',True),('25','26',False)):
             c=f'{a} a {b} '+('con borrado' if limpia else 'normal')

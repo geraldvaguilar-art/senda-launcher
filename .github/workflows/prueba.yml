@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 26, parte: ocho}, {api: 27, parte: ocho}]
+        include: [{api: 35, parte: musica}, {api: 30, parte: musica}, {api: 35, parte: uso}, {api: 35, parte: copia}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -53,7 +53,7 @@ jobs:
         run: |
           R=${{ github.repository }}; mkdir -p /tmp/r; i=$(gh run list -R $R -w build.yml -b v26 -s success -L 1 --json databaseId -q '.[0].databaseId')
           gh run download $i -R $R -n senda-launcher -D /tmp/r/n; mv /tmp/r/n/*.apk /tmp/r/26.apk
-          mkdir -p app/build/outputs/apk/release; cp /tmp/r/26.apk app/build/outputs/apk/release/; for v in 24 25; do gh release download v1.0.$v -R $R -p '*.apk' -O /tmp/r/$v.apk; done; ls -l /tmp/r
+          [ ${{ matrix.parte }} = ocho ] && cp /tmp/r/26.apk app/build/outputs/apk/release/; for v in 24 25; do gh release download v1.0.$v -R $R -p '*.apk' -O /tmp/r/$v.apk; done; ls -l /tmp/r
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

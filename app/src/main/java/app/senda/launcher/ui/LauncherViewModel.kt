@@ -170,7 +170,13 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun mediaPlayPause() = mediaWatcher.playPause()
     fun mediaNext() = mediaWatcher.next()
     fun mediaPrevious() = mediaWatcher.previous()
-    fun mediaOpen() = mediaWatcher.open()
+
+    /** Opens the app that is playing: the player's own screen or, if it has none, the app itself. */
+    fun mediaOpen() {
+        val packageName = media.value?.packageName ?: return
+        if (mediaWatcher.open()) return
+        repository.apps.value.firstOrNull { it.packageName == packageName }?.let(::launch)
+    }
 
     val nextEvent: StateFlow<CalendarEvent?> = _nextEvent
 

@@ -67,7 +67,7 @@ def first():
 def center(t):
     a,b,c,d=box(find(t)); return (a+c)//2,(b+d)//2
 
-EN.update({'Senda al atardecer':'Senda sunset','Claro de día y oscuro de noche':'Light by day, dark by night','Senda nocturna':'Senda night','Senda costera':'Senda coast','Azul noche':'Night blue','Azul mar':'Sea blue','Verde':'Green','Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
+EN.update({'Por el modo oscuro del teléfono':'By the dark mode of the phone','Senda al atardecer':'Senda sunset','Claro de día y oscuro de noche':'Light by day, dark by night','Senda nocturna':'Senda night','Senda costera':'Senda coast','Azul noche':'Night blue','Azul mar':'Sea blue','Verde':'Green','Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
 def ok(m,c,extra=''): print('CHECK','BIEN' if c else 'MAL',m,extra if not c else '',flush=True)
 def see(t,exact=True): return find(t,exact) is not None
 def pref(f): return sh(f'sh /data/local/tmp/como {P} cat shared_prefs/{f}.xml')
@@ -227,7 +227,8 @@ try:
                 if not see(t): arriba()
             sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.35)} 900'); time.sleep(1)
         ok('recorrido',True)
-    elif PARTE=='gesto':
+    elif PARTE in ('gesto','gesto25'):
+        print('ARCHIVO versión',sh(f'dumpsys package {P} | grep versionName').strip())
         for _ in range(3):
             if see('Ahora no'): tap('Ahora no')
         print('ARCHIVO gestos',sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural; settings get secure navigation_mode')); time.sleep(4); home(); time.sleep(2)
@@ -241,7 +242,16 @@ try:
                 x,y=center('Chrome'); press(x,y); time.sleep(1); m=texts(); ab=any(re.search('nicio|home',t,re.I) for t in m); 
                 if caso=='gesto lento' and lugar=='inicio': shot('menu',True)
                 sh(gesto); time.sleep(2); f=caida(); ok(f'{caso} en {lugar} (menú {ab})',not f,f)
+                cerr=not see('Información de la app') and not see('App info'); ok(f'{caso} en {lugar}: menú cerrado',cerr)
                 if f: print('ARCHIVO PILA',f.replace('\n',' ~ ')[:3000]); time.sleep(3)
+                if see('Siempre') or see('Always'): tap('Senda'); tap('Siempre' if see('Siempre') else 'Always'); time.sleep(3)
+        for hoja in ('Temas','Widgets','Iconos','Reloj'):
+            for caso,gesto in (('corto',f'input swipe 2 {int(H*.45)} {int(W*.4)} {int(H*.45)} 120'),('sobre la hoja',f'input swipe 2 {int(H*.75)} {int(W*.5)} {int(H*.75)} 400')):
+                customize(); tap(hoja); time.sleep(1.5); sh(gesto); time.sleep(2); f=caida(); ok(f'hoja {hoja}, gesto {caso}',not f,f); ok(f'hoja {hoja}, gesto {caso}: se cierra',find('Drag handle') is None and find('Controlador de arrastre') is None,texts())
+                if f: print('ARCHIVO PILA',f.replace('\n',' ~ ')[:1500]); time.sleep(3)
+        for lugar,gesto in (('lista',f'input swipe 2 {int(H*.45)} {int(W*.4)} {int(H*.45)} 200'),):
+            home(); arriba(); sh(gesto); time.sleep(2); ok('atrás desde la lista vuelve al inicio',see('Todas las apps') or see('All apps'),texts()); ok('sin cierre',not caida())
+        home(); press(*center('Chrome')); time.sleep(1); tap('Información de la app' if see('Información de la app') else 'App info'); time.sleep(3); sh(f'input swipe 2 {int(H*.45)} {int(W*.5)} {int(H*.45)} 250'); time.sleep(3); ok('atrás desde otra app vuelve a Senda',P in top(),top()); shot('final')
     elif PARTE=='musica':
         import os
         D='/tmp/mus'; sdk=os.environ['ANDROID_HOME']

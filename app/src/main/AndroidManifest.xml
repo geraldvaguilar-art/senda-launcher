@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -32,14 +33,20 @@
         </intent>
     </queries>
 
+    <!--
+        Without the animated back gesture: on Android 16, Compose 1.13.1 crashes when a menu closes while the
+        gesture is still moving ("This input is not added to any dispatcher"). Back works as always.
+    -->
     <application
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Senda">
+        android:theme="@style/Theme.Senda"
+        tools:targetApi="33">
 
         <activity
             android:name=".MainActivity"

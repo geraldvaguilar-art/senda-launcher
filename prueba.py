@@ -130,20 +130,20 @@ try:
         sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
         for _ in range(3):
             if see('Ahora no'): tap('Ahora no')
-        for n,t,tinte in (('noche','Senda nocturna','Night'),('costa','Senda costera','Coast')):
+        for cual,t,tinte in (('noche','Senda nocturna','Night'),('costa','Senda costera','Coast')):
             customize(); tap('Temas'); time.sleep(1.5)
             for _ in range(3):
                 if see(t): break
                 sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.35)} {int(H*.6)} 600'); time.sleep(1.5)
-            shot('temas_'+n,True); tema(t); time.sleep(1)
+            shot('temas_'+cual,True); tema(t); time.sleep(1)
             for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
-            tap('La del tema'); tap('Continuar'); time.sleep(5); ok(n+': abre el sistema',P+'/' not in top(),top())
+            tap('La del tema'); tap('Continuar'); time.sleep(5); ok(cual+': abre el sistema',P+'/' not in top(),top())
             for x in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
                 if see(x): tap(x); time.sleep(3); break
             for x in ('Home screen','Pantalla principal','Pantalla de inicio'):
                 if see(x): tap(x); time.sleep(4); break
-            home(); time.sleep(3); shot('inicio_'+n,True); ok(n+': tinte guardado',f'name="icon_tint">{tinte}<' in pref('senda_settings'),pref('senda_settings'))
-            arriba(); shot('lista_'+n,True); sh(f'am force-stop {P}'); home(); time.sleep(4); ok(n+': sigue tras reiniciar',f'name="icon_tint">{tinte}<' in pref('senda_settings'))
+            home(); time.sleep(3); shot('inicio_'+cual,True); ok(cual+': tinte guardado',f'name="icon_tint">{tinte}<' in pref('senda_settings'),pref('senda_settings'))
+            arriba(); shot('lista_'+cual,True); sh(f'am force-stop {P}'); home(); time.sleep(4); ok(cual+': sigue tras reiniciar',f'name="icon_tint">{tinte}<' in pref('senda_settings'))
         customize(); tap('Iconos'); time.sleep(1.5); ok('chips de color',see('Azul noche') and see('Azul mar') and see('Verde'),texts()); shot('iconos_tinte',True); tap('Verde'); time.sleep(1); ok('verde guardado','name="icon_tint">Forest<' in pref('senda_settings')); home()
     elif PARTE=='musica':
         import os

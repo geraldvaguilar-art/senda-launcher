@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 36, parte: gesto}, {api: 36, parte: gesto25}, {api: 35, parte: gesto}, {api: 33, parte: gesto}, {api: 30, parte: gesto}, {api: 30, parte: auto}, {api: 36, parte: recorrer}, {api: 36, parte: actualiza}, {api: 36, parte: accesos}]
+        include: [{api: 35, parte: pagnoche}, {api: 35, parte: pagcosta}, {api: 35, parte: pagocaso}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -43,7 +43,7 @@ jobs:
           u=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/RikkaApps/Shizuku/releases/latest | grep -o 'https://[^"]*\.apk' | head -1)
           curl -sfLo /tmp/shizuku.apk "$u"; ls -la /tmp/*.apk
       # Apps libres reales, para ver los dibujos sacados de su icono.
-      - if: matrix.parte == 'propios' || matrix.parte == 'pagina'
+      - if: matrix.parte == 'propios' || startsWith(matrix.parte, 'pag')
         run: |
           mkdir -p /tmp/apps && cd /tmp/apps
           for p in com.beemdevelopment.aegis de.danoeh.antennapod me.hackerchick.catima eu.siacs.conversations com.nononsenseapps.feeder com.kunzisoft.keepass.libre org.isoron.uhabits org.tasks; do

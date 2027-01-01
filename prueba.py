@@ -369,7 +369,7 @@ javac -source 8 -target 8 -cp $jar -d out src/*.java; $bt/d8 --min-api 26 --outp
         t0=time.time(); lista('oscuro'); print('ARCHIVO t',time.time()-t0)
         customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1); home(); lista('claro')
         customize(); tap('Iconos'); time.sleep(1.5); shot('iconos'); home(); ok('lista abre',True)
-    elif PARTE=='pagina':
+    elif PARTE in ('pagina','pagnoche','pagcosta','pagocaso'):
         import glob
         for a in sorted(glob.glob('/tmp/apps/*.apk')): print('ARCHIVO app',a.split('/')[-1],subprocess.run(['adb','install',a],capture_output=True,text=True).stdout.strip()[-20:])
         preparar_idioma(); sh('settings put global auto_time 0; settings put global sysui_demo_allowed 1')
@@ -388,6 +388,20 @@ javac -source 8 -target 8 -cp $jar -d out src/*.java; $bt/d8 --min-api 26 --outp
         for _ in range(3):
             if see('Ahora no'): tap('Ahora no')
         tap('Quitar esta fila')
+        if PARTE!='pagina':
+            T={'pagnoche':'Senda nocturna','pagcosta':'Senda costera','pagocaso':'Senda al atardecer'}[PARTE]
+            idioma_sistema('en-US'); sh(f'cmd locale set-app-locales {P} --locales es'); time.sleep(2); customize(); tap('Temas'); time.sleep(1.5)
+            def a_la_vista():
+                e=find(T); return e is not None and box(e)[0]>20 and box(e)[2]<W-20
+            for _ in range(8):
+                if a_la_vista(): break
+                sh(f'input swipe {int(W*.75)} {int(H*.55)} {int(W*.4)} {int(H*.55)} 600'); time.sleep(1.5)
+            tema(T); time.sleep(1)
+            for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
+            tap('La del tema'); tap('Continuar'); time.sleep(5); confirmar(); home(); time.sleep(3)
+            for x in ('es','en'):
+                idi(x); foto('inicio_'+x); arriba(); foto('lista_'+x); home()
+            ok('fin',True); raise SystemExit
         for x in ('es','en'):
             idi(x); foto('oscuro_'+x); arriba(); foto('lista0_'+x); sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.45)} 900'); time.sleep(1.5); foto('lista1_'+x); home()
         idioma_sistema('en-US'); sh(f'cmd locale set-app-locales {P} --locales es'); time.sleep(2); customize(); tap('Temas'); time.sleep(1.5); tema('Senda clara'); time.sleep(1)

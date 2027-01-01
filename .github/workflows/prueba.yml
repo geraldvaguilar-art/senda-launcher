@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: musica}, {api: 30, parte: musica}, {api: 35, parte: temas}, {api: 30, parte: temas}, {api: 35, parte: uso}, {api: 35, parte: copia}]
+        include: [{api: 35, parte: iconos6}, {api: 30, parte: iconos6}, {api: 35, parte: actualiza}, {api: 30, parte: actualiza}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -23,7 +23,7 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v6
         with: { cache-read-only: false, cache-provider: basic }
-      - if: matrix.parte != 'ocho'
+      - if: matrix.parte == 'musica'
         run: ./gradlew :app:assembleRelease --no-daemon -q
       # Una copia de Senda con otro nombre y el icono en gris, para ver qué color le toca.
       - if: matrix.parte == 'senda'
@@ -53,7 +53,7 @@ jobs:
         run: |
           R=${{ github.repository }}; mkdir -p /tmp/r; i=$(gh run list -R $R -w build.yml -b v26 -s success -L 1 --json databaseId -q '.[0].databaseId')
           gh run download $i -R $R -n senda-launcher -D /tmp/r/n; mv /tmp/r/n/*.apk /tmp/r/26.apk
-          [ ${{ matrix.parte }} = ocho ] && cp /tmp/r/26.apk app/build/outputs/apk/release/; for v in 24 25; do gh release download v1.0.$v -R $R -p '*.apk' -O /tmp/r/$v.apk; done; ls -l /tmp/r
+          cp /tmp/r/26.apk app/build/outputs/apk/release/; for v in 24 25; do gh release download v1.0.$v -R $R -p '*.apk' -O /tmp/r/$v.apk; done; cp /tmp/r/25.apk /tmp/old.apk; ls -l /tmp/r
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

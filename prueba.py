@@ -147,8 +147,8 @@ try:
         customize(); tap('Iconos'); time.sleep(1.5); ok('chips de color',see('Azul noche') and see('Azul mar') and see('Verde'),texts()); shot('iconos_tinte',True); tap('Verde'); time.sleep(1); ok('verde guardado','name="icon_tint">Forest<' in pref('senda_settings')); home()
     elif PARTE=='musica':
         import os
-        D='/tmp/mus'; h=os.environ['ANDROID_HOME']
-        r=subprocess.run(f"""set -e; mkdir -p {D}/src {D}/out; cd {D}; bt=$(ls -d {h}/build-tools/* | sort -V | tail -1); jar=$(ls -d {h}/platforms/android-3*/android.jar | sort -V | tail -1)
+        D='/tmp/mus'; sdk=os.environ['ANDROID_HOME']
+        r=subprocess.run(f"""set -e; mkdir -p {D}/src {D}/out; cd {D}; bt=$(ls -d {sdk}/build-tools/* | sort -V | tail -1); jar=$(ls -d {sdk}/platforms/android-3*/android.jar | sort -V | tail -1)
 [ -f k.jks ] || keytool -genkeypair -keystore k.jks -storepass android -keypass android -alias a -keyalg RSA -validity 999 -dname CN=p
 cat > src/Inicio.java <<'X'
 package app.prueba.musica;
@@ -176,8 +176,10 @@ javac -source 8 -target 8 -cp $jar -d out src/*.java; $bt/d8 --min-api 26 --outp
                 if v=='26': ok(f'{m} abre {destino}',Q in t and '.'+destino in t,t)
                 home()
             if v=='26':
-                n=[x.get('content-desc') for x in nodes()]; ok('botones con nombre',any(x in n for x in ('Pausar','Pause')) and any(x in n for x in ('Siguiente','Next')),n)
+                cds=[x.get('content-desc') for x in nodes()]; ok('botones con nombre',any(x in cds for x in ('Pausar','Pause')) and any(x in cds for x in ('Siguiente','Next')),cds)
         sh(f'am force-stop {Q}')
+    elif PARTE=='iconos6':
+        APK=['/tmp/r/25.apk','/tmp/r/26.apk']
         modo=lambda: __import__('json').loads(__import__('html').unescape(re.search(r'name="mode">(.*?)</string>',pref('senda_simple'))[1]))
         # Quien ya usaba el modo sencillo conserva sus iconos; quien lo activa ahora recibe los dibujos.
         subprocess.run(f'adb uninstall {P}; adb install /tmp/r/25.apk',shell=True,capture_output=True); fresh(); tap('Ver'); tap('Activar el modo sencillo'); time.sleep(1); home(); time.sleep(2); shot('sencillo_25',True)

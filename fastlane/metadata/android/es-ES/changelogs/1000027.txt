@@ -1,4 +1,7 @@
-• Accesos directos: al mantener presionada una app salen sus acciones, como «Nueva pestaña».
-• Claro de día y oscuro de noche: en Temas, Senda puede cambiar sola con el modo oscuro del teléfono. Tu fondo de pantalla no se toca.
-• Tema nuevo: Senda al atardecer.
-• Los iconos Senda también se pueden poner en morado.
+• Accesos directos: mantén presionada una app para ver sus acciones, como «Nueva pestaña».
+• Tres temas: Senda nocturna, costera y al atardecer.
+• Claro de día y oscuro de noche: Senda cambia con el modo oscuro del teléfono (en Temas).
+• Al tocar el reproductor se abre la app que suena.
+• Modo sencillo con dibujos a color. Si ya lo usabas, no cambia.
+• Iconos Senda en cuatro colores.
+• Componentes al día.

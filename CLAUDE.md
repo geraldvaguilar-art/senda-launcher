@@ -64,7 +64,7 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. No cambia nada a la vista. Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
+Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. Además: la tarjeta de música abre la app que suena (en Android 14 o más nuevo el sistema ignoraba el toque), el modo sencillo trae dibujos a color (quien ya lo usaba conserva sus iconos) y dos temas nuevos, «Senda nocturna» y «Senda costera», con su fondo y el color de los iconos Senda (`SendaTint`). Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
 
 En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
@@ -82,4 +82,4 @@ Por comprobar en un teléfono:
 - Modo sencillo con TalkBack.
 - Que los iconos con rayitas en el borde salgan limpios y centrados en los estilos temáticos.
 
-Ideas sin fecha: más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.
+Ideas sin fecha: tema «Senda al atardecer» (morado y naranja; ya hay muestra y al dueño le gustó), accesos directos al mantener presionada una app, más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.

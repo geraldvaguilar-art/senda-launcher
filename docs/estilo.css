@@ -56,6 +56,11 @@ nav .marca{font-weight:700;margin-right:auto;font-size:18px}nav .marca img{width
 .tema{background:#f5efe2;color:var(--tinta)}
 .tema .dentro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center}
 .tema h2+p{margin-top:16px;font-size:19px}.tema .puntos p{color:#3d4a45}
+.versiones{background:#101a3a}
+.versiones h2+p{margin-top:16px;font-size:19px;color:#d3d9ee}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:48px}
+.trio figure{margin:0}.trio figcaption{margin-top:20px;text-align:center;font-weight:700;font-size:19px}
+.trio .telefono{max-width:300px;border-radius:40px;padding:8px;background:#060a18;box-shadow:inset 0 0 0 2px #44507f}.trio img{border-radius:32px}
 .fondos{background:#0f3833}
 .fondos .dentro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
 .fondos p{margin-top:16px;color:#d6e0d4}
@@ -78,5 +83,6 @@ footer .dentro{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center}foote
 .horas{grid-template-columns:repeat(2,minmax(0,1fr))}.extras .puntos{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
 .desliza{overflow-x:auto;margin-right:calc(-1*max(5vw,20px))}.desliza img{min-width:760px}
 .tema .dentro{grid-template-columns:minmax(0,1fr)}.tema .telefono{width:min(78%,320px)}}
+@media(max-width:640px){.trio{grid-template-columns:repeat(3,230px);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1*max(5vw,20px));padding-inline:max(5vw,20px)}.trio figure{scroll-snap-align:center}}
 @media(max-width:480px){nav{gap:0 15px}nav a{font-size:16px}nav .marca{flex:1 1 100%}nav a[href="#relojes"]{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

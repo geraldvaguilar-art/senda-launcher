@@ -27,7 +27,7 @@ Todos los APK se firman con la misma clave, guardada en los secretos `KEYSTORE*`
 
 ## Contador del README
 
-`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones. El dueño borró los releases 1.0.2 a 1.0.15 el 28-12-2026 (sus etiquetas siguen); sus 32 descargas están en `BORRADOS`, dentro de `contador.py`. Si se borra otro release, agrégalo ahí antes.
+`contador.yml` dibuja las descargas y la versión cada 6 horas y tras cada compilación de `main`, y las guarda en la rama `contador`. No borres esa rama ni la fusiones. El dueño borró los releases 1.0.2 a 1.0.15 el 28-12-2026 (sus etiquetas siguen); sus 32 descargas están en `BORRADOS`, dentro de `contador.py`. Si se borra otro release, agrégalo ahí antes. Bajar el APK de un release suma en el contador: en las pruebas usa el artefacto de Actions (`gh run download`), nunca `gh release download`. El 1-1-2027 las pruebas sumaron 91 por error y se restan en `PRUEBAS`.
 
 ## Commits
 

@@ -18,6 +18,10 @@ BORRADOS = {
 }
 
 
+# Descargas que hicieron las pruebas del 1-1-2027 al bajar estos releases; no son de personas.
+PRUEBAS = {"v1.0.24": 27, "v1.0.25": 64}
+
+
 def ancho(texto):
     return sum(ANCHOS.get(c, 7) for c in texto)
 
@@ -47,6 +51,7 @@ def main():
         sys.exit("Sin releases: se conserva el contador anterior.")
     publicados = {r["tag_name"] for r in releases}
     descargas = sum(a["download_count"] for r in releases for a in r["assets"])
+    descargas -= sum(n for v, n in PRUEBAS.items() if v in publicados)
     total = str(descargas + sum(n for v, n in BORRADOS.items() if v not in publicados))
     version = next(r["tag_name"] for r in releases if not r["prerelease"])
     carpeta = Path(sys.argv[2])

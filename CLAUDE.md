@@ -64,7 +64,7 @@ Revisa versiones y fallos de seguridad de las dependencias, cambios de Android, 
 
 ## Pendiente
 
-De la 1.0.26 (no se publicó sola; va dentro de la 1.0.27): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. Además: la tarjeta de música abre la app que suena (en Android 14 o más nuevo el sistema ignoraba el toque), el modo sencillo trae dibujos a color (quien ya lo usaba conserva sus iconos) y dos temas nuevos, «Senda nocturna» y «Senda costera», con su fondo y el color de los iconos Senda (`SendaTint`). Kotlin 2.5 va con AGP 9.6, cuando sea estable. Probada en emuladores con Android 8, 11 y 15; falta que el dueño la pruebe y diga que se publique.
+De la 1.0.26 (no se publicó sola; va dentro de la 1.0.27): herramientas y dependencias al día. AGP 9.5.3, Gradle 9.9.4, Kotlin 2.4.21, Compose BOM 2026.12.00, `compileSdk` 37.1 y las acciones de GitHub. Además: la tarjeta de música abre la app que suena (en Android 14 o más nuevo el sistema ignoraba el toque), el modo sencillo trae dibujos a color (quien ya lo usaba conserva sus iconos) y dos temas nuevos, «Senda nocturna» y «Senda costera», con su fondo y el color de los iconos Senda (`SendaTint`). Kotlin 2.5 va con AGP 9.6, cuando sea estable.
 
 En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
@@ -73,6 +73,10 @@ La 1.0.27 (publicada el 1 de enero de 2027): tema «Senda al atardecer», acceso
 El tema automático va por la hora (claro de 6 a 18) o por el modo oscuro del teléfono, a elección (`AutoBy`); por defecto, la hora, porque hay quien tiene el teléfono siempre en oscuro.
 
 Android 16 cerraba Senda al volver atrás con el gesto y un menú abierto («This input is not added to any dispatcher», de Compose 1.13.1). Por eso el manifiesto lleva `enableOnBackInvokedCallback="false"`: no quitarlo sin probar el gesto en Android 16, y revisarlo al subir Compose o targetSdk. La 1.0.25, con Compose anterior, pasó la misma prueba sin cerrarse.
+
+Acordado con el dueño para la próxima versión:
+
+- Contador: «Compare with a clean build» baja el APK del release en cada push a `main` y eso suma una descarga. Que corra solo al publicar una versión nueva, y restar en `PRUEBAS` las que falten (el 1-1-2027 la 1.0.25 subió 3 más, casi seguro de las pruebas: 79 en total, de las que 12 eran anteriores a ese día).
 
 Sin hacer:
 

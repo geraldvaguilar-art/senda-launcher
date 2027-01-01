@@ -70,6 +70,10 @@ En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y lueg
 
 Para la 1.0.27 (rama `v27`, encima de `v26`, sin publicar): tema «Senda al atardecer», accesos directos en el menú de cada app (`AppRepository.shortcuts`, solo si Senda es el inicio predeterminado) y «Claro de día y oscuro de noche» (`autoTheme`). El automático dibuja su propia imagen (`AutoBackground`), porque la letra oscura de Senda clara no se lee sobre un fondo oscuro, y al apagarlo vuelve el aspecto anterior (`rememberLook`, `restoreLook`). Probada en emuladores con Android 8, 11 y 15 (en el 8, solo el tema automático); falta que el dueño la pruebe. El dueño decidió no publicar la 1.0.26: se salta de la 1.0.25 a la 1.0.27 cuando la haya probado y diga que sí. Su texto de novedades ya junta las dos.
 
+El tema automático va por la hora (claro de 6 a 18) o por el modo oscuro del teléfono, a elección (`AutoBy`); por defecto, la hora, porque hay quien tiene el teléfono siempre en oscuro.
+
+Android 16 cerraba Senda al volver atrás con el gesto y un menú abierto («This input is not added to any dispatcher», de Compose 1.13.1). Por eso el manifiesto lleva `enableOnBackInvokedCallback="false"`: no quitarlo sin probar el gesto en Android 16, y revisarlo al subir Compose o targetSdk. La 1.0.25, con Compose anterior, pasó la misma prueba sin cerrarse.
+
 Sin hacer:
 
 - Antes de usar `targetSdk` 37: límite de memoria de los widgets, sin bloqueo de giro en tablets y revisar `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`.

@@ -36,25 +36,31 @@ object NotificationStore {
 
     /** Opens what the notification points to. Returns false when it cannot. */
     fun open(context: Context, notification: AppNotification): Boolean {
-        val intent = notification.contentIntent ?: return false
-        return try {
-            val options = ActivityOptions.makeBasic()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                @Suppress("DEPRECATION")
-                options.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-            }
-            intent.send(context, 0, null, null, null, null, options.toBundle())
-            notification.autoCancelKey?.let { key -> runCatching { service?.cancelNotification(key) } }
-            true
-        } catch (_: PendingIntent.CanceledException) {
-            false
-        }
+        if (notification.contentIntent?.openFrom(context) != true) return false
+        notification.autoCancelKey?.let { key -> runCatching { service?.cancelNotification(key) } }
+        return true
     }
 
     fun dismiss(notification: AppNotification) {
         val service = service ?: return
         runCatching { service.cancelNotifications(notification.keys.toTypedArray()) }
     }
+}
+
+/**
+ * Opens the screen of another app. From Android 14 the system silently ignores it unless Senda, which
+ * is the app on the screen, allows it. Returns false when it cannot be opened.
+ */
+internal fun PendingIntent.openFrom(context: Context): Boolean = try {
+    val options = ActivityOptions.makeBasic()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        @Suppress("DEPRECATION")
+        options.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+    }
+    send(context, 0, null, null, null, null, options.toBundle())
+    true
+} catch (_: PendingIntent.CanceledException) {
+    false
 }
 
 /**

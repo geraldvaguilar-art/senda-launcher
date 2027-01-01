@@ -8,6 +8,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,9 +109,12 @@ class MediaWatcher(private val context: Context) {
     fun next() = controller?.transportControls?.skipToNext()
     fun previous() = controller?.transportControls?.skipToPrevious()
 
-    /** Opens the app that is playing. */
+    /** Opens the player's own screen. False when the app that is playing does not offer one. */
     fun open(): Boolean {
-        val intent: PendingIntent = controller?.sessionActivity ?: return false
-        return runCatching { intent.send() }.isSuccess
+        val intent: PendingIntent? = controller?.sessionActivity
+        return intent != null && intent.isActivity() && intent.openFrom(context)
     }
+
+    /** Some players give something that opens nothing. Before Android 12 there is no way to know. */
+    private fun PendingIntent.isActivity() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || isActivity
 }

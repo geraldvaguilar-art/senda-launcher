@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.SimpleBackground
+import app.senda.launcher.data.SimpleIcons
 import app.senda.launcher.data.SimpleMode
 import app.senda.launcher.data.SimpleTextSize
 
@@ -108,6 +109,20 @@ fun SimpleModeScreen(viewModel: LauncherViewModel, onClose: () -> Unit) {
                 ) { v ->
                     haptics?.tick()
                     viewModel.updateSimple { it.copy(textSize = v) }
+                }
+            }
+            item { Label(stringResource(R.string.sheet_icons)) }
+            item {
+                ChipRow(
+                    listOf(
+                        SimpleIcons.Drawings to R.string.icons_line,
+                        SimpleIcons.Original to R.string.icons_default,
+                        SimpleIcons.Home to R.string.simple_icons_home,
+                    ),
+                    mode.icons,
+                ) { v ->
+                    haptics?.tick()
+                    viewModel.updateSimple { it.copy(icons = v) }
                 }
             }
             item { Label(stringResource(R.string.simple_background)) }

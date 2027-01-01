@@ -71,9 +71,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.FontChoice
+import app.senda.launcher.data.IconLook
 import app.senda.launcher.data.IconStyle
+import app.senda.launcher.data.IconWeight
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.SimpleBackground
+import app.senda.launcher.data.SimpleIcons
 import app.senda.launcher.data.SimpleMode
 import app.senda.launcher.data.TextColorChoice
 import java.time.Instant
@@ -103,18 +106,23 @@ private const val HOLD_MS = 5000L
 private const val HOLD_HINT_MS = 1500L
 
 /** Easy to read whatever the normal home screen looks like. The user's own settings stay as they are. */
-fun Settings.forSimpleMode(light: Boolean) = copy(
+fun Settings.forSimpleMode(light: Boolean, icons: SimpleIcons) = copy(
     font = FontChoice.Manrope,
     customFontPath = null,
     accentArgb = 0xFFB5EE8E,
     textColor = if (light) TextColorChoice.Dark else TextColorChoice.White,
     textScale = 1f,
     iconScale = 1f,
-    // Senda's own icons are the default of the normal home; here each app keeps the one people know.
-    iconStyle = when (iconStyle) {
-        IconStyle.None, IconStyle.Dot, IconStyle.Senda -> IconStyle.Default
-        else -> iconStyle
+    iconStyle = when (icons) {
+        SimpleIcons.Drawings -> IconStyle.Line
+        SimpleIcons.Original -> IconStyle.Default
+        // Senda's own icons look alike from afar: here each app keeps the one people know.
+        SimpleIcons.Home -> when (iconStyle) {
+            IconStyle.None, IconStyle.Dot, IconStyle.Senda -> IconStyle.Default
+            else -> iconStyle
+        }
     },
+    iconLook = if (icons == SimpleIcons.Drawings) IconLook(weight = IconWeight.Bold) else iconLook,
 )
 
 private enum class SimplePage { Home, AllApps, Settings }
@@ -132,7 +140,7 @@ fun SimpleLauncher(viewModel: LauncherViewModel, settings: Settings) {
     val light = mode.background == SimpleBackground.Light && !inSettings
     val colors = if (inSettings) DarkColors else mode.colors(list = page == SimplePage.AllApps)
     LightSystemBars(light)
-    SendaTheme(settings.forSimpleMode(light)) {
+    SendaTheme(settings.forSimpleMode(light, mode.icons)) {
         // Only the wallpaper needs a shadow under the text, and very large system text would not fit.
         val density = LocalDensity.current
         CompositionLocalProvider(

@@ -263,4 +263,8 @@
     <string name="icon_tint_forest">Verde</string>
     <string name="icon_tint_night">Azul noche</string>
     <string name="icon_tint_coast">Azul mar</string>
+    <string name="theme_senda_sunset">Senda al atardecer</string>
+    <string name="icon_tint_sunset">Morado</string>
+    <string name="auto_theme">Claro de día y oscuro de noche</string>
+    <string name="auto_theme_hint">Pone Senda clara o Senda nocturna según el modo oscuro de tu teléfono, con su imagen. Tu fondo de pantalla no cambia</string>
 </resources>

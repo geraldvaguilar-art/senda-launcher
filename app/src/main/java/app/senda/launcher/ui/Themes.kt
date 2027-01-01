@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +31,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -97,21 +99,36 @@ val SendaPreset = ThemePreset(
     LabelWeight.Normal, 0.12f, 0xFF17514A, 0xFF071F1B, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_dark,
 )
 
+/** The two that alternate when the theme follows the dark mode of the phone. */
+private val SendaLight = ThemePreset(
+    R.string.theme_senda_light, FontChoice.Manrope, ClockStyle.Senda, 0xFFB4541A, IconStyle.Senda, TextColorChoice.Green,
+    LabelWeight.Medium, 0f, 0xFFF1E5CF, 0xFF7FA391, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_light,
+)
+private val SendaNight = ThemePreset(
+    R.string.theme_senda_night, FontChoice.Manrope, ClockStyle.Senda, 0xFFA9BBF5, IconStyle.Senda, TextColorChoice.White,
+    LabelWeight.Normal, 0f, 0xFF141D38, 0xFF03050A, look = IconLook(tint = SendaTint.Night), clockColor = ClockColor.Text,
+    wallpaper = R.drawable.wallpaper_senda_night,
+)
+
+fun autoPreset(dark: Boolean) = if (dark) SendaNight else SendaLight
+
+/** Only the colours: the font, the clock and the icons stay as the person left them. */
+fun ThemePreset.applyColors(s: Settings) =
+    s.copy(accentArgb = accent, textColor = textColor, dimming = dimming, iconLook = s.iconLook.copy(tint = look.tint))
+
 val ThemePresets = listOf(
     SendaPreset,
-    ThemePreset(
-        R.string.theme_senda_light, FontChoice.Manrope, ClockStyle.Senda, 0xFFB4541A, IconStyle.Senda, TextColorChoice.Green,
-        LabelWeight.Medium, 0f, 0xFFF1E5CF, 0xFF7FA391, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_light,
-    ),
-    ThemePreset(
-        R.string.theme_senda_night, FontChoice.Manrope, ClockStyle.Senda, 0xFFA9BBF5, IconStyle.Senda, TextColorChoice.White,
-        LabelWeight.Normal, 0f, 0xFF141D38, 0xFF03050A, look = IconLook(tint = SendaTint.Night), clockColor = ClockColor.Text,
-        wallpaper = R.drawable.wallpaper_senda_night,
-    ),
+    SendaLight,
+    SendaNight,
     ThemePreset(
         R.string.theme_senda_coast, FontChoice.Manrope, ClockStyle.Senda, 0xFFFFD27A, IconStyle.Senda, TextColorChoice.White,
         LabelWeight.Normal, 0.08f, 0xFF4E9DB5, 0xFF0A2528, look = IconLook(tint = SendaTint.Coast), clockColor = ClockColor.Text,
         wallpaper = R.drawable.wallpaper_senda_coast,
+    ),
+    ThemePreset(
+        R.string.theme_senda_sunset, FontChoice.Manrope, ClockStyle.Senda, 0xFFFFB877, IconStyle.Senda, TextColorChoice.Cream,
+        LabelWeight.Normal, 0.12f, 0xFFD9694A, 0xFF1C0A18, look = IconLook(tint = SendaTint.Sunset), clockColor = ClockColor.Text,
+        wallpaper = R.drawable.wallpaper_senda_sunset,
     ),
     ThemePreset(R.string.theme_original, FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
     ThemePreset(R.string.theme_bubble, FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
@@ -157,11 +174,36 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel, actions: Syste
             ThemeCard(preset, settings, selected, now) {
                 haptics?.click()
                 tapped = preset
-                viewModel.updateSettings { preset.applyTo(it) }
+                viewModel.applyTheme(preset)
             }
         }
     }
-    WallpaperChoice(current?.wallpaper, actions, scroll)
+    AutoThemeRow(settings.autoTheme) {
+        haptics?.click()
+        tapped = null
+        viewModel.setAutoTheme(it)
+    }
+    // With the automatic theme Senda draws the picture itself.
+    if (!settings.autoTheme) WallpaperChoice(current?.wallpaper, actions, scroll)
+    }
+}
+
+@Composable
+private fun AutoThemeRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(stringResource(R.string.auto_theme), fontSize = 17.sp)
+            Text(stringResource(R.string.auto_theme_hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

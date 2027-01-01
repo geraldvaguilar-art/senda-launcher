@@ -4,8 +4,10 @@ import android.app.WallpaperManager
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +28,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,8 +37,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -47,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import app.senda.launcher.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -77,6 +85,24 @@ fun WallpaperSample(@DrawableRes picture: Int, modifier: Modifier = Modifier) {
         BitmapFactory.decodeResource(context.resources, picture, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap()
     }
     if (image != null) Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+}
+
+/** The picture of the automatic theme, drawn over the wallpaper of the phone, which stays as it is. */
+@Composable
+fun AutoBackground(dark: Boolean) {
+    val context = LocalContext.current
+    val preset = autoPreset(dark)
+    val picture by produceState<ImageBitmap?>(null, dark) {
+        value = withContext(Dispatchers.IO) {
+            val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.HARDWARE }
+            preset.wallpaper?.let { BitmapFactory.decodeResource(context.resources, it, options)?.asImageBitmap() }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(preset.previewTop), Color(preset.previewBottom))))) {
+        Crossfade(picture, label = "autoBackground") { image ->
+            if (image != null) Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+    }
 }
 
 /**

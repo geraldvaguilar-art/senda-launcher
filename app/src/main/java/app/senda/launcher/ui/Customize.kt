@@ -715,6 +715,7 @@ private fun IconLookOptions(style: IconStyle, look: IconLook, onChange: (IconLoo
                     SendaTint.Forest to R.string.icon_tint_forest,
                     SendaTint.Night to R.string.icon_tint_night,
                     SendaTint.Coast to R.string.icon_tint_coast,
+                    SendaTint.Sunset to R.string.icon_tint_sunset,
                 ),
                 look.tint,
             ) { onChange(look.copy(tint = it)) }

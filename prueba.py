@@ -67,7 +67,7 @@ def first():
 def center(t):
     a,b,c,d=box(find(t)); return (a+c)//2,(b+d)//2
 
-EN.update({'Senda nocturna':'Senda night','Senda costera':'Senda coast','Azul noche':'Night blue','Azul mar':'Sea blue','Verde':'Green','Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
+EN.update({'Senda al atardecer':'Senda sunset','Claro de día y oscuro de noche':'Light by day, dark by night','Senda nocturna':'Senda night','Senda costera':'Senda coast','Azul noche':'Night blue','Azul mar':'Sea blue','Verde':'Green','Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
 def ok(m,c,extra=''): print('CHECK','BIEN' if c else 'MAL',m,extra if not c else '',flush=True)
 def see(t,exact=True): return find(t,exact) is not None
 def pref(f): return sh(f'sh /data/local/tmp/como {P} cat shared_prefs/{f}.xml')
@@ -122,10 +122,56 @@ try:
                 customize(); tap('Temas'); time.sleep(1); sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.3)} {int(H*.6)} 600'); time.sleep(1.5); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
             home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',('name="icon_style">Senda<' in a[0])==(caso=='sin tocar nada'),a); ta=texts(); shot('antes',True)
             r=subprocess.run(A,shell=True,capture_output=True,text=True); print('ARCHIVO',(r.stdout+r.stderr).replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
-            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.26' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta',not see('Mi imagen actual'),tb)
+            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.27' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta',not see('Mi imagen actual'),tb)
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
+    elif PARTE=='accesos':
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        def menu_de(t):
+            x,y=center(t); press(x,y); time.sleep(1.5); return texts()
+        arriba(); t=menu_de('Chrome'); shot('menu_chrome',True); print('ARCHIVO menú',t); nueva=[x for x in t if re.search(r'pestaña|tab',x,re.I)]; ok('salen accesos de Chrome',bool(nueva),t)
+        if nueva:
+            tap(nueva[0]); time.sleep(5); ok('el acceso abre Chrome','com.android.chrome' in top(),top())
+        home(); t=menu_de('Chrome') if see('Chrome') else []; shot('menu_inicio',True); ok('el menú sigue completo',any('inicio' in x.lower() or 'home' in x.lower() for x in t) and any(x in t for x in ('Desinstalar','Uninstall')),t); sh('input keyevent BACK'); home()
+        arriba(); t=menu_de('Ajustes' if int(API)>=33 else 'Settings'); shot('menu_ajustes',True); print('ARCHIVO ajustes',t); sh('input keyevent BACK'); home()
+        # sin ser el inicio predeterminado, el menú abre igual pero sin accesos
+        otros=[x for x in sh('cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME').split() if '/' in x and P not in x]; print('ARCHIVO otros inicios',otros)
+        lan=[x for x in otros if 'launcher' in x.lower()]
+        if lan:
+            sh(f'cmd package set-home-activity {lan[0]}'); time.sleep(2); sh(f'am start -n {P}/.MainActivity'); time.sleep(3); t=menu_de('Chrome'); shot('menu_sin_permiso'); ok('menú abre sin ser el predeterminado',any(x in t for x in ('Desinstalar','Uninstall')) and not any(re.search(r'pestaña nueva|nueva pestaña|new tab',x,re.I) for x in t),t)
+    elif PARTE=='auto':
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        v=lambda k:(re.search(rf'name="{k}"(?: value="([^"]*)"|>([^<]*)<)',pref('senda_settings')) or [0,None,None]); val=lambda k:(lambda m:m[1] or m[2])(v(k))
+        sh('cmd uimode night no'); time.sleep(2)
+        def abre_temas():
+            customize(); tap('Temas'); time.sleep(1.5)
+        def baja():
+            for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
+        customize(); tap('Iconos'); time.sleep(1.5); tap('Dibujos de línea a color'); time.sleep(1); home(); antes={k:val(k) for k in ('icon_style','accent_argb','text_color','dimming','clock_style','icon_tint','label_weight')}
+        fondo=sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="')
+        abre_temas(); shot('temas',True); ok('está el interruptor',see('Claro de día y oscuro de noche'),texts()); tap('Claro de día y oscuro de noche'); time.sleep(2); shot('temas_auto',True); ok('sin opciones de fondo',not see('La del tema'),texts()); home(); time.sleep(1); shot('dia',True); ok('de día: clara',(val('auto_theme'),val('auto_dark'),val('text_color'))==('true','false','Green'),pref('senda_settings')); arriba(); shot('dia_lista',True); home()
+        sh('cmd uimode night yes'); time.sleep(3); shot('noche',True); ok('cambia con Senda abierta',(val('auto_dark'),val('text_color'),val('icon_tint'))==('true','White','Night'),pref('senda_settings')); ok('queda como tema completo',val('label_weight')=='Normal')
+        arriba(); shot('noche_lista',True); home()
+        sh('am start -a android.settings.SETTINGS'); time.sleep(3); sh('cmd uimode night no'); time.sleep(3); home(); time.sleep(1); shot('dia2'); ok('cambia estando en otra app',val('text_color')=='Green',val('text_color'))
+        sh('cmd uimode night yes'); sh(f'am force-stop {P}'); home(); time.sleep(4); shot('noche2'); ok('cambia tras reiniciar',val('text_color')=='White',val('text_color'))
+        customize(); tap('Iconos'); time.sleep(1.5); tap('Originales'); time.sleep(1); home(); sh('cmd uimode night no'); time.sleep(3); ok('respeta los iconos que elegí',(val('icon_style'),val('text_color'))==('Default','Green'),val('icon_style')); shot('dia_originales')
+        ok('no toca el fondo del teléfono',fondo==sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="'))
+        abre_temas(); baja(); tap('Claro de día y oscuro de noche'); time.sleep(2); home(); shot('apagado',True); despues={k:val(k) for k in antes}; ok('al apagar vuelve lo de antes',antes==despues and val('auto_theme')=='false',(antes,despues))
+        sh('cmd uimode night yes'); time.sleep(3); ok('apagado no cambia',{k:val(k) for k in antes}==antes); sh('cmd uimode night no')
+        abre_temas(); tap('Claro de día y oscuro de noche'); time.sleep(1.5); sh(f'input swipe {int(W*.8)} {int(H*.45)} {int(W*.2)} {int(H*.45)} 600'); time.sleep(1.5)
+        for _ in range(4):
+            if see('Senda al atardecer'): break
+            sh(f'input swipe {int(W*.8)} {int(H*.45)} {int(W*.35)} {int(H*.45)} 600'); time.sleep(1.5)
+        shot('temas_atardecer',True); tema('Senda al atardecer'); time.sleep(1); ok('elegir un tema lo apaga',(val('auto_theme'),val('icon_tint'))==('false','Sunset'),pref('senda_settings')); baja(); ok('vuelven las opciones de fondo',see('La del tema'),texts())
+        tap('La del tema'); tap('Continuar'); time.sleep(5)
+        for x in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
+            if see(x): tap(x); time.sleep(3); break
+        for x in ('Home screen','Pantalla principal','Pantalla de inicio'):
+            if see(x): tap(x); time.sleep(4); break
+        home(); time.sleep(3); shot('atardecer',True); arriba(); shot('atardecer_lista',True); home(); customize(); tap('Iconos'); time.sleep(1.5); shot('tintes',True)
     elif PARTE=='temas':
         sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
         for _ in range(3):

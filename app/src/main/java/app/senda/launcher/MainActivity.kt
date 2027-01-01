@@ -2,6 +2,7 @@ package app.senda.launcher
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.senda.launcher.ui.AutoBackground
 import app.senda.launcher.ui.LauncherScreen
 import app.senda.launcher.ui.LauncherViewModel
 import app.senda.launcher.ui.SendaTheme
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         applyRotation(viewModel.settings.value.rotate)
+        viewModel.followDarkMode()
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             LaunchedEffect(settings.rotate) { applyRotation(settings.rotate) }
@@ -35,6 +38,7 @@ class MainActivity : ComponentActivity() {
                 SimpleLauncher(viewModel, settings)
             } else {
                 SendaTheme(settings) {
+                    if (settings.autoTheme) AutoBackground(settings.autoDark)
                     LauncherScreen(viewModel)
                 }
             }
@@ -45,6 +49,11 @@ class MainActivity : ComponentActivity() {
     private fun applyRotation(rotate: Boolean) {
         requestedOrientation =
             if (rotate) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        viewModel.followDarkMode()
     }
 
     override fun onStart() {
@@ -67,6 +76,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.followDarkMode()
         viewModel.refreshSystemState()
     }
 

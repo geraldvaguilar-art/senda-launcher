@@ -5,6 +5,8 @@ import android.app.WallpaperManager
 import android.graphics.Typeface
 import android.os.Build
 import android.content.Intent
+import android.content.pm.ShortcutInfo
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
@@ -18,6 +20,7 @@ import app.senda.launcher.data.AppEditsStore
 import app.senda.launcher.data.AppIcons
 import app.senda.launcher.data.AppInfo
 import app.senda.launcher.data.AppRepository
+import app.senda.launcher.data.AppShortcut
 import app.senda.launcher.data.Backup
 import app.senda.launcher.data.CalendarEvent
 import app.senda.launcher.data.CalendarReader
@@ -29,7 +32,9 @@ import app.senda.launcher.data.IconPackInfo
 import app.senda.launcher.notifications.MediaInfo
 import app.senda.launcher.notifications.MediaWatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
 import app.senda.launcher.data.Settings
@@ -67,6 +72,39 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     val settings: StateFlow<Settings> = settingsStore.settings
     fun updateSettings(transform: (Settings) -> Settings) = settingsStore.update(transform)
+
+    /** Choosing a theme by hand turns the automatic one off. */
+    fun applyTheme(preset: ThemePreset) {
+        settingsStore.forgetLook()
+        settingsStore.update { preset.applyTo(it).copy(autoTheme = false) }
+    }
+
+    /** Turning it off brings back the look there was before. */
+    fun setAutoTheme(on: Boolean) {
+        if (on == settings.value.autoTheme) return
+        if (on) {
+            settingsStore.rememberLook()
+            val dark = phoneIsDark()
+            settingsStore.update { autoPreset(dark).applyTo(it).copy(autoTheme = true, autoDark = dark) }
+        } else if (!settingsStore.restoreLook()) {
+            // Nothing kept, as after restoring a backup. Light text can be read on most wallpapers.
+            applyTheme(SendaPreset)
+        }
+    }
+
+    /** Changes between the light and the night theme when the phone does. */
+    fun followDarkMode() {
+        val dark = phoneIsDark()
+        if (settings.value.autoTheme && settings.value.autoDark != dark) {
+            settingsStore.update {
+                val untouched = autoPreset(!dark).applyTo(it) == it
+                (if (untouched) autoPreset(dark).applyTo(it) else autoPreset(dark).applyColors(it)).copy(autoDark = dark)
+            }
+        }
+    }
+
+    private fun phoneIsDark() =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /** Every app, with the names and icons chosen by the user; [apps] leaves out the hidden ones. */
     val allApps: StateFlow<List<AppInfo>> = combine(repository.apps, editsStore.edits) { apps, edits ->
@@ -244,6 +282,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** What an app offers to do directly, such as a new tab. Never makes the person wait. */
+    suspend fun shortcuts(app: AppInfo): List<AppShortcut> {
+        val reading = viewModelScope.async(Dispatchers.IO) { repository.shortcuts(app) }
+        return withTimeoutOrNull(300) { reading.await() }.orEmpty()
+    }
+
+    fun openShortcut(app: AppInfo, shortcut: ShortcutInfo) {
+        runCatching {
+            repository.openShortcut(shortcut)
+            usageStore.recordLaunch(app.key)
+        }.onFailure { Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+    }
+
     fun openNotification(app: AppInfo, notification: AppNotification) {
         if (NotificationStore.open(context, notification)) usageStore.recordLaunch(app.key) else launch(app)
     }
@@ -307,7 +358,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 }
                 out.toByteArray()
             }
-            backup.restore(bytes.decodeToString())
+            backup.restore(bytes.decodeToString()).also { followDarkMode() }
         }.getOrDefault(false)
     }
 

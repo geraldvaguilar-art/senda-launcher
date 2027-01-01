@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -12,16 +13,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
 import app.senda.launcher.data.AppInfo
+import app.senda.launcher.data.AppShortcut
 import app.senda.launcher.data.LabelWeight
 import app.senda.launcher.notifications.AppNotification
+import kotlinx.coroutines.launch
 
 /** Where a row is shown: favorites get reorder actions, the A–Z list gets "pin". */
 sealed interface RowPlace {
@@ -60,6 +66,8 @@ fun AppRow(
     val settings = LocalSettings.current
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
+    var shortcuts by remember { mutableStateOf(emptyList<AppShortcut>()) }
+    val scope = rememberCoroutineScope()
 
     Box(modifier) {
         Row(
@@ -70,7 +78,11 @@ fun AppRow(
                     onClick = { viewModel.launch(app) },
                     onLongClick = {
                         haptics?.click()
-                        menuOpen = true
+                        // Read before opening: items that appear later would move the ones under the finger.
+                        scope.launch {
+                            shortcuts = viewModel.shortcuts(app)
+                            menuOpen = true
+                        }
                     },
                 )
                 .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -100,6 +112,19 @@ fun AppRow(
         }
 
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            shortcuts.forEach { shortcut ->
+                DropdownMenuItem(
+                    text = { Text(shortcut.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingIcon = {
+                        if (shortcut.icon != null) Image(shortcut.icon, null, Modifier.size(28.dp))
+                    },
+                    onClick = {
+                        menuOpen = false
+                        viewModel.openShortcut(app, shortcut.info)
+                    },
+                )
+            }
+            if (shortcuts.isNotEmpty()) HorizontalDivider()
             val actions = buildList<Pair<Int, () -> Unit>> {
                 when (place) {
                     is RowPlace.Favorite -> {

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: musica}, {api: 30, parte: musica}, {api: 35, parte: uso}, {api: 35, parte: copia}]
+        include: [{api: 35, parte: musica}, {api: 30, parte: musica}, {api: 35, parte: temas}, {api: 30, parte: temas}, {api: 35, parte: uso}, {api: 35, parte: copia}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }

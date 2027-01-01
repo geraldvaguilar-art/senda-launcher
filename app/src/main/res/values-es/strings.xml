@@ -258,4 +258,9 @@
     <string name="media_pause">Pausar</string>
     <string name="media_play">Reproducir</string>
     <string name="simple_icons_home">Como tu inicio normal</string>
+    <string name="theme_senda_night">Senda nocturna</string>
+    <string name="theme_senda_coast">Senda costera</string>
+    <string name="icon_tint_forest">Verde</string>
+    <string name="icon_tint_night">Azul noche</string>
+    <string name="icon_tint_coast">Azul mar</string>
 </resources>

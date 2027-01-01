@@ -67,7 +67,7 @@ def first():
 def center(t):
     a,b,c,d=box(find(t)); return (a+c)//2,(b+d)//2
 
-EN.update({'Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
+EN.update({'Senda nocturna':'Senda night','Senda costera':'Senda coast','Azul noche':'Night blue','Azul mar':'Sea blue','Verde':'Green','Originales':'Original','Dibujos de línea a color':'Colored line drawings','Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
 def ok(m,c,extra=''): print('CHECK','BIEN' if c else 'MAL',m,extra if not c else '',flush=True)
 def see(t,exact=True): return find(t,exact) is not None
 def pref(f): return sh(f'sh /data/local/tmp/como {P} cat shared_prefs/{f}.xml')
@@ -126,6 +126,25 @@ try:
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
+    elif PARTE=='temas':
+        sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        for n,t,tinte in (('noche','Senda nocturna','Night'),('costa','Senda costera','Coast')):
+            customize(); tap('Temas'); time.sleep(1.5)
+            for _ in range(3):
+                if see(t): break
+                sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.35)} {int(H*.6)} 600'); time.sleep(1.5)
+            shot('temas_'+n,True); tema(t); time.sleep(1)
+            for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
+            tap('La del tema'); tap('Continuar'); time.sleep(5); ok(n+': abre el sistema',P+'/' not in top(),top())
+            for x in ('Set wallpaper','Fijar fondo de pantalla','Establecer fondo de pantalla','Definir fondo de pantalla','Usar como fondo de pantalla'):
+                if see(x): tap(x); time.sleep(3); break
+            for x in ('Home screen','Pantalla principal','Pantalla de inicio'):
+                if see(x): tap(x); time.sleep(4); break
+            home(); time.sleep(3); shot('inicio_'+n,True); ok(n+': tinte guardado',f'name="icon_tint">{tinte}<' in pref('senda_settings'),pref('senda_settings'))
+            arriba(); shot('lista_'+n,True); sh(f'am force-stop {P}'); home(); time.sleep(4); ok(n+': sigue tras reiniciar',f'name="icon_tint">{tinte}<' in pref('senda_settings'))
+        customize(); tap('Iconos'); time.sleep(1.5); ok('chips de color',see('Azul noche') and see('Azul mar') and see('Verde'),texts()); shot('iconos_tinte',True); tap('Verde'); time.sleep(1); ok('verde guardado','name="icon_tint">Forest<' in pref('senda_settings')); home()
     elif PARTE=='musica':
         import os
         D='/tmp/mus'; h=os.environ['ANDROID_HOME']

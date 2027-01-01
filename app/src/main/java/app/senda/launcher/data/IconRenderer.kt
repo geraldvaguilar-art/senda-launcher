@@ -39,7 +39,7 @@ object IconRenderer {
 
     fun render(icon: Drawable, size: Int, style: IconStyle, look: IconLook, colors: Colors, drawings: Drawings): Bitmap = when (style) {
         IconStyle.Line -> line(icon, size, look, colors, drawings)
-        IconStyle.Senda -> senda(icon, size, colors.text, drawings)
+        IconStyle.Senda -> senda(icon, size, look.tint, colors.text, drawings)
         IconStyle.Outline -> outline(icon, size, look, colors.text, drawings)
         IconStyle.Grayscale -> grayscale(icon, size)
         IconStyle.Dot -> dot(size, colors.accent)
@@ -72,24 +72,21 @@ object IconRenderer {
 
     // ---- Senda style ----
 
-    private const val PINE = 0xFF0F3833.toInt()
-    private const val CREAM = 0xFFF5EFE2.toInt()
-    private const val ORANGE = 0xFFF59C62.toInt()
 
     /**
      * Senda's own drawings: cream with an orange detail. The other apps get the drawing of their own icon
      * in cream, or their initial when it gives nothing clear, always with an orange dot.
      */
-    private fun senda(icon: Drawable, size: Int, text: Int, drawings: Drawings): Bitmap {
+    private fun senda(icon: Drawable, size: Int, tint: SendaTint, text: Int, drawings: Drawings): Bitmap {
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
         canvas.scale(size / 48f, size / 48f)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = PINE
+        paint.color = tint.circle
         canvas.drawCircle(24f, 24f, 24f, paint)
-        // Light text means a dark wallpaper, where the green circle needs an edge.
+        // Light text means a dark wallpaper, where the dark circle needs an edge.
         if (Color.red(text) + Color.green(text) + Color.blue(text) > 3 * 128) {
-            paint.color = translucent(CREAM, 0.28f)
+            paint.color = translucent(tint.line, 0.28f)
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 1.2f
             canvas.drawCircle(24f, 24f, 23.4f, paint)
@@ -99,7 +96,7 @@ object IconRenderer {
             val eyes = mutableListOf<Hole>()
             glyphMask(icon, size)?.let { crisp(if (icon is AdaptiveIconDrawable) inCircle(it) else it, eyes) }?.takeIf { isDrawing(it) && !isBusy(it, 3.8f) }?.let {
                 canvas.setMatrix(null)
-                sendaOwn(canvas, it, size, eyes)
+                sendaOwn(canvas, it, size, eyes, tint)
                 return out
             }
             paint.style = Paint.Style.FILL
@@ -109,9 +106,9 @@ object IconRenderer {
             val width = paint.measureText(drawings.letter)
             if (width > 19f) paint.textSize = 22f * 19f / width
             val half = paint.measureText(drawings.letter) / 2
-            paint.color = CREAM
+            paint.color = tint.line
             canvas.drawText(drawings.letter, 21.8f - half, 24f + 8f * paint.textSize / 22f, paint)
-            paint.color = ORANGE
+            paint.color = tint.detail
             canvas.drawCircle(21.8f + half + 4f, 24f + 8f * paint.textSize / 22f - 2.2f, 2.3f, paint)
             return out
         }
@@ -126,14 +123,14 @@ object IconRenderer {
         }
         if (drawings.known == "settings") {
             paint.strokeWidth = 4f
-            lines(SendaGlyphs.GEAR_TEETH, CREAM)
+            lines(SendaGlyphs.GEAR_TEETH, tint.line)
         }
         paint.strokeWidth = 2.3f
         paint.strokeCap = Paint.Cap.ROUND
-        lines(glyph.line, CREAM)
-        lines(glyph.accent, ORANGE)
+        lines(glyph.line, tint.line)
+        lines(glyph.accent, tint.detail)
         paint.style = Paint.Style.FILL
-        lines(glyph.fill, ORANGE)
+        lines(glyph.fill, tint.detail)
         return out
     }
 
@@ -142,7 +139,7 @@ object IconRenderer {
      * reduced to their contour and the rest stays solid. The dot sits in the lower right corner.
      * Shapes with [eyes] also stay solid, because without them a face is only a stain.
      */
-    private fun sendaOwn(canvas: Canvas, mask: Bitmap, size: Int, eyes: List<Hole>) {
+    private fun sendaOwn(canvas: Canvas, mask: Bitmap, size: Int, eyes: List<Hole>, tint: SendaTint) {
         val box = bounds(mask) ?: return
         val stroke = size * 0.05f
         val target = size * 0.53f
@@ -195,10 +192,10 @@ object IconRenderer {
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
         onLayer.drawCircle(x, y, dot * 1.75f, paint)
         paint.xfermode = null
-        paint.colorFilter = PorterDuffColorFilter(CREAM, PorterDuff.Mode.SRC_IN)
+        paint.colorFilter = PorterDuffColorFilter(tint.line, PorterDuff.Mode.SRC_IN)
         canvas.drawBitmap(layer, 0f, 0f, paint)
         paint.colorFilter = null
-        paint.color = ORANGE
+        paint.color = tint.detail
         canvas.drawCircle(x, y, dot, paint)
     }
 

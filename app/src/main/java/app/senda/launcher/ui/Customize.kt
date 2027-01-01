@@ -92,6 +92,7 @@ import app.senda.launcher.data.IconShade
 import app.senda.launcher.data.IconStyle
 import app.senda.launcher.data.IconWeight
 import app.senda.launcher.data.LabelWeight
+import app.senda.launcher.data.SendaTint
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.StandardAccents
 import app.senda.launcher.data.TextColorChoice
@@ -646,7 +647,7 @@ private fun IconSheet(settings: Settings, viewModel: LauncherViewModel) {
                 }) {
                     IconPreview(sample, style, null, viewModel)
                 }
-                if (settings.iconStyle == style && (style == IconStyle.Line || style == IconStyle.Outline)) {
+                if (settings.iconStyle == style && (style == IconStyle.Line || style == IconStyle.Outline || style == IconStyle.Senda)) {
                     IconLookOptions(style, settings.iconLook) { look -> viewModel.updateSettings { it.copy(iconLook = look) } }
                 }
             }
@@ -703,10 +704,22 @@ private fun IconStrip(settings: Settings, viewModel: LauncherViewModel) {
     }
 }
 
-/** What can be changed in the two line styles. */
+/** What can be changed in the drawn styles. */
 @Composable
 private fun IconLookOptions(style: IconStyle, look: IconLook, onChange: (IconLook) -> Unit) {
     Column(Modifier.padding(start = 12.dp, bottom = 8.dp)) {
+        if (style == IconStyle.Senda) {
+            ClockChips(
+                stringResource(R.string.icon_color),
+                listOf(
+                    SendaTint.Forest to R.string.icon_tint_forest,
+                    SendaTint.Night to R.string.icon_tint_night,
+                    SendaTint.Coast to R.string.icon_tint_coast,
+                ),
+                look.tint,
+            ) { onChange(look.copy(tint = it)) }
+            return@Column
+        }
         if (style == IconStyle.Line) {
             ClockChips(
                 stringResource(R.string.icon_color),

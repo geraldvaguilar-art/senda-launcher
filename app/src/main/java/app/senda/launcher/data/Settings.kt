@@ -79,7 +79,7 @@ enum class TextColorChoice {
 /**
  * Default: the app's own icon. Line: outline drawing on a circle in the app's colour. Themed: glyph on a tinted circle. Inverted: dark glyph on an accent
  * circle. Outline: outline drawing in the text colour, without a circle. Glyph: only the glyph in the text colour. Squircle: glyph on a tinted rounded square.
- * Senda: cream drawing with an orange detail on a green circle. Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
+ * Senda: light drawing with one detail in another colour on a dark circle. Grayscale: the original icon without colour. Dot: a small accent dot instead of an icon.
  */
 enum class IconStyle { Default, Senda, Line, Outline, Themed, Inverted, Glyph, Squircle, Grayscale, Dot, Pack, None }
 
@@ -90,12 +90,20 @@ enum class IconShade { Light, Vivid, Dark }
 
 enum class IconWeight { Thin, Normal, Bold }
 
-/** The options of the two line styles. Color and shade are for Line, filled is for Outline. */
+/** The colours of the Senda style: one set for each of Senda's own themes. */
+enum class SendaTint(val circle: Int, val line: Int, val detail: Int) {
+    Forest(0xFF0F3833.toInt(), 0xFFF5EFE2.toInt(), 0xFFF59C62.toInt()),
+    Night(0xFF18233F.toInt(), 0xFFEEF0F8.toInt(), 0xFFA9BBF5.toInt()),
+    Coast(0xFF0C3247.toInt(), 0xFFFFFFFF.toInt(), 0xFFFFD27A.toInt()),
+}
+
+/** The options of the drawn styles. Color and shade are for Line, filled is for Outline and tint is for Senda. */
 data class IconLook(
     val color: IconColor = IconColor.App,
     val shade: IconShade = IconShade.Vivid,
     val weight: IconWeight = IconWeight.Normal,
     val filled: Boolean = false,
+    val tint: SendaTint = SendaTint.Forest,
 )
 
 enum class LabelWeight { Light, Normal, Medium, Bold }
@@ -156,6 +164,7 @@ class SettingsStore(context: Context) {
                 shade = enumPref("icon_shade", d.iconLook.shade),
                 weight = enumPref("icon_weight", d.iconLook.weight),
                 filled = prefs.getBoolean("icon_filled", d.iconLook.filled),
+                tint = enumPref("icon_tint", d.iconLook.tint),
             ),
             iconPack = prefs.getString("icon_pack", null),
             iconScale = prefs.getFloat("icon_scale", d.iconScale),
@@ -219,6 +228,7 @@ class SettingsStore(context: Context) {
             .putString("icon_shade", s.iconLook.shade.name)
             .putString("icon_weight", s.iconLook.weight.name)
             .putBoolean("icon_filled", s.iconLook.filled)
+            .putString("icon_tint", s.iconLook.tint.name)
             .putString("icon_pack", s.iconPack)
             .putFloat("icon_scale", s.iconScale)
             .putString("label_weight", s.labelWeight.name)

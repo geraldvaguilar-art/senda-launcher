@@ -64,7 +64,7 @@ object NotificationStore {
 internal fun Notification.isMediaPlayer(): Boolean =
     category == Notification.CATEGORY_TRANSPORT ||
         extras.containsKey(Notification.EXTRA_MEDIA_SESSION) ||
-        extras.getString(Notification.EXTRA_TEMPLATE) in MEDIA_TEMPLATES
+        extras.getString(Notification.EXTRA_TEMPLATE).orEmpty() in MEDIA_TEMPLATES
 
 private val MEDIA_TEMPLATES = setOf(
     Notification.MediaStyle::class.java.name,

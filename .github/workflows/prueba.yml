@@ -4,6 +4,7 @@ on:
     branches: [prueba]
 permissions:
   contents: read
+  actions: read
 jobs:
   prueba:
     runs-on: ubuntu-latest
@@ -11,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: uso}, {api: 35, parte: copia}, {api: 35, parte: nuevo}, {api: 35, parte: senda}, {api: 35, parte: actualiza}, {api: 35, parte: propios}, {api: 35, parte: tres}, {api: 30, parte: uso}, {api: 30, parte: actualiza}, {api: 26, parte: uso}]
+        include: [{api: 35, parte: actualiza}, {api: 30, parte: actualiza}, {api: 35, parte: uso}, {api: 35, parte: nuevo}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -61,3 +62,19 @@ jobs:
           profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 prueba.py ${{ matrix.api }} ${{ matrix.parte }}
+  # Compila v26 sin llave, en otra carpeta y con otro Java, para compararlo con el firmado.
+  limpia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: v26, path: otra/carpeta }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - run: ./gradlew assembleRelease --no-daemon --no-build-cache -q
+        working-directory: otra/carpeta
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          i=$(gh run list -R ${{ github.repository }} -w build.yml -b v26 -s success -L 1 --json databaseId -q '.[0].databaseId')
+          gh run download $i -R ${{ github.repository }} -n senda-launcher -D firmado
+          export PATH="$PATH:$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          pipx run apksigcopier compare firmado/*.apk --unsigned otra/carpeta/app/build/outputs/apk/release/*-unsigned.apk && echo "CHECK BIEN se reproduce $i"

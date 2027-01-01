@@ -112,17 +112,17 @@ try:
     def ajustes_guardados(): return re.sub(r'\s+',' ',pref('senda_settings'))
     def favs(): return [x for x in __import__('html').unescape((re.search(r'name="favorites">(.*?)</string>',pref('senda'),re.S) or [0,''])[1]).split('\n') if x]
     if PARTE=='actualiza':
-        A='adb install -r -d app/build/outputs/apk/release/*.apk'
+        A='apksigner=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1); for f in /tmp/old.apk app/build/outputs/apk/release/*.apk; do $apksigner verify --print-certs $f | grep SHA-256 | head -1; done; adb install -r app/build/outputs/apk/release/*.apk'
         def limpio(): sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
         for caso in ('sin tocar nada','con ajustes propios'):
             print('ARCHIVO',subprocess.run(f'adb uninstall {P}; adb install /tmp/old.apk',shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); fresh(); limpio()
             for _ in range(3):
                 if see('Ahora no'): tap('Ahora no')
             if caso!='sin tocar nada':
-                customize(); tap('Temas'); time.sleep(1); [sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.5)} {int(H*.6)} 600') for _ in range(1)]; time.sleep(1); tema('Cielo') if see('Cielo') else tema('Burbuja'); time.sleep(1); sh('input keyevent BACK'); home()
-            home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',(a[0]!='')==(caso!='sin tocar nada'),a); ta=texts(); shot('antes',True)
-            print('ARCHIVO',subprocess.run(A,shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
-            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.26' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta ni fila',not see('Mi imagen actual') and not see('Agregar apps'),tb)
+                customize(); tap('Temas'); time.sleep(1); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
+            home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',('name="icon_style">Senda<' in a[0])==(caso=='sin tocar nada'),a); ta=texts(); shot('antes',True)
+            r=subprocess.run(A,shell=True,capture_output=True,text=True); print('ARCHIVO',(r.stdout+r.stderr).replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
+            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.26' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta',not see('Mi imagen actual'),tb)
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')

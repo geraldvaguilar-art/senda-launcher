@@ -68,6 +68,12 @@ Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. 
 
 En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
+Acordado con el dueño para la 1.0.27 (no empezar hasta publicar la 1.0.26):
+
+- Tema «Senda al atardecer». Cielo #2B1230 a #D9694A, sol #FFD9A0, colinas #8E3B4A, #6E2C43, #4F1F38 y #35152B, texto #FFF1E0, acento #FFB877, círculo de los iconos #3A1730. Mismo dibujo de fondo que los otros temas Senda.
+- Accesos directos de cada app en el menú que sale al mantenerla presionada (`LauncherApps`, sin permisos nuevos).
+- Cambio automático entre Senda clara y nocturna según el modo oscuro del teléfono, opcional. El fondo no cambia solo: Android pide confirmarlo.
+
 Sin hacer:
 
 - Antes de usar `targetSdk` 37: límite de memoria de los widgets, sin bloqueo de giro en tablets y revisar `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`.
@@ -82,4 +88,4 @@ Por comprobar en un teléfono:
 - Modo sencillo con TalkBack.
 - Que los iconos con rayitas en el borde salgan limpios y centrados en los estilos temáticos.
 
-Ideas sin fecha: tema «Senda al atardecer» (morado y naranja; ya hay muestra y al dueño le gustó), accesos directos al mantener presionada una app, más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.
+Ideas sin fecha: más dibujos para iconos, portugués, botón de donaciones. Quita de esta lista lo que ya esté hecho.

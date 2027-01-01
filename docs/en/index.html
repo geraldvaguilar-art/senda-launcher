@@ -24,7 +24,7 @@
 <body>
 <header class="portada">
 <svg class="olas" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true"><path fill="#1f5a4e" d="M0 90C260 20 420 260 700 270S1180 60 1440 130V600H0Z"/><path fill="#164238" d="M0 220C220 170 430 420 760 400S1200 220 1440 290V600H0Z"/><path fill="#0c2b26" d="M0 380C300 300 520 520 820 520S1240 400 1440 430V600H0Z"/></svg>
-<nav><a class="marca" href="./"><img src="../img/icono.png" alt="" width="36" height="36">Senda Launcher</a><a href="#relojes">Clocks</a><a href="#sencillo">Simple mode</a><a href="#privacidad">Privacy</a><a href="#instalar">Install</a><a href="../" lang="es" hreflang="es">Español</a></nav>
+<nav><a class="marca notranslate" translate="no" href="./"><img src="../img/icono.png" alt="" width="36" height="36">Senda Launcher</a><a href="#relojes">Clocks</a><a href="#sencillo">Simple mode</a><a href="#privacidad">Privacy</a><a href="#instalar">Install</a><a href="../" lang="es" hreflang="es">Español</a></nav>
 <div class="dentro">
 <div class="texto"><h1>Senda Launcher puts your apps in a list</h1><p>It is an Android home screen made for one-handed use. Your favorites sit at the bottom, where your thumb reaches, and the rest are one swipe away.</p>
 <div class="botones"><a class="boton descarga" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/download/v1.0.27/senda-launcher-1.0.27-release.apk">Download Senda</a><a class="boton otro" href="https://github.com/geraldvaguilar-art/senda-launcher">View the code</a></div>
@@ -43,11 +43,11 @@
 </div></section>
 <section class="banda versiones" id="versiones"><div class="dentro">
 <h2>The same path in a different light</h2><p>The Senda theme also comes in night, coast and sunset versions, each with its own wallpaper and icons. Turn on “Light by day, dark by night” and Senda switches from the light version to the night one on its own.</p>
-<div class="trio"><figure><div class="telefono"><img src="../img/nocturna-en.webp" width="720" height="1560" loading="lazy" alt="Senda night theme: almost black, with a moon, stars and light blue details"></div><figcaption>Senda night</figcaption></figure><figure><div class="telefono"><img src="../img/costera-en.webp" width="720" height="1560" loading="lazy" alt="Senda coast theme: blue, with the sea behind and yellow details"></div><figcaption>Senda coast</figcaption></figure><figure><div class="telefono"><img src="../img/atardecer-en.webp" width="720" height="1560" loading="lazy" alt="Senda sunset theme: a purple and pink sky with orange details"></div><figcaption>Senda sunset</figcaption></figure></div>
+<div class="trio"><figure><div class="telefono"><img src="../img/nocturna-en.webp" width="720" height="1560" loading="lazy" alt="Senda night theme: almost black, with a moon, stars and light blue details"></div><figcaption class="notranslate" translate="no">Senda night</figcaption></figure><figure><div class="telefono"><img src="../img/costera-en.webp" width="720" height="1560" loading="lazy" alt="Senda coast theme: blue, with the sea behind and yellow details"></div><figcaption class="notranslate" translate="no">Senda coast</figcaption></figure><figure><div class="telefono"><img src="../img/atardecer-en.webp" width="720" height="1560" loading="lazy" alt="Senda sunset theme: a purple and pink sky with orange details"></div><figcaption class="notranslate" translate="no">Senda sunset</figcaption></figure></div>
 </div></section>
 <section class="banda relojes" id="relojes"><div class="dentro">
 <h2>Choose from 37 clocks</h2><p>Here are eight of them, showing your local time. There are also 26 ready-made themes and more than twenty fonts, or you can use your own.</p>
-<div class="horas" aria-hidden="true"><span style="font-family:modak">10:24</span><span style="font-family:bebas">10:24</span><span style="font-family:poiret">10:24</span><span style="font-family:shrikhand">10:24</span><span style="font-family:bungee">10:24</span><span style="font-family:caveat">10:24</span><span style="font-family:pixelify">10:24</span><span style="font-family:fredoka">10:24</span></div>
+<div class="horas notranslate" translate="no" aria-hidden="true"><span style="font-family:modak">10:24</span><span style="font-family:bebas">10:24</span><span style="font-family:poiret">10:24</span><span style="font-family:shrikhand">10:24</span><span style="font-family:bungee">10:24</span><span style="font-family:caveat">10:24</span><span style="font-family:pixelify">10:24</span><span style="font-family:fredoka">10:24</span></div>
 </div></section>
 <section class="banda iconos"><div class="dentro">
 <h2>More icon styles</h2><p>The first row is the one in the Senda theme. There are also line drawings for every app, and you choose the color, the shade and the line width. If you like them as they are, keep the originals or use an icon pack made for Nova or ADW.</p>
@@ -79,7 +79,7 @@
   const horas = document.querySelectorAll('.horas span');
   const poner = () => {
     const d = new Date(), h = String(d.getHours()).padStart(2, '0'), m = String(d.getMinutes()).padStart(2, '0');
-    horas.forEach((s, i) => { s.textContent = i ? h + ':' + m : h + m; });
+    horas.forEach((s, i) => { const t = i ? h + ':' + m : h + m; if (s.textContent !== t) s.textContent = t; });
   };
   poner();
   setInterval(poner, 1000);

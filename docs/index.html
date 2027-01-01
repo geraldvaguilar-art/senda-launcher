@@ -24,7 +24,7 @@
 <body>
 <header class="portada">
 <svg class="olas" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true"><path fill="#1f5a4e" d="M0 90C260 20 420 260 700 270S1180 60 1440 130V600H0Z"/><path fill="#164238" d="M0 220C220 170 430 420 760 400S1200 220 1440 290V600H0Z"/><path fill="#0c2b26" d="M0 380C300 300 520 520 820 520S1240 400 1440 430V600H0Z"/></svg>
-<nav><a class="marca" href="./"><img src="img/icono.png" alt="" width="36" height="36">Senda Launcher</a><a href="#relojes">Relojes</a><a href="#sencillo">Modo sencillo</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a><a href="en/" lang="en" hreflang="en">English</a></nav>
+<nav><a class="marca notranslate" translate="no" href="./"><img src="img/icono.png" alt="" width="36" height="36">Senda Launcher</a><a href="#relojes">Relojes</a><a href="#sencillo">Modo sencillo</a><a href="#privacidad">Privacidad</a><a href="#instalar">Instalar</a><a href="en/" lang="en" hreflang="en">English</a></nav>
 <div class="dentro">
 <div class="texto"><h1>Senda Launcher pone tus apps en una lista</h1><p>Es una pantalla de inicio para Android hecha para usarse con una sola mano. Tus favoritas quedan abajo, donde llega el pulgar, y las demás están a un deslizamiento.</p>
 <div class="botones"><a class="boton descarga" href="https://github.com/geraldvaguilar-art/senda-launcher/releases/download/v1.0.27/senda-launcher-1.0.27-release.apk">Descargar Senda</a><a class="boton otro" href="https://github.com/geraldvaguilar-art/senda-launcher">Ver el código</a></div>
@@ -43,11 +43,11 @@
 </div></section>
 <section class="banda versiones" id="versiones"><div class="dentro">
 <h2>El mismo sendero, con otra luz</h2><p>El tema Senda también viene en nocturno, costero y al atardecer, cada uno con su fondo y sus iconos. Y si activas «Claro de día y oscuro de noche», Senda cambia sola de la versión clara a la nocturna.</p>
-<div class="trio"><figure><div class="telefono"><img src="img/nocturna-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda nocturna: casi negro, con luna, estrellas y detalles en azul claro"></div><figcaption>Senda nocturna</figcaption></figure><figure><div class="telefono"><img src="img/costera-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda costera: azul, con el mar al fondo y detalles en amarillo"></div><figcaption>Senda costera</figcaption></figure><figure><div class="telefono"><img src="img/atardecer-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda al atardecer: cielo morado y rosa con detalles en naranja"></div><figcaption>Senda al atardecer</figcaption></figure></div>
+<div class="trio"><figure><div class="telefono"><img src="img/nocturna-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda nocturna: casi negro, con luna, estrellas y detalles en azul claro"></div><figcaption class="notranslate" translate="no">Senda nocturna</figcaption></figure><figure><div class="telefono"><img src="img/costera-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda costera: azul, con el mar al fondo y detalles en amarillo"></div><figcaption class="notranslate" translate="no">Senda costera</figcaption></figure><figure><div class="telefono"><img src="img/atardecer-es.webp" width="720" height="1560" loading="lazy" alt="Tema Senda al atardecer: cielo morado y rosa con detalles en naranja"></div><figcaption class="notranslate" translate="no">Senda al atardecer</figcaption></figure></div>
 </div></section>
 <section class="banda relojes" id="relojes"><div class="dentro">
 <h2>Elige entre 37 relojes</h2><p>Estos son ocho de ellos, con la hora de tu teléfono o computadora. También hay 26 temas listos y más de veinte tipografías, o puedes usar la tuya.</p>
-<div class="horas" aria-hidden="true"><span style="font-family:modak">10:24</span><span style="font-family:bebas">10:24</span><span style="font-family:poiret">10:24</span><span style="font-family:shrikhand">10:24</span><span style="font-family:bungee">10:24</span><span style="font-family:caveat">10:24</span><span style="font-family:pixelify">10:24</span><span style="font-family:fredoka">10:24</span></div>
+<div class="horas notranslate" translate="no" aria-hidden="true"><span style="font-family:modak">10:24</span><span style="font-family:bebas">10:24</span><span style="font-family:poiret">10:24</span><span style="font-family:shrikhand">10:24</span><span style="font-family:bungee">10:24</span><span style="font-family:caveat">10:24</span><span style="font-family:pixelify">10:24</span><span style="font-family:fredoka">10:24</span></div>
 </div></section>
 <section class="banda iconos"><div class="dentro">
 <h2>Más estilos de iconos</h2><p>Los de la primera fila son los del tema Senda. También hay dibujos de línea para cada app, y tú eliges el color, el tono y el grosor. Si los prefieres como vienen, puedes dejar los originales o usar un paquete de iconos hecho para Nova o ADW.</p>
@@ -79,7 +79,7 @@
   const horas = document.querySelectorAll('.horas span');
   const poner = () => {
     const d = new Date(), h = String(d.getHours()).padStart(2, '0'), m = String(d.getMinutes()).padStart(2, '0');
-    horas.forEach((s, i) => { s.textContent = i ? h + ':' + m : h + m; });
+    horas.forEach((s, i) => { const t = i ? h + ':' + m : h + m; if (s.textContent !== t) s.textContent = t; });
   };
   poner();
   setInterval(poner, 1000);

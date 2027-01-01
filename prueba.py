@@ -152,7 +152,15 @@ try:
             for _ in range(3): sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.5)} 300'); time.sleep(.5)
         customize(); tap('Iconos'); time.sleep(1.5); tap('Dibujos de línea a color'); time.sleep(1); home(); antes={k:val(k) for k in ('icon_style','accent_argb','text_color','dimming','clock_style','icon_tint','label_weight')}
         fondo=sh('dumpsys wallpaper | grep -m3 -i -E "mName|mCropHint|name="')
-        abre_temas(); shot('temas',True); ok('está el interruptor',see('Claro de día y oscuro de noche'),texts()); tap('Claro de día y oscuro de noche'); time.sleep(2); shot('temas_auto',True); ok('sin opciones de fondo',not see('La del tema'),texts()); home(); time.sleep(1); shot('dia',True); ok('de día: clara',(val('auto_theme'),val('auto_dark'),val('text_color'))==('true','false','Green'),pref('senda_settings')); arriba(); shot('dia_lista',True); home()
+        abre_temas(); shot('temas',True); ok('está el interruptor',see('Claro de día y oscuro de noche'),texts()); tap('Claro de día y oscuro de noche'); time.sleep(2); baja()
+        def hora(t):
+            d=t-time.gmtime().tm_hour; d=d+24 if d<-12 else d-24 if d>12 else d
+            sh(f"service call alarm 3 s16 Etc/GMT{'-' if d>=0 else '+'}{abs(d)}"); time.sleep(4); print('ARCHIVO hora',t,sh('date'),val('auto_dark'))
+        zona=sh('getprop persist.sys.timezone').strip()
+        sh('cmd uimode night yes'); time.sleep(2); hora(12); ok('por hora: clara a mediodía con el teléfono en oscuro',val('auto_dark')=='false'); shot('hora_dia',True)
+        hora(21); ok('por hora: oscura a las 21',val('auto_dark')=='true'); sh('cmd uimode night no'); time.sleep(2); ok('por hora: no sigue al teléfono',val('auto_dark')=='true'); home(); shot('hora_noche',True)
+        hora(6); ok('por hora: clara a las 6',val('auto_dark')=='false'); hora(18); ok('por hora: oscura a las 18',val('auto_dark')=='true'); sh(f'service call alarm 3 s16 {zona}'); time.sleep(3)
+        abre_temas(); baja(); tap('Por el modo oscuro del teléfono'); time.sleep(2); shot('temas_auto',True); ok('sin opciones de fondo',not see('La del tema'),texts()); home(); time.sleep(1); shot('dia',True); ok('de día: clara',(val('auto_theme'),val('auto_dark'),val('text_color'))==('true','false','Green'),pref('senda_settings')); arriba(); shot('dia_lista',True); home()
         sh('cmd uimode night yes'); time.sleep(3); shot('noche',True); ok('cambia con Senda abierta',(val('auto_dark'),val('text_color'),val('icon_tint'))==('true','White','Night'),pref('senda_settings')); ok('queda como tema completo',val('label_weight')=='Normal')
         arriba(); shot('noche_lista',True); home()
         sh('am start -a android.settings.SETTINGS'); time.sleep(3); sh('cmd uimode night no'); time.sleep(3); home(); time.sleep(1); shot('dia2'); ok('cambia estando en otra app',val('text_color')=='Green',val('text_color'))
@@ -191,6 +199,49 @@ try:
             home(); time.sleep(3); shot('inicio_'+cual,True); ok(cual+': tinte guardado',f'name="icon_tint">{tinte}<' in pref('senda_settings'),pref('senda_settings'))
             arriba(); shot('lista_'+cual,True); sh(f'am force-stop {P}'); home(); time.sleep(4); ok(cual+': sigue tras reiniciar',f'name="icon_tint">{tinte}<' in pref('senda_settings'))
         customize(); tap('Iconos'); time.sleep(1.5); ok('chips de color',see('Azul noche') and see('Azul mar') and see('Verde'),texts()); shot('iconos_tinte',True); tap('Verde'); time.sleep(1); ok('verde guardado','name="icon_tint">Forest<' in pref('senda_settings')); home()
+    elif PARTE=='recorrer':
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        def vivo(paso):
+            f=sh('logcat -d -b crash | grep -A12 "FATAL EXCEPTION"'); sh('logcat -c -b crash')
+            if P in f: ok('sin cierre en: '+paso,False,' | '.join(f.split('\n')[:14])[:1500])
+        vistos=set()
+        for hoja in ('Temas','Widgets','Reloj','Fuente','Color','Iconos'):
+            customize(); tap(hoja if int(API)>=33 else {'Temas':'Themes','Widgets':'Widgets','Reloj':'Clock','Fuente':'Font','Color':'Color','Iconos':'Icons'}[hoja]); time.sleep(1.5); vivo('abrir '+hoja)
+            for vuelta in range(3):
+                for e in [x for x in nodes() if x.get('clickable')=='true' or x.get('checkable')=='true']:
+                    a,b,c,d=box(e)
+                    if b<H*.2 or d>H*.95 or (hoja,a,b,vuelta) in vistos: continue
+                    vistos.add((hoja,a,b,vuelta)); sh(f'input tap {(a+c)//2} {(b+d)//2}'); time.sleep(.9); vivo(f'{hoja} {a},{b} vuelta {vuelta}')
+                    if P+'/' not in top(): sh('input keyevent BACK'); time.sleep(1); 
+                sh(f'input swipe {W//2} {int(H*.8)} {W//2} {int(H*.4)} 400'); time.sleep(1)
+            shot('hoja_'+hoja); home()
+        arriba(); hechas=set()
+        for _ in range(8):
+            for x in nodes():
+                t=x.get('text') or ''
+                if len(t)<2 or t in hechas: continue
+                hechas.add(t); a,b,c,d=box(x)
+                if b<H*.1 or d>H*.9: hechas.discard(t); continue
+                press((a+c)//2,(b+d)//2); time.sleep(.8); m=texts(); vivo('menú de '+t); print('ARCHIVO menú',t,m[:5]); sh('input keyevent BACK'); time.sleep(.6)
+                if not see(t): arriba()
+            sh(f'input swipe {W//3} {int(H*.8)} {W//3} {int(H*.35)} 900'); time.sleep(1)
+        ok('recorrido',True)
+    elif PARTE=='gesto':
+        for _ in range(3):
+            if see('Ahora no'): tap('Ahora no')
+        print('ARCHIVO gestos',sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural; settings get secure navigation_mode')); time.sleep(4); home(); time.sleep(2)
+        def caida():
+            f=sh('logcat -d -b crash'); sh('logcat -c -b crash'); i=f.find('FATAL EXCEPTION'); return f[i:i+3000] if i>=0 else ''
+        for caso,gesto in (('boton','input keyevent BACK'),('gesto corto',f'input swipe 2 {int(H*.45)} {int(W*.4)} {int(H*.45)} 120'),('gesto lento',f'input swipe 2 {int(H*.45)} {int(W*.55)} {int(H*.45)} 900'),('gesto derecho',f'input swipe {W-2} {int(H*.45)} {int(W*.5)} {int(H*.45)} 500'),('gesto sobre el menu',f'input swipe 2 {int(H*.3)} {int(W*.5)} {int(H*.3)} 300')):
+            for lugar in ('inicio','lista'):
+                home()
+                if lugar=='lista': arriba()
+                if not see('Chrome'): print('ARCHIVO sin Chrome',texts()); continue
+                x,y=center('Chrome'); press(x,y); time.sleep(1); m=texts(); ab=any(re.search('nicio|home',t,re.I) for t in m); 
+                if caso=='gesto lento' and lugar=='inicio': shot('menu',True)
+                sh(gesto); time.sleep(2); f=caida(); ok(f'{caso} en {lugar} (menú {ab})',not f,f)
+                if f: print('ARCHIVO PILA',f.replace('\n',' ~ ')[:3000]); time.sleep(3)
     elif PARTE=='musica':
         import os
         D='/tmp/mus'; sdk=os.environ['ANDROID_HOME']

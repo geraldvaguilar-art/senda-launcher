@@ -27,6 +27,7 @@ import java.io.File
 
 /** More than these would push the rest of the menu off the screen. */
 private const val MAX_SHORTCUTS = 4
+private const val SHORTCUT_ICON = 96
 
 class AppShortcut(val info: ShortcutInfo, val label: String, val icon: ImageBitmap?)
 
@@ -202,10 +203,17 @@ class AppRepository(private val context: Context, private val imageFile: (String
             .sortedWith(compareBy({ !it.isDeclaredInManifest }, { it.rank }))
             .take(MAX_SHORTCUTS)
             .map { info ->
-                val icon = runCatching { launcherApps.getShortcutIconDrawable(info, density)?.toBitmap(96, 96)?.asImageBitmap() }
+                val icon = runCatching { launcherApps.getShortcutIconDrawable(info, density)?.let(::shortcutIcon) }
                 AppShortcut(info, info.shortLabel.toString().trim(), icon.getOrNull())
             }
     }.getOrDefault(emptyList())
+
+    /** Drawn at its own size first: some have margins in fixed units, which leave a tiny drawing when it is made smaller. */
+    private fun shortcutIcon(icon: Drawable): ImageBitmap {
+        val width = icon.intrinsicWidth.coerceIn(SHORTCUT_ICON, 512)
+        val height = icon.intrinsicHeight.coerceIn(SHORTCUT_ICON, 512)
+        return Bitmap.createScaledBitmap(icon.toBitmap(width, height), SHORTCUT_ICON, SHORTCUT_ICON, true).asImageBitmap()
+    }
 
     fun openShortcut(shortcut: ShortcutInfo) = launcherApps.startShortcut(shortcut, null, null)
 

@@ -266,5 +266,7 @@
     <string name="theme_senda_sunset">Senda sunset</string>
     <string name="icon_tint_sunset">Purple</string>
     <string name="auto_theme">Light by day, dark by night</string>
-    <string name="auto_theme_hint">Uses Senda light or Senda night, following the dark mode of your phone, with their picture. Your wallpaper stays the same</string>
+    <string name="auto_theme_hint">Alternates Senda light and Senda night, with their picture. Your wallpaper stays the same</string>
+    <string name="auto_by_hour">By the hour: light from 6 to 18</string>
+    <string name="auto_by_phone">By the dark mode of the phone</string>
 </resources>

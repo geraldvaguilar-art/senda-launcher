@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.senda.launcher.R
+import app.senda.launcher.data.AutoBy
 import app.senda.launcher.data.ClockColor
 import app.senda.launcher.data.ClockStyle
 import app.senda.launcher.data.ClockTone
@@ -99,7 +100,7 @@ val SendaPreset = ThemePreset(
     LabelWeight.Normal, 0.12f, 0xFF17514A, 0xFF071F1B, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_dark,
 )
 
-/** The two that alternate when the theme follows the dark mode of the phone. */
+/** The two that alternate with the automatic theme. */
 private val SendaLight = ThemePreset(
     R.string.theme_senda_light, FontChoice.Manrope, ClockStyle.Senda, 0xFFB4541A, IconStyle.Senda, TextColorChoice.Green,
     LabelWeight.Medium, 0f, 0xFFF1E5CF, 0xFF7FA391, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_light,
@@ -182,6 +183,12 @@ fun ThemesSheet(settings: Settings, viewModel: LauncherViewModel, actions: Syste
         haptics?.click()
         tapped = null
         viewModel.setAutoTheme(it)
+    }
+    if (settings.autoTheme) {
+        ChipRow(listOf(AutoBy.Hour to R.string.auto_by_hour, AutoBy.Phone to R.string.auto_by_phone), settings.autoBy) {
+            haptics?.click()
+            viewModel.setAutoBy(it)
+        }
     }
     // With the automatic theme Senda draws the picture itself.
     if (!settings.autoTheme) WallpaperChoice(current?.wallpaper, actions, scroll)

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{api: 35, parte: actualiza}, {api: 30, parte: actualiza}, {api: 30, parte: accesos}, {api: 35, parte: auto}, {api: 30, parte: auto}]
+        include: [{api: 36, parte: gesto}, {api: 35, parte: gesto}, {api: 34, parte: gesto}, {api: 36, parte: auto}, {api: 30, parte: auto}, {api: 36, parte: recorrer}, {api: 36, parte: accesos}, {api: 36, parte: uso}]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -54,7 +54,7 @@ jobs:
           R=${{ github.repository }}; mkdir -p /tmp/r app/build/outputs/apk/release
           for v in 26 27; do i=$(gh run list -R $R -w build.yml -b v$v -s success -L 1 --json databaseId -q '.[0].databaseId'); gh run download $i -R $R -n senda-launcher -D /tmp/r/n$v; mv /tmp/r/n$v/*.apk /tmp/r/$v.apk; done
           gh release download v1.0.25 -R $R -p '*.apk' -O /tmp/r/25.apk
-          cp /tmp/r/27.apk app/build/outputs/apk/release/; cp /tmp/r/26.apk /tmp/old.apk; ls -l /tmp/r
+          cp /tmp/r/27.apk app/build/outputs/apk/release/; cp /tmp/r/25.apk /tmp/old.apk; ls -l /tmp/r
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

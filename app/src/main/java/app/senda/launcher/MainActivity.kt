@@ -18,6 +18,7 @@ import app.senda.launcher.ui.LauncherScreen
 import app.senda.launcher.ui.LauncherViewModel
 import app.senda.launcher.ui.SendaTheme
 import app.senda.launcher.ui.SimpleLauncher
+import app.senda.launcher.ui.rememberCurrentTime
 
 class MainActivity : ComponentActivity() {
     private val viewModel: LauncherViewModel by viewModels()
@@ -29,7 +30,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         applyRotation(viewModel.settings.value.rotate)
-        viewModel.followDarkMode()
+        viewModel.followDayAndNight()
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             LaunchedEffect(settings.rotate) { applyRotation(settings.rotate) }
@@ -38,7 +39,11 @@ class MainActivity : ComponentActivity() {
                 SimpleLauncher(viewModel, settings)
             } else {
                 SendaTheme(settings) {
-                    if (settings.autoTheme) AutoBackground(settings.autoDark)
+                    if (settings.autoTheme) {
+                        val now by rememberCurrentTime()
+                        LaunchedEffect(now) { viewModel.followDayAndNight() }
+                        AutoBackground(settings.autoDark)
+                    }
                     LauncherScreen(viewModel)
                 }
             }
@@ -53,7 +58,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        viewModel.followDarkMode()
+        viewModel.followDayAndNight()
     }
 
     override fun onStart() {
@@ -76,7 +81,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.followDarkMode()
+        viewModel.followDayAndNight()
         viewModel.refreshSystemState()
     }
 

@@ -357,10 +357,10 @@ private fun WidgetsSheet(
 @Composable
 private fun <T> ClockChips(title: String, options: List<Pair<T, Int>>, selected: T, onSelect: (T) -> Unit) {
     val haptics = LocalHaptics.current
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()),
+    // Wraps to more lines when needed, so no option stays hidden.
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, fontSize = 15.sp, modifier = Modifier.padding(end = 4.dp))
         options.forEach { (value, label) ->

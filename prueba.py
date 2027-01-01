@@ -126,6 +126,24 @@ try:
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
+    elif PARTE=='ocho':
+        for a,b,limpia in (('25','26',False),('25','26',True),('25','25',True),('25','26',False)):
+            c=f'{a} a {b} '+('con borrado' if limpia else 'normal')
+            subprocess.run(f'adb uninstall {P}; adb install /tmp/r/{a}.apk',shell=True,capture_output=True)
+            if limpia: sh(f'pm clear {P}')
+            sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(6)
+            print('ARCHIVO',c,'primera',texts()[:6])
+            if see('Mi imagen actual'): tap('Mi imagen actual')
+            time.sleep(1)
+            for _ in range(3):
+                if see('Ahora no'): tap('Ahora no')
+            customize(); tap('Temas'); time.sleep(1); sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.3)} {int(H*.6)} 600'); time.sleep(1.5); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home(); time.sleep(2)
+            x=(ajustes_guardados(),pref('senda')); ok(c+': tema cambiado','icon_style">Default<' in x[0]); sh('logcat -c; logcat -b events -c')
+            r=subprocess.run(f'adb install -r /tmp/r/{b}.apk',shell=True,capture_output=True,text=True); print('ARCHIVO',c,(r.stdout+r.stderr).replace('\n',' ')); time.sleep(3); home(); time.sleep(4)
+            y=(ajustes_guardados(),pref('senda')); ok(c+': conserva',x==y); print('ARCHIVO',c,'después',texts()[:6])
+            if x!=y:
+                print('ARCHIVO senda antes',re.sub(r'\s+',' ',x[1])[:380]); print('ARCHIVO senda luego',re.sub(r'\s+',' ',y[1])[:380])
+                for l in (sh(f'logcat -b events -d | grep {P} | tail -30')+'\n'+sh('logcat -d | grep -iE "SharedPreferencesImpl|backup|restore|Force stop|clearApp" | tail -25')).splitlines(): print('ARCHIVO log',l[:200])
     elif PARTE=='senda':
         print('ARCHIVO gris',subprocess.run('adb install /tmp/gris.apk',shell=True,capture_output=True,text=True).stdout.replace('\n',' '))
         fresh(True); ok('pregunta el fondo',see('¿Qué fondo de pantalla quieres?'),texts()); shot('pregunta',True)

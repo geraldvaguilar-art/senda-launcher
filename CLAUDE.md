@@ -76,8 +76,12 @@ Android 16 cerraba Senda al volver atrás con el gesto y un menú abierto («Thi
 
 Acordado con el dueño para la próxima versión:
 
-- Contador: «Compare with a clean build» baja el APK del release en cada push a `main` y eso suma una descarga. Que corra solo al publicar una versión nueva, y restar en `PRUEBAS` las que falten (el 1-1-2027 la 1.0.25 subió 3 más, casi seguro de las pruebas: 79 en total, de las que 12 eran anteriores a ese día).
+- Contador: restar en `PRUEBAS` las descargas de pruebas que falten (el 1-1-2027 la 1.0.25 subió 3 más, casi seguro de las pruebas: 79 en total, de las que 12 eran anteriores a ese día). «Compare with a clean build» ya corre solo al publicar una versión nueva (en los demás push sale `skipped`): suma una descarga por versión, no por push.
 - Página: fusionar la rama `pagina-relojes` (fe8c298). Al traducir `/en/` con el navegador los relojes parpadeaban y se encimaban; ahora solo se reescriben al cambiar el minuto y llevan `translate="no"`, igual que los nombres. Probado en Chromium sin traductor: falta verlo traducido en el teléfono del dueño.
+
+Propuesto, falta que el dueño diga que sí:
+
+- Firma: si faltara el secreto `KEYSTORE`, `build.yml` crearía otra clave y publicaría un APK que no se instala encima del anterior. Hoy no pasa (el secreto está puesto y se usa). Quitar la clave de reserva y la caché, y que falle si falta el secreto o si el certificado del APK no es el de siempre (2ae1d93c…).
 
 Sin hacer:
 

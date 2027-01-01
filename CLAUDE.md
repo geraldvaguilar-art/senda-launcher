@@ -68,11 +68,7 @@ Para la 1.0.26 (rama `v26`, sin publicar): herramientas y dependencias al día. 
 
 En el emulador de Android 8, si se borran los datos de Senda (`pm clear`) y luego se actualiza, arranca como recién instalada. Ya pasaba con la 1.0.25 y sin ese borrado no ocurre: en esa prueba, desinstala en vez de borrar datos.
 
-Acordado con el dueño para la 1.0.27 (no empezar hasta publicar la 1.0.26):
-
-- Tema «Senda al atardecer». Cielo #2B1230 a #D9694A, sol #FFD9A0, colinas #8E3B4A, #6E2C43, #4F1F38 y #35152B, texto #FFF1E0, acento #FFB877, círculo de los iconos #3A1730. Mismo dibujo de fondo que los otros temas Senda.
-- Accesos directos de cada app en el menú que sale al mantenerla presionada (`LauncherApps`, sin permisos nuevos).
-- Cambio automático entre Senda clara y nocturna según el modo oscuro del teléfono, opcional. El fondo no cambia solo: Android pide confirmarlo.
+Para la 1.0.27 (rama `v27`, encima de `v26`, sin publicar): tema «Senda al atardecer», accesos directos en el menú de cada app (`AppRepository.shortcuts`, solo si Senda es el inicio predeterminado) y «Claro de día y oscuro de noche» (`autoTheme`). El automático dibuja su propia imagen (`AutoBackground`), porque la letra oscura de Senda clara no se lee sobre un fondo oscuro, y al apagarlo vuelve el aspecto anterior (`rememberLook`, `restoreLook`). Probada en emuladores con Android 8, 11 y 15 (en el 8, solo el tema automático); falta que el dueño la pruebe. Publicar antes la 1.0.26 o saltar directo a la 1.0.27, según diga.
 
 Sin hacer:
 

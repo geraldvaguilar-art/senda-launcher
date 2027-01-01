@@ -1,2 +1,5 @@
-• Maintenance: Senda is built with up-to-date tools and components, with the latest security fixes.
-Nothing changes on your home screen. Still no ads, no trackers and no internet permission.
+• Two new themes with their own wallpaper: Senda night and Senda coast.
+• Tapping the music player on the home screen opens the app that is playing.
+• Simple mode: icons are now colored drawings. If you already used it, nothing changes; you can switch in its settings.
+• Senda icons can be green, night blue or sea blue.
+• Updated tools and components.

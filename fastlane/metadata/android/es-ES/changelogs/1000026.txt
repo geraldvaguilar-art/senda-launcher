@@ -1,2 +1,5 @@
-• Mantenimiento: Senda se compila con herramientas y componentes al día, con los últimos arreglos de seguridad.
-No cambia nada en tu inicio. Sigue sin anuncios, sin rastreadores y sin permiso de internet.
+• Dos temas nuevos con su propio fondo: Senda nocturna y Senda costera.
+• Al tocar el reproductor del inicio se abre la app que está sonando.
+• Modo sencillo: los iconos ahora son dibujos a color. Si ya lo usabas, sigue igual; puedes cambiarlos en sus ajustes.
+• Los iconos Senda se pueden poner en verde, azul noche o azul mar.
+• Herramientas y componentes al día.

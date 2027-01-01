@@ -61,6 +61,7 @@ import app.senda.launcher.data.IconShade
 import app.senda.launcher.data.IconStyle
 import app.senda.launcher.data.IconWeight
 import app.senda.launcher.data.LabelWeight
+import app.senda.launcher.data.SendaTint
 import app.senda.launcher.data.Settings
 import app.senda.launcher.data.TextColorChoice
 import java.time.LocalDateTime
@@ -101,6 +102,16 @@ val ThemePresets = listOf(
     ThemePreset(
         R.string.theme_senda_light, FontChoice.Manrope, ClockStyle.Senda, 0xFFB4541A, IconStyle.Senda, TextColorChoice.Green,
         LabelWeight.Medium, 0f, 0xFFF1E5CF, 0xFF7FA391, clockColor = ClockColor.Text, wallpaper = R.drawable.wallpaper_senda_light,
+    ),
+    ThemePreset(
+        R.string.theme_senda_night, FontChoice.Manrope, ClockStyle.Senda, 0xFFA9BBF5, IconStyle.Senda, TextColorChoice.White,
+        LabelWeight.Normal, 0f, 0xFF141D38, 0xFF03050A, look = IconLook(tint = SendaTint.Night), clockColor = ClockColor.Text,
+        wallpaper = R.drawable.wallpaper_senda_night,
+    ),
+    ThemePreset(
+        R.string.theme_senda_coast, FontChoice.Manrope, ClockStyle.Senda, 0xFFFFD27A, IconStyle.Senda, TextColorChoice.White,
+        LabelWeight.Normal, 0.08f, 0xFF4E9DB5, 0xFF0A2528, look = IconLook(tint = SendaTint.Coast), clockColor = ClockColor.Text,
+        wallpaper = R.drawable.wallpaper_senda_coast,
     ),
     ThemePreset(R.string.theme_original, FontChoice.Manrope, ClockStyle.Classic, null, IconStyle.Default, TextColorChoice.White, LabelWeight.Normal, 0.28f, 0xFF1D4A47, 0xFF0D1F1E),
     ThemePreset(R.string.theme_bubble, FontChoice.JosefinSans, ClockStyle.Puffy, 0xFF8EC9FF, IconStyle.Line, TextColorChoice.White, LabelWeight.Normal, 0.2f, 0xFFC9A27E, 0xFF7A5A3F, ClockTone.Alternate),
@@ -281,9 +292,9 @@ private fun PresetIcon(style: IconStyle, look: IconLook, accent: Color, text: Co
                 .border(BorderStroke(if (look.weight == IconWeight.Bold) 2.dp else 1.dp, text), RoundedCornerShape(4.dp))
         )
         IconStyle.Themed -> Box(modifier.clip(CircleShape).background(accent))
-        IconStyle.Senda -> Box(modifier.clip(CircleShape).background(Color(0xFF0F3833)), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(8.dp).border(BorderStroke(1.2.dp, Color(0xFFF5EFE2)), RoundedCornerShape(2.5.dp)))
-            Box(Modifier.size(3.dp).clip(CircleShape).background(Color(0xFFF59C62)))
+        IconStyle.Senda -> Box(modifier.clip(CircleShape).background(Color(look.tint.circle)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).border(BorderStroke(1.2.dp, Color(look.tint.line)), RoundedCornerShape(2.5.dp)))
+            Box(Modifier.size(3.dp).clip(CircleShape).background(Color(look.tint.detail)))
         }
         IconStyle.Grayscale -> Box(modifier.clip(CircleShape).background(Color(0xFF9E9E9E)))
         IconStyle.None -> Unit

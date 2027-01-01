@@ -6,7 +6,7 @@ Senda es una pantalla de inicio minimalista pensada para usarse con una sola man
 * Dentro de cada letra, primero las apps que más usas
 * Búsqueda de apps por nombre
 * La última notificación de cada app, justo debajo de su nombre
-* 37 relojes, 23 temas y más de veinte tipografías, o la tuya propia
+* 37 relojes, 25 temas y más de veinte tipografías, o la tuya propia
 * Tema Senda, oscuro y claro, con su propio reloj, iconos y fondo
 * Iconos originales, dibujos de línea en varios colores, tonos y grosores, temáticos o paquetes de iconos
 * Cambia el nombre y el icono de cada app, u oculta las que no quieras ver

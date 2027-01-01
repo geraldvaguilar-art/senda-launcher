@@ -119,7 +119,7 @@ try:
             for _ in range(3):
                 if see('Ahora no'): tap('Ahora no')
             if caso!='sin tocar nada':
-                customize(); tap('Temas'); time.sleep(1); sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.3)} {int(H*.6)} 600'); time.sleep(1.5); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
+                customize(); tap('Temas'); time.sleep(1); [(sh(f'input swipe {int(W*.8)} {int(H*.55)} {int(W*.3)} {int(H*.55)} 600'),time.sleep(1.5)) for _ in range(6) if not see('Original')]; tema('Original'); time.sleep(1); sh('input keyevent BACK'); home()
             home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',('name="icon_style">Senda<' in a[0])==(caso=='sin tocar nada'),a); ta=texts(); shot('antes',True)
             r=subprocess.run(A,shell=True,capture_output=True,text=True); print('ARCHIVO',(r.stdout+r.stderr).replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
             tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.27' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta',not see('Mi imagen actual'),tb)
@@ -135,7 +135,7 @@ try:
         if nueva:
             tap(nueva[0]); time.sleep(5); ok('el acceso abre Chrome','com.android.chrome' in top(),top())
         home(); t=menu_de('Chrome') if see('Chrome') else []; shot('menu_inicio',True); ok('el menú sigue completo',any('inicio' in x.lower() or 'home' in x.lower() for x in t) and any(x in t for x in ('Desinstalar','Uninstall')),t); sh('input keyevent BACK'); home()
-        arriba(); t=menu_de('Ajustes' if int(API)>=33 else 'Settings'); shot('menu_ajustes',True); print('ARCHIVO ajustes',t); sh('input keyevent BACK'); home()
+        home(); t=menu_de('Ajustes' if int(API)>=33 else 'Settings'); shot('menu_ajustes',True); print('ARCHIVO ajustes',t); sh('input keyevent BACK'); home()
         # sin ser el inicio predeterminado, el menú abre igual pero sin accesos
         otros=[x for x in sh('cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME').split() if '/' in x and P not in x]; print('ARCHIVO otros inicios',otros)
         lan=[x for x in otros if 'launcher' in x.lower()]
@@ -243,7 +243,7 @@ javac -source 8 -target 8 -cp $jar -d out src/*.java; $bt/d8 --min-api 26 --outp
             time.sleep(1)
             for _ in range(3):
                 if see('Ahora no'): tap('Ahora no')
-            customize(); tap('Temas'); time.sleep(1); sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.3)} {int(H*.6)} 600'); time.sleep(1.5); tema('Original'); time.sleep(1); sh('input keyevent BACK'); home(); time.sleep(2)
+            customize(); tap('Temas'); time.sleep(1); [(sh(f'input swipe {int(W*.8)} {int(H*.55)} {int(W*.3)} {int(H*.55)} 600'),time.sleep(1.5)) for _ in range(6) if not see('Original')]; tema('Original'); time.sleep(1); sh('input keyevent BACK'); home(); time.sleep(2)
             x=(ajustes_guardados(),pref('senda')); ok(c+': tema cambiado','icon_style">Default<' in x[0]); sh('logcat -c; logcat -b events -c')
             r=subprocess.run(f'adb install -r /tmp/r/{b}.apk',shell=True,capture_output=True,text=True); print('ARCHIVO',c,(r.stdout+r.stderr).replace('\n',' ')); time.sleep(3); home(); time.sleep(4)
             y=(ajustes_guardados(),pref('senda')); ok(c+': conserva',x==y); print('ARCHIVO',c,'después',texts()[:6])

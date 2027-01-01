@@ -2,21 +2,25 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
 android {
     namespace = "app.senda.launcher"
-    compileSdk = 36
+    // Compose needs 37.1. What the app opts in to is targetSdk, below.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "app.senda.launcher"
         minSdk = 26
         targetSdk = 36
         // Raise both for a new release. F-Droid reads these two lines, so keep them literal.
-        versionCode = 1000025
-        versionName = "1.0.25"
+        versionCode = 1000026
+        versionName = "1.0.26"
     }
 
     signingConfigs {
@@ -37,7 +41,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // Without a keystore the APK is left unsigned, which is what F-Droid needs.
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.getByName("debug")
             // The commit is not written into the APK, so that builds can be reproduced.
             vcsInfo.include = false
         }

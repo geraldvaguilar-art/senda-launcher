@@ -39,7 +39,7 @@ def tema(t):
     if e is None: print('NO ENCONTRADO tema',t,texts()); return
     a,b,c,d=box(e); sh(f'input tap {(a+c)//2} {b-300}'); time.sleep(1.5)
 def press(x,y): sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(1.2)
-def state(m): print('ESTADO',m,sh(f'run-as {P} cat shared_prefs/senda_widgets.xml').replace('\n',' '),flush=True)
+def state(m): print('ESTADO',m,sh(f'sh /data/local/tmp/como {P} cat shared_prefs/senda_widgets.xml').replace('\n',' '),flush=True)
 def top(): return sh('dumpsys activity activities | grep -m2 -i resumed').strip()
 W,H=map(int,re.findall(r'(\d+)x(\d+)',sh('wm size'))[-1])
 def customize():
@@ -70,7 +70,7 @@ def center(t):
 EN.update({'Todas las apps':'All apps','Volver al inicio':'Back to home','Ver':'See it','Modo sencillo':'Simple mode','Activar el modo sencillo':'Use the simple mode','Bloquear cambios':'Lock changes','Claro':'Light','Tu fondo de pantalla':'Your wallpaper','Alto contraste':'High contrast','Amarilla':'Yellow','Muy grande':'Bigger','Enorme':'Huge','Temas':'Themes','Reloj':'Clock','Iconos':'Icons','Del tema':'From the theme','Alternos':'Alternating','Temáticos invertidos':'Themed, inverted','Botón «Todas las apps»':'“All apps” button','Ajustes':'Settings','Color':'Color','persona mayor':'older person','Guardar una copia':'Save a backup','Restaurar una copia':'Restore a backup','Elegir archivo':'Choose file','Apps en el inicio':'Apps on the home screen','GUARDAR':'SAVE','Atrás':'Back','Sigue presionando…':'Keep holding…','Más':'More'})
 def ok(m,c,extra=''): print('CHECK','BIEN' if c else 'MAL',m,extra if not c else '',flush=True)
 def see(t,exact=True): return find(t,exact) is not None
-def pref(f): return sh(f'run-as {P} cat shared_prefs/{f}.xml')
+def pref(f): return sh(f'sh /data/local/tmp/como {P} cat shared_prefs/{f}.xml')
 def home(): sh('input keyevent HOME'); time.sleep(1.8)
 def hold(ms):
     r=re.search(r'cutout|',''); sh(f'input swipe {int(W*.3)} {CY} {int(W*.3)} {CY} {ms}'); time.sleep(1.5)
@@ -93,7 +93,7 @@ def fresh0():
     if int(API)>=33: sh(f'cmd locale set-app-locales {P} --locales es')
     sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
 try:
-    subprocess.run('adb root; sleep 3; adb wait-for-device; adb install -r app/build/outputs/apk/debug/*.apk',shell=True,capture_output=True)
+    subprocess.run('adb root; sleep 3; adb wait-for-device; adb push como /data/local/tmp/como; adb install -r app/build/outputs/apk/release/*.apk',shell=True,capture_output=True)
     sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put system time_12_24 24'); sh('logcat -c')
     fresh()
     PARTE=sys.argv[2]
@@ -112,7 +112,7 @@ try:
     def ajustes_guardados(): return re.sub(r'\s+',' ',pref('senda_settings'))
     def favs(): return [x for x in __import__('html').unescape((re.search(r'name="favorites">(.*?)</string>',pref('senda'),re.S) or [0,''])[1]).split('\n') if x]
     if PARTE=='actualiza':
-        A='adb install -r -d app/build/outputs/apk/debug/*.apk'
+        A='adb install -r -d app/build/outputs/apk/release/*.apk'
         def limpio(): sh('settings put global sysui_demo_allowed 1; am broadcast -a com.android.systemui.demo -e command enter; am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1000; am broadcast -a com.android.systemui.demo -e command notifications -e visible false')
         for caso in ('sin tocar nada','con ajustes propios'):
             print('ARCHIVO',subprocess.run(f'adb uninstall {P}; adb install /tmp/old.apk',shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); fresh(); limpio()
@@ -122,7 +122,7 @@ try:
                 customize(); tap('Temas'); time.sleep(1); [sh(f'input swipe {int(W*.8)} {int(H*.6)} {int(W*.5)} {int(H*.6)} 600') for _ in range(1)]; time.sleep(1); tema('Cielo') if see('Cielo') else tema('Burbuja'); time.sleep(1); sh('input keyevent BACK'); home()
             home(); a=(ajustes_guardados(),favs()); ok(caso+': preparado',(a[0]!='')==(caso!='sin tocar nada'),a); ta=texts(); shot('antes',True)
             print('ARCHIVO',subprocess.run(A,shell=True,capture_output=True,text=True).stdout.replace('\n',' ')); sh(f'cmd package set-home-activity {P}/.MainActivity'); home(); time.sleep(4)
-            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.25' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta ni fila',not see('Mi imagen actual') and not see('Agregar apps'),tb)
+            tb=texts(); shot('despues',True); ok(caso+': versión nueva','1.0.26' in sh(f'dumpsys package {P} | grep versionName')); ok(caso+': sin pregunta ni fila',not see('Mi imagen actual') and not see('Agregar apps'),tb)
             ok(caso+': mismos ajustes y favoritas',a==(ajustes_guardados(),favs()),(a,ajustes_guardados(),favs()))
             q=lambda t:[x for x in t if not re.search(r'\d',x)]; ok(caso+': misma pantalla',q(ta)==q(tb),(ta,tb)); print('ARCHIVO guardado',caso,a)
         sh(f'pm clear {P}')
@@ -267,7 +267,7 @@ try:
         customize(); tap('Iconos'); time.sleep(1); tap('Temáticos con tu color' if int(API)>=33 else 'Themed with your color'); time.sleep(2); shot('tematicos'); tap('Temáticos invertidos'); time.sleep(2); shot('invertidos'); home()
         customize(); tap('Reloj'); time.sleep(1); shot('relojes_color'); home()
         # Lo que deja la 1.0.22 guardado
-        sh(f'am force-stop {P}'); sh(f"run-as {P} sh -c 'echo PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnIHN0YW5kYWxvbmU9J3llcycgPz48bWFwPjxib29sZWFuIG5hbWU9Im9mZmVyIiB2YWx1ZT0iZmFsc2UiIC8+PHN0cmluZyBuYW1lPSJtb2RlIj57JnF1b3Q7ZW5hYmxlZCZxdW90Ozp0cnVlLCZxdW90O2xvY2tlZCZxdW90OzpmYWxzZSwmcXVvdDthbGxfYXBwcyZxdW90Ozp0cnVlLCZxdW90O2xpZ2h0JnF1b3Q7OnRydWV9PC9zdHJpbmc+PC9tYXA+ | base64 -d > shared_prefs/senda_simple.xml'"); home(); time.sleep(3)
+        sh(f'am force-stop {P}'); sh(f"sh /data/local/tmp/como {P} sh -c 'echo PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0ndXRmLTgnIHN0YW5kYWxvbmU9J3llcycgPz48bWFwPjxib29sZWFuIG5hbWU9Im9mZmVyIiB2YWx1ZT0iZmFsc2UiIC8+PHN0cmluZyBuYW1lPSJtb2RlIj57JnF1b3Q7ZW5hYmxlZCZxdW90Ozp0cnVlLCZxdW90O2xvY2tlZCZxdW90OzpmYWxzZSwmcXVvdDthbGxfYXBwcyZxdW90Ozp0cnVlLCZxdW90O2xpZ2h0JnF1b3Q7OnRydWV9PC9zdHJpbmc+PC9tYXA+ | base64 -d > shared_prefs/senda_simple.xml'"); home(); time.sleep(3)
         shot('actualizado_claro'); ok('actualizar conserva el modo',see('Todas las apps') and see('Modo sencillo'),texts())
         tap('Modo sencillo'); shot('ajustes'); tap('Tu fondo de pantalla'); time.sleep(1); shot('ajustes_foto'); ok('se guarda la foto',modo()['background']=='Wallpaper',modo()); ok('sale la barra de oscurecer',see('Cambiar fondo de pantalla' if int(API)>=33 else 'Change wallpaper'),texts())
         home(); shot('foto'); tap('Todas las apps'); shot('foto_todas'); home()
@@ -326,7 +326,7 @@ try:
         for _ in range(30):
             if 'favorites_seeded' in pref('senda'): break
             time.sleep(1)
-        print('ARCHIVO previo',re.findall(r'name="(\w+)"',pref('senda')),pref('senda_simple')); time.sleep(1); sh(f'run-as {P} rm shared_prefs/senda_simple.xml; am force-stop {P}'); home(); time.sleep(3); ok('sin aviso al actualizar',not see('persona mayor',False),texts())
+        print('ARCHIVO previo',re.findall(r'name="(\w+)"',pref('senda')),pref('senda_simple')); time.sleep(1); sh(f'sh /data/local/tmp/como {P} rm shared_prefs/senda_simple.xml; am force-stop {P}'); home(); time.sleep(3); ok('sin aviso al actualizar',not see('persona mayor',False),texts())
         fresh(); 
         for _ in range(2):
             if see('persona mayor',False): tap('Ahora no',tries=1)
